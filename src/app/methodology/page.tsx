@@ -179,6 +179,25 @@ export default async function MethodologyPage() {
                     </p>
                 </CopyBlock>
 
+                <CopyBlock title="Hosted snipes and your token">
+                    <p className={PROSE}>
+                        A Hosted snipe needs a Read &amp; Write API token for
+                        one of your Hetzner projects. Radar checks the token
+                        works, then encrypts it with a key only the snipe worker
+                        holds. The website cannot read it back, and Radar never
+                        shows it again. Cloud-init you add is encrypted the same
+                        way.
+                    </p>
+                    <p className={PROSE}>
+                        The worker uses your token only to check your snipe and
+                        to create the servers you asked for. Radar deletes the
+                        token after 7 days with no active snipe, and when you
+                        delete the connection or your account. Use a project
+                        that exists only for sniping, and delete the token in
+                        the Hetzner Console when you are done.
+                    </p>
+                </CopyBlock>
+
                 <CopyBlock title="Independence">
                     <p className={PROSE}>
                         Hetzner Cloud Radar is not affiliated with Hetzner
