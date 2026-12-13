@@ -2,11 +2,30 @@
 
 import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
+import { z } from "zod";
 import { useDispatchPrefStore } from "@/lib/marketing/dispatch-pref-store";
 import { PreferenceMatrix } from "./preference-matrix";
 import { TurnstileWidget } from "./turnstile-widget";
 
 type Status = "idle" | "submitting" | "ok" | "error";
+
+// First reason the form can't be sent, in on-screen order. Null when it can.
+export function subscribeProblem(input: {
+    email: string;
+    events: readonly string[];
+    families: readonly string[];
+    datacentres: readonly string[];
+    turnstileToken: string | null;
+}): string | null {
+    if (input.events.length === 0) return "Pick at least one type of event.";
+    if (input.families.length === 0) return "Pick at least one server family.";
+    if (input.datacentres.length === 0) return "Pick at least one datacentre.";
+    // Same check as /api/subscribe; catching it here keeps the Turnstile token.
+    if (!z.email().safeParse(input.email.trim()).success)
+        return "Enter a valid email address.";
+    if (!input.turnstileToken) return "Complete the bot check first.";
+    return null;
+}
 
 export function SubscribeForm() {
     const [email, setEmail] = useState("");
@@ -39,20 +58,16 @@ export function SubscribeForm() {
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (events.length === 0) {
-            fail("Pick at least one type of event.");
-            return;
-        }
-        if (families.length === 0) {
-            fail("Pick at least one server family.");
-            return;
-        }
-        if (datacentres.length === 0) {
-            fail("Pick at least one datacentre.");
-            return;
-        }
-        if (!turnstileToken) {
-            fail("Complete the bot check first.");
+        const problem = subscribeProblem({
+            email,
+            events,
+            families,
+            datacentres,
+            turnstileToken,
+        });
+        if (problem) {
+            fail(problem);
+            if (problem.includes("email")) focusEmail();
             return;
         }
         setStatus("submitting");
@@ -66,7 +81,7 @@ export function SubscribeForm() {
                     Accept: "application/json",
                 },
                 body: JSON.stringify({
-                    email,
+                    email: email.trim(),
                     events,
                     families,
                     datacentres,
@@ -144,7 +159,6 @@ export function SubscribeForm() {
 
     const submitting = status === "submitting";
     const wired = events.length * families.length * datacentres.length;
-    const canSubmit = wired >= 1;
 
     return (
         <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
@@ -200,7 +214,7 @@ export function SubscribeForm() {
                 </label>
                 <button
                     type="submit"
-                    disabled={submitting || !canSubmit}
+                    disabled={submitting}
                     aria-describedby={wiredId}
                     className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
