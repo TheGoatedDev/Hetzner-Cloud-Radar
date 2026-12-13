@@ -62,7 +62,7 @@ export function SnipeActions({
 
     return (
         <div className="flex flex-col gap-2 pt-1">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 sm:flex-nowrap">
                 {status === "paused" || status === "invalid" ? (
                     <button
                         type="button"
@@ -105,7 +105,7 @@ export function SnipeActions({
             </div>
             {confirmLive ? (
                 <div className="flex flex-wrap items-center gap-3 font-sans text-sm text-ink">
-                    <span ref={warning} tabIndex={-1}>
+                    <span ref={warning} tabIndex={-1} className="outline-none">
                         Radar will create billed servers in your Hetzner project
                         as soon as a target is in stock.
                     </span>
