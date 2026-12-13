@@ -2,8 +2,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, magicLink } from "better-auth/plugins";
+import { analyticsId } from "@/lib/analytics-consent";
 import { getDb } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
+import { captureServer } from "@/lib/posthog-server";
 import { SITE_URL } from "@/lib/site";
 import { deleteUserData } from "./delete-user-data";
 import { sendAuthEmail } from "./email";
@@ -19,6 +21,12 @@ async function createAuth() {
             deleteUser: {
                 enabled: true,
                 beforeDelete: async (user) => deleteUserData(user.id),
+                afterDelete: async (user, request) =>
+                    captureServer(
+                        "account_deleted",
+                        {},
+                        analyticsId(request?.headers, user.id),
+                    ),
                 sendDeleteAccountVerification: async ({ user, url }) =>
                     sendAuthEmail({
                         to: user.email,
@@ -28,6 +36,28 @@ async function createAuth() {
                         intro: "Someone asked to delete your Hetzner Cloud Radar account. This removes your Hetzner connections and Hosted snipes. Servers already created stay in your Hetzner project.",
                         url,
                     }),
+            },
+        },
+        databaseHooks: {
+            user: {
+                create: {
+                    after: async (user, ctx) =>
+                        captureServer(
+                            "auth_signed_up",
+                            {},
+                            analyticsId(ctx?.headers, user.id),
+                        ),
+                },
+            },
+            session: {
+                create: {
+                    after: async (session, ctx) =>
+                        captureServer(
+                            "auth_signed_in",
+                            {},
+                            analyticsId(ctx?.headers, session.userId),
+                        ),
+                },
             },
         },
         plugins: [

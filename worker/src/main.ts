@@ -46,6 +46,13 @@ const radar = createHcloud({
 const hcloudFor = (token: string) =>
     createHcloud({ token, ...(baseUrl ? { baseUrl } : {}) });
 const state = newWorkerState();
+const pendingCaptures = new Set<Promise<void>>();
+const track = (p: Promise<void>) => {
+    const settled: Promise<void> = p
+        .catch(() => {})
+        .finally(() => pendingCaptures.delete(settled));
+    pendingCaptures.add(settled);
+};
 
 let stopping = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
@@ -83,7 +90,16 @@ while (!stopping) {
             radar,
             hcloudFor,
             state,
-            notify: sendNotice,
+            notify: async (notice) => {
+                // Fire and forget: analytics must not slow the claim path. Drained on shutdown.
+                track(
+                    captureServer(`snipe_${notice.kind}`, {
+                        snipe_id: notice.snipeId,
+                        candidate: notice.candidate,
+                    }),
+                );
+                await sendNotice(notice);
+            },
         });
         const rateLimit = radar.rateLimit();
         delay = nextDelay(INTERVAL_MS, rateLimit);
@@ -124,6 +140,7 @@ while (!stopping) {
     }
     await Bun.sleep(Math.max(0, delay - (Date.now() - started)));
 }
+await Promise.allSettled(pendingCaptures);
 process.exit(0);
 
 function describe(error: unknown): string {

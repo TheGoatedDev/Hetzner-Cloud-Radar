@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
 
 export function ConnectionForm({ next }: { next: string | null }) {
@@ -39,7 +38,6 @@ export function ConnectionForm({ next }: { next: string | null }) {
             setError(body?.error ?? "Could not add the connection. Try again.");
             return;
         }
-        posthog.capture("hetzner_connection_added");
         setName("");
         setToken("");
         if (next) router.push(next);

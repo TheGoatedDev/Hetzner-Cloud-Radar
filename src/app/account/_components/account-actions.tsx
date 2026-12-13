@@ -17,13 +17,14 @@ export function AccountActions() {
             setError("Could not sign out. Try again.");
             return;
         }
+        posthog.reset();
         window.location.assign("/");
     }
 
     async function deleteAccount() {
         setError(null);
         const result = await authClient
-            .deleteUser({ callbackURL: "/" })
+            .deleteUser({ callbackURL: "/?account=deleted" })
             .catch(() => null);
         if (!result) {
             setError(
@@ -40,7 +41,7 @@ export function AccountActions() {
         }
         // Fresh sessions delete at once; older ones get a confirmation email first.
         if ((data as { message?: string } | null)?.message === "User deleted") {
-            posthog.capture("account_deleted");
+            posthog.reset();
             window.location.assign("/");
             return;
         }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { analyticsId } from "@/lib/analytics-consent";
 import { sessionUserId, unauthorized } from "@/lib/auth/session";
 import { captureServer } from "@/lib/posthog-server";
 import { updateSnipe } from "@/lib/snipes/snipes";
@@ -28,6 +29,15 @@ export async function PATCH(
             { error: result.error },
             { status: result.status },
         );
-    if (parsed.data.action === "cancel") await captureServer("snipe_cancelled");
+    const { action: kind } = parsed.data;
+    await captureServer(
+        kind === "cancel"
+            ? "snipe_cancelled"
+            : kind === "resume"
+              ? "snipe_resumed"
+              : "snipe_dry_run_changed",
+        kind === "dry-run" ? { dry_run: parsed.data.dryRun } : {},
+        analyticsId(request.headers, userId),
+    );
     return new Response(null, { status: 204 });
 }

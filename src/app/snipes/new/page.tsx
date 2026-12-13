@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/app/_components/page-frame";
 import { PageGrid, PageHead } from "@/app/_components/page-layout";
+import { PostHogIdentify } from "@/app/_components/posthog-identify";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
 import { listConnections } from "@/lib/connections/connections";
@@ -28,6 +29,7 @@ export default async function NewSnipePage({
     const usable = connections.filter((c) => !c.purgedAt);
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
+            <PostHogIdentify id={user.id} email={user.email} />
             <PageHead title="New snipe">
                 Radar checks Hetzner every 5 seconds and creates your servers
                 the moment one of your type and datacentre pairs can be ordered.

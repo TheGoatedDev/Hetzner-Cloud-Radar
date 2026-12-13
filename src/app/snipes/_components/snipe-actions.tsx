@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { useId, useRef, useState } from "react";
 import type { HostedSnipeStatus } from "@/lib/db/schema";
 
@@ -62,7 +61,6 @@ export function SnipeActions({
             setError(data?.error ?? "That did not work. Try again.");
             return;
         }
-        if (body.action === "cancel") posthog.capture("snipe_cancelled");
         router.refresh();
     }
 
