@@ -23,6 +23,21 @@ export default async function AccountPage() {
                     </span>
                     .
                 </p>
+                <p className="font-sans text-base">
+                    <a
+                        href="/snipes"
+                        className="text-ink underline underline-offset-4 hover:text-accent"
+                    >
+                        Hosted snipes
+                    </a>
+                    {" · "}
+                    <a
+                        href="/account/connections"
+                        className="text-ink underline underline-offset-4 hover:text-accent"
+                    >
+                        Hetzner connections
+                    </a>
+                </p>
                 <AccountActions />
             </section>
         </PageFrame>

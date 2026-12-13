@@ -13,3 +13,13 @@ export async function requireSession(returnTo: string) {
     if (!session) redirect(`/sign-in?next=${encodeURIComponent(returnTo)}`);
     return session;
 }
+
+/** User id for an API request, or null when not signed in. */
+export async function sessionUserId(request: Request): Promise<string | null> {
+    const auth = await getAuth();
+    const session = await auth.api.getSession({ headers: request.headers });
+    return session?.user.id ?? null;
+}
+
+export const unauthorized = () =>
+    Response.json({ error: "Sign in first." }, { status: 401 });

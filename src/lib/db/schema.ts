@@ -232,3 +232,23 @@ export const verification = sqliteTable(
     },
     (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
+
+/** One user's sealed API token for one Hetzner project. */
+export const hetznerConnections = sqliteTable(
+    "hetzner_connections",
+    {
+        id: text("id").primaryKey(),
+        userId: text("user_id")
+            .notNull()
+            .references(() => user.id, { onDelete: "cascade" }),
+        name: text("name").notNull(),
+        // Null once purged; only the worker can open it.
+        sealedToken: text("sealed_token"),
+        tokenHint: text("token_hint").notNull(),
+        createdAt: text("created_at").notNull(),
+        // Last time a snipe on this connection was active; drives the idle purge.
+        lastActiveAt: text("last_active_at").notNull(),
+        purgedAt: text("purged_at"),
+    },
+    (t) => [index("hetzner_connections_user_id_idx").on(t.userId)],
+);
