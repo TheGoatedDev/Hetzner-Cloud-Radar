@@ -1,0 +1,126 @@
+// Hosted snipe worker. Run exactly one replica: two would race on Claim counts.
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import {
+    createHcloud,
+    HcloudError,
+    nextDelay,
+    rateLimitedDelay,
+} from "hcloud-snipe";
+import * as schema from "../../src/lib/db/schema";
+import { captureServer } from "../../src/lib/posthog-server";
+import { sendNotice, sendPurgeNotice } from "./alerts";
+import { importSealingKeys } from "./open";
+import { purgeIdleConnections } from "./purge";
+import { newWorkerState, tick } from "./tick";
+
+function must(name: string): string {
+    const value = process.env[name];
+    if (!value) {
+        console.error(`${name} is not set`);
+        process.exit(2);
+    }
+    return value;
+}
+
+const INTERVAL_MS = Number(process.env.SNIPE_POLL_INTERVAL_MS ?? 5000);
+const baseUrl = process.env.HCLOUD_API_BASE;
+
+const db = drizzle(
+    createClient({
+        url: must("TURSO_DATABASE_URL"),
+        authToken: process.env.TURSO_AUTH_TOKEN,
+    }),
+    { schema },
+);
+const keys = await importSealingKeys(
+    must("SNIPE_SEALING_PRIVATE_KEY"),
+    must("SNIPE_SEALING_PUBLIC_KEY"),
+);
+const radar = createHcloud({
+    token: must("HETZNER_API_TOKEN"),
+    ...(baseUrl ? { baseUrl } : {}),
+});
+const hcloudFor = (token: string) =>
+    createHcloud({ token, ...(baseUrl ? { baseUrl } : {}) });
+const state = newWorkerState();
+
+let stopping = false;
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+    process.on(sig, () => {
+        stopping = true;
+    });
+}
+
+const PURGE_EVERY_MS = 60 * 60 * 1000;
+let lastPurge = 0;
+
+console.error(`snipe worker: polling every ${INTERVAL_MS / 1000}s`);
+while (!stopping) {
+    const started = Date.now();
+    let delay = INTERVAL_MS;
+    if (started - lastPurge >= PURGE_EVERY_MS) {
+        lastPurge = started;
+        try {
+            for (const purged of await purgeIdleConnections(db)) {
+                await captureServer("hetzner_connection_purged");
+                await sendPurgeNotice(purged).catch((error) =>
+                    console.error(
+                        `purge email failed: ${(error as Error).message}`,
+                    ),
+                );
+            }
+        } catch (error) {
+            console.error(`purge failed: ${(error as Error).message}`);
+        }
+    }
+    try {
+        const result = await tick({
+            db,
+            keys,
+            radar,
+            hcloudFor,
+            state,
+            notify: sendNotice,
+        });
+        const rateLimit = radar.rateLimit();
+        delay = nextDelay(INTERVAL_MS, rateLimit);
+        if (
+            result.checked +
+                result.sightings +
+                result.invalid +
+                result.claims +
+                result.fatal >
+            0
+        ) {
+            // One wide event per tick that did something; idle ticks stay out of PostHog.
+            await captureServer("snipe_worker_tick", {
+                duration_ms: Date.now() - started,
+                active_snipes: result.activeSnipes,
+                checked: result.checked,
+                invalid: result.invalid,
+                sightings: result.sightings,
+                claims: result.claims,
+                lost_races: result.lostRaces,
+                fatal: result.fatal,
+                claim_latency_ms_max: result.claimLatencyMs.length
+                    ? Math.max(...result.claimLatencyMs)
+                    : undefined,
+                rate_limit_remaining: rateLimit?.remaining,
+            });
+        }
+    } catch (error) {
+        if (error instanceof HcloudError && error.status === 429) {
+            delay = rateLimitedDelay(INTERVAL_MS, radar.rateLimit());
+            console.error(
+                `rate limited, next tick in ${Math.round(delay / 1000)}s`,
+            );
+        } else {
+            console.error(
+                `tick failed: ${error instanceof Error ? error.message : String(error)}`,
+            );
+        }
+    }
+    await Bun.sleep(Math.max(0, delay - (Date.now() - started)));
+}
+process.exit(0);

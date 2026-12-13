@@ -36,6 +36,14 @@ _Avoid_: Feedback, review
 The last 24 hours of stock states for one server type in one datacentre, surfaced as a popover when a reader hovers or taps an availability dot.
 _Avoid_: Cell timeline, stock trail, region history
 
+**Hosted snipe**:
+A Snipe that Radar runs for a signed-in user: a ranked list of server type and **Datacentre** pairs, how many servers to create, and how to build them. hcloud-snipe's terms apply inside it (Candidate, Sighting, Claim, Fulfilled).
+_Avoid_: Job, order, watch
+
+**Hetzner connection**:
+One user's API token for one Hetzner project, sealed so only the snipe worker can read it.
+_Avoid_: Account, integration, key
+
 ## Relationships
 
 - A **Dispatch** belongs to one availability-change type.
@@ -44,6 +52,8 @@ _Avoid_: Cell timeline, stock trail, region history
 - A **Dispatch filter** narrows future **Dispatches** by one or more **Server families** and **Datacentres**.
 - **Unsubscribe feedback** belongs to a **Full unsubscribe**.
 - The public availability read model includes visible **Server families** only.
+- A **Hosted snipe** belongs to one **Hetzner connection**; a user has at most 3 active.
+- A **Datacentre** in Radar is a Location in hcloud-snipe; Radar shows `cx23 @ FSN1` and stores `cx23@fsn1`.
 
 ## Example dialogue
 

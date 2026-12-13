@@ -19,6 +19,7 @@ import {
     type Stock,
 } from "@/lib/schema";
 import { SERVER_FAMILY_META } from "@/lib/server-families";
+import { SnipeThisLink } from "./snipe-this-link";
 
 const STATE_ORDER: Stock[] = [
     "available",
@@ -298,6 +299,18 @@ export function StockCell({
                             </p>
                         </>
                     )}
+                    {stock === "sold-out" ? (
+                        <p className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2 text-2xs text-ink-faint leading-relaxed">
+                            <span>Create it the moment it is back.</span>
+                            <SnipeThisLink
+                                type={type}
+                                dc={dc}
+                                stock={stock}
+                                source="popover"
+                                className="inline-flex min-h-7 shrink-0 items-center rounded-edge border border-accent px-3 font-mono text-2xs tracking-wide text-accent hover:bg-accent hover:text-paper"
+                            />
+                        </p>
+                    ) : null}
                     {dispatchFamily ? (
                         <fieldset
                             disabled={locked}

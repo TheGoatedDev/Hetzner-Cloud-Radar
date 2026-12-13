@@ -28,8 +28,12 @@ async function shell(opts: {
     observedAt?: string;
     recipientEmail?: string;
     body: string;
+    /** Account and snipe mail: not a Dispatch, so no unsubscribe link. */
+    transactional?: boolean;
 }) {
-    const unsub = await unsubscribeUrl(opts.recipientEmail);
+    const unsub = opts.transactional
+        ? null
+        : await unsubscribeUrl(opts.recipientEmail);
     const observed = opts.observedAt
         ? `<p style="margin:8px 0 0;font-size:11px;color:${theme.inkSoft}">Observed at <span style="color:${theme.ink}">${esc(opts.observedAt)}</span></p>`
         : "";
@@ -48,9 +52,13 @@ async function shell(opts: {
     <div style="border-top:1px solid ${theme.hairlineStrong};padding-top:16px;margin-top:32px;font-size:11px;color:${theme.inkSoft}">
       <p style="margin:0 0 6px">Independent observation of the public Hetzner Cloud API. Not affiliated with Hetzner Online GmbH.</p>
       <p style="margin:0;color:${theme.inkFaint}">
-        <a href="${baseUrl}/" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Open the radar</a>
+        <a href="${baseUrl}/" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Open the radar</a>${
+            unsub
+                ? `
         &nbsp;·&nbsp;
-        <a href="${unsub}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Unsubscribe</a>
+        <a href="${unsub}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Unsubscribe</a>`
+                : ""
+        }
       </p>
     </div>
   </div>
@@ -153,4 +161,27 @@ export async function subscriptionConfirmationHtml(input: {
         recipientEmail: input.email,
         body,
     });
+}
+
+/** Plain account or Hosted snipe notice with one call to action. */
+export async function noticeHtml(input: {
+    subject: string;
+    intro: string;
+    action: string;
+    url: string;
+    details?: { label: string; value: string }[];
+}) {
+    const details = (input.details ?? [])
+        .map(
+            (row) =>
+                `<p style="margin:10px 0 0;font-size:13px;font-family:${fontStack.mono};color:${theme.inkSoft}"><span style="display:inline-block;width:96px;color:${theme.inkFaint}">${esc(row.label)}</span><span style="color:${theme.ink}">${esc(row.value)}</span></p>`,
+        )
+        .join("");
+    const body = `<div>
+  <p style="margin:0 0 8px;font-size:20px;font-family:${fontStack.mono};font-weight:600;letter-spacing:-0.01em;color:${theme.ink};line-height:1.25">${esc(input.subject)}</p>
+  ${details}
+  ${prose(esc(input.intro))}
+  <p style="margin:24px 0 0"><a href="${esc(input.url)}" style="display:inline-block;background:${theme.accent};color:${theme.paper};font-family:${fontStack.mono};font-size:14px;font-weight:500;padding:10px 18px;text-decoration:none">${esc(input.action)}</a></p>
+</div>`;
+    return shell({ preview: input.intro, body, transactional: true });
 }
