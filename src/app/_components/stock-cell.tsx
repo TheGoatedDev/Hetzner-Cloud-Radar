@@ -244,7 +244,7 @@ export function StockCell({
                             >
                                 {type}
                             </span>
-                            <span className="text-xs text-ink-soft tracking-wide">
+                            <span className="text-xs text-ink-soft">
                                 <span className="font-mono">{dc}</span>
                                 {" · "}
                                 {DC_META[dc].city}
@@ -324,7 +324,7 @@ export function StockCell({
                             disabled={locked}
                             className="flex flex-col gap-1.5 border-t border-hairline pt-2"
                         >
-                            <legend className="float-left mb-1 w-full p-0 text-xs tracking-wide text-ink-soft">
+                            <legend className="float-left mb-1 w-full p-0 text-xs text-ink-soft">
                                 Email alerts
                             </legend>
                             <p className="text-xs text-ink-soft leading-relaxed">

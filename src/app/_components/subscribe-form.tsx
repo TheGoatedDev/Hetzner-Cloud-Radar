@@ -198,9 +198,7 @@ export function SubscribeForm() {
                     htmlFor={emailId}
                     className="flex min-w-0 flex-1 flex-col gap-1.5"
                 >
-                    <span className="text-xs tracking-wide text-ink-faint">
-                        Email address
-                    </span>
+                    <span className="text-xs text-ink-soft">Email address</span>
                     <input
                         id={emailId}
                         name="email"
