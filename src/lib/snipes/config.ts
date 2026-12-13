@@ -7,8 +7,8 @@ export const MAX_COUNT = 5;
 /** Statuses that hold one of a user's MAX_ACTIVE_SNIPES slots. */
 export const ACTIVE_STATUSES = ["checking", "watching", "paused"] as const;
 
-const list = z.array(z.string().trim().min(1)).default([]);
 const ref = z.union([z.string().trim().min(1), z.number().int().positive()]);
+const list = z.array(ref).default([]);
 
 /** What the snipe form sends. `server` mirrors an hcloud-snipe Snipe's server block. */
 export const hostedSnipeInput = z.object({

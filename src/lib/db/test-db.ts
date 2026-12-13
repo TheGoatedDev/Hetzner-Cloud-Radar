@@ -1,11 +1,17 @@
-// Test only: an in-memory libsql database with every migration applied.
+// Test only: a throwaway libsql database with every migration applied.
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import * as schema from "./schema";
 
 export async function createTestDb() {
-    const db = drizzle(createClient({ url: ":memory:" }), { schema });
+    // A temp file, not :memory:: libsql runs transactions on a new connection,
+    // which for :memory: is a new, empty database.
+    const file = join(mkdtempSync(join(tmpdir(), "radar-test-")), "db.sqlite");
+    const db = drizzle(createClient({ url: `file:${file}` }), { schema });
     await migrate(db, { migrationsFolder: "drizzle" });
     return db;
 }

@@ -45,11 +45,10 @@ export function worstCaseHourly(
     target: string[],
     count: number,
 ): number | null {
-    const known = target
-        .map((c) => prices[c])
-        .filter((p): p is number => p !== undefined);
-    if (known.length === 0) return null;
-    return Math.max(...known) * count;
+    const known = target.map((c) => prices[c]);
+    // One unpriced target could be the priciest, so the worst case is unknown.
+    if (known.length === 0 || known.some((p) => p === undefined)) return null;
+    return Math.max(...(known as number[])) * count;
 }
 
 /** Prefilled new-snipe URL for one type in one datacentre. */

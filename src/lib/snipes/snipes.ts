@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import {
     hetznerConnections,
@@ -16,6 +16,18 @@ import {
 } from "./config";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
+const CAP_ERROR = `You already have ${MAX_ACTIVE_SNIPES} active snipes. Cancel one first.`;
+
+/** True while the user holds fewer than MAX_ACTIVE_SNIPES slots. Used inside a single
+ * INSERT/UPDATE so the check and the write are one atomic statement. */
+const hasFreeSlot = (userId: string) => sql`(
+    select count(*) from ${hostedSnipes}
+    where ${hostedSnipes.userId} = ${userId}
+    and ${hostedSnipes.status} in (${sql.join(
+        ACTIVE_STATUSES.map((s) => sql`${s}`),
+        sql`, `,
+    )})
+) < ${MAX_ACTIVE_SNIPES}`;
 
 export async function createSnipe(
     userId: string,
@@ -58,22 +70,6 @@ export async function createSnipe(
         };
     }
 
-    const active = await conn
-        .select({ id: hostedSnipes.id })
-        .from(hostedSnipes)
-        .where(
-            and(
-                eq(hostedSnipes.userId, userId),
-                inArray(hostedSnipes.status, [...ACTIVE_STATUSES]),
-            ),
-        );
-    if (active.length >= MAX_ACTIVE_SNIPES) {
-        return {
-            ok: false,
-            error: `You already have ${MAX_ACTIVE_SNIPES} active snipes. Cancel one first.`,
-        };
-    }
-
     const id = crypto.randomUUID();
     const { user_data, ...server } = input.server;
     try {
@@ -81,23 +77,20 @@ export async function createSnipe(
     } catch (error) {
         return { ok: false, error: (error as Error).message };
     }
+    const sealedUserData = user_data
+        ? await seal(user_data, userDataContext(id))
+        : null;
 
     const now = new Date().toISOString();
-    await conn.insert(hostedSnipes).values({
-        id,
-        userId,
-        connectionId: input.connectionId,
-        name: input.name,
-        count: input.count,
-        config: { target: input.target, server },
-        sealedUserData: user_data
-            ? await seal(user_data, userDataContext(id))
-            : null,
-        dryRun: input.dryRun,
-        status: "checking",
-        createdAt: now,
-        updatedAt: now,
-    });
+    const inserted = await conn.run(sql`
+        insert into ${hostedSnipes} (id, user_id, connection_id, name, count, config,
+            sealed_user_data, dry_run, status, created_at, updated_at)
+        select ${id}, ${userId}, ${input.connectionId}, ${input.name}, ${input.count},
+            ${JSON.stringify({ target: input.target, server })}, ${sealedUserData},
+            ${input.dryRun ? 1 : 0}, 'checking', ${now}, ${now}
+        where ${hasFreeSlot(userId)}`);
+    const created = inserted.rowsAffected === 1;
+    if (!created) return { ok: false, error: CAP_ERROR };
     return { ok: true, id };
 }
 
@@ -124,15 +117,21 @@ export async function listSnipes(userId: string) {
         .orderBy(desc(hostedSnipes.createdAt));
 }
 
-export async function listEvents(snipeIds: string[], db?: Db) {
+/** The newest `perSnipe` events of each snipe, newest first. */
+export async function listEvents(snipeIds: string[], db?: Db, perSnipe = 8) {
     if (snipeIds.length === 0) return [];
     const conn = db ?? (await getDb());
-    return conn
-        .select()
-        .from(hostedSnipeEvents)
-        .where(inArray(hostedSnipeEvents.snipeId, snipeIds))
-        .orderBy(desc(hostedSnipeEvents.at), desc(hostedSnipeEvents.id))
-        .limit(200);
+    const lists = await Promise.all(
+        snipeIds.map((snipeId) =>
+            conn
+                .select()
+                .from(hostedSnipeEvents)
+                .where(eq(hostedSnipeEvents.snipeId, snipeId))
+                .orderBy(desc(hostedSnipeEvents.at), desc(hostedSnipeEvents.id))
+                .limit(perSnipe),
+        ),
+    );
+    return lists.flat();
 }
 
 export type { HostedSnipeInput };
@@ -172,10 +171,14 @@ export async function updateSnipe(
                 error: "Only paused or invalid snipes can be retried.",
             };
         }
-        await conn
-            .update(hostedSnipes)
-            .set({ status: "checking", statusReason: null, updatedAt: now })
-            .where(mine);
+        // Paused already holds a slot; invalid does not, so retrying it needs a free one.
+        const updated = await conn.run(sql`
+            update ${hostedSnipes}
+            set status = 'checking', status_reason = null, updated_at = ${now}
+            where id = ${id} and user_id = ${userId}
+            and (status = 'paused' or (status = 'invalid' and ${hasFreeSlot(userId)}))`);
+        const resumed = updated.rowsAffected === 1;
+        if (!resumed) return { ok: false, status: 409, error: CAP_ERROR };
         return { ok: true };
     }
     if (done) return { ok: false, status: 409, error: "This snipe has ended." };

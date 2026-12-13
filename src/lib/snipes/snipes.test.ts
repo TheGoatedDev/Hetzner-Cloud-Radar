@@ -48,6 +48,22 @@ describe("createSnipe", () => {
         });
     });
 
+    it("accepts numeric IDs for SSH keys, firewalls and networks", async () => {
+        const result = await createSnipe(
+            "u1",
+            input({
+                server: {
+                    image: "ubuntu-24.04",
+                    ssh_keys: [123, "laptop"],
+                    firewalls: [7],
+                    networks: [9],
+                },
+            }),
+            db,
+        );
+        expect(result.ok).toBe(true);
+    });
+
     it("refuses a count above 5", async () => {
         expect(await createSnipe("u1", input({ count: 6 }), db)).toEqual({
             ok: false,
@@ -147,6 +163,14 @@ describe("form helpers", () => {
             ),
         ).toBeCloseTo(0.06);
         expect(worstCaseHourly({}, ["cx23@fsn1"], 1)).toBeNull();
+        // An unpriced target could be the priciest, so the worst case is unknown.
+        expect(
+            worstCaseHourly(
+                { "cx23@fsn1": 0.01 },
+                ["cx23@fsn1", "cx99@fsn1"],
+                1,
+            ),
+        ).toBeNull();
     });
 });
 
@@ -167,5 +191,59 @@ describe("listEvents", () => {
             "claim",
             "sighting",
         ]);
+    });
+});
+
+describe("active snipe cap", () => {
+    it("holds under concurrent creates", async () => {
+        const results = await Promise.all(
+            Array.from({ length: 5 }, () => createSnipe("u1", input(), db)),
+        );
+        expect(results.filter((r) => r.ok)).toHaveLength(3);
+    });
+
+    it("refuses to retry an invalid snipe when every slot is taken", async () => {
+        const { updateSnipe } = await import("./snipes");
+        const { eq } = await import("drizzle-orm");
+        const bad = await createSnipe("u1", input(), db);
+        if (!bad.ok) throw new Error(bad.error);
+        await db
+            .update(hostedSnipes)
+            .set({ status: "invalid" })
+            .where(eq(hostedSnipes.id, bad.id));
+        for (let i = 0; i < 3; i++)
+            expect((await createSnipe("u1", input(), db)).ok).toBe(true);
+        expect(
+            await updateSnipe("u1", bad.id, { action: "resume" }, db),
+        ).toEqual({
+            ok: false,
+            status: 409,
+            error: "You already have 3 active snipes. Cancel one first.",
+        });
+    });
+});
+
+describe("listEvents per snipe", () => {
+    it("keeps recent events for every snipe, however busy another is", async () => {
+        const { hostedSnipeEvents } = await import("../db/schema");
+        const { listEvents } = await import("./snipes");
+        const quiet = await createSnipe("u1", input(), db);
+        const busy = await createSnipe("u1", input(), db);
+        if (!quiet.ok || !busy.ok) throw new Error("create failed");
+        await db.insert(hostedSnipeEvents).values({
+            snipeId: quiet.id,
+            kind: "sighting",
+            at: "2026-12-01T00:00:00.000Z",
+        });
+        await db.insert(hostedSnipeEvents).values(
+            Array.from({ length: 210 }, (_, i) => ({
+                snipeId: busy.id,
+                kind: "sighting" as const,
+                at: new Date(Date.UTC(2026, 11, 13, 0, 0, i)).toISOString(),
+            })),
+        );
+        const events = await listEvents([quiet.id, busy.id], db);
+        expect(events.filter((e) => e.snipeId === quiet.id)).toHaveLength(1);
+        expect(events.filter((e) => e.snipeId === busy.id)).toHaveLength(8);
     });
 });

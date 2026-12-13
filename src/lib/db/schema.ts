@@ -294,6 +294,10 @@ export const hostedSnipes = sqliteTable(
     (t) => [
         index("hosted_snipes_user_id_idx").on(t.userId),
         index("hosted_snipes_status_idx").on(t.status),
+        index("hosted_snipes_connection_status_idx").on(
+            t.connectionId,
+            t.status,
+        ),
     ],
 );
 
