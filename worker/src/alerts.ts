@@ -50,3 +50,27 @@ export async function sendNotice(n: SnipeNotice): Promise<void> {
         tags: [{ name: "kind", value: `snipe-${n.kind}` }],
     });
 }
+
+export async function sendPurgeNotice(c: {
+    name: string;
+    email: string;
+}): Promise<void> {
+    const subject = `Deleted the token for ${c.name}`;
+    const intro =
+        "No snipe used this Hetzner connection for 7 days, so Radar deleted its API token. Add it again when you start a new snipe. You can also delete the token in the Hetzner Console.";
+    if (!hasResendEmailConfig()) {
+        console.info(`[notice] ${c.email}: ${subject}`);
+        return;
+    }
+    await sendDispatch({
+        to: c.email,
+        subject,
+        html: await noticeHtml({
+            subject,
+            intro,
+            action: "Open connections",
+            url: `${SITE_URL}/account/connections`,
+        }),
+        tags: [{ name: "kind", value: "connection-purged" }],
+    });
+}

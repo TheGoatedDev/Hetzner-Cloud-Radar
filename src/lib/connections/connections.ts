@@ -93,3 +93,50 @@ export async function deleteConnection(userId: string, id: string, db?: Db) {
         .returning({ id: hetznerConnections.id });
     return deleted.length > 0;
 }
+
+/**
+ * Seals a new token onto an existing connection (after a purge or a rotated token) and
+ * sends its paused snipes back to checking.
+ */
+export async function reconnect(
+    userId: string,
+    id: string,
+    token: string,
+    {
+        db,
+        check = checkHetznerToken,
+    }: { db?: Db; check?: typeof checkHetznerToken } = {},
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+    const conn = db ?? (await getDb());
+    const owned = and(
+        eq(hetznerConnections.id, id),
+        eq(hetznerConnections.userId, userId),
+    );
+    const [row] = await conn
+        .select({ id: hetznerConnections.id })
+        .from(hetznerConnections)
+        .where(owned);
+    if (!row) return { ok: false, status: 404, error: "Not found" };
+    const problem = await check(token);
+    if (problem) return { ok: false, status: 422, error: problem };
+    const now = new Date().toISOString();
+    await conn
+        .update(hetznerConnections)
+        .set({
+            sealedToken: await seal(token, tokenContext(id)),
+            tokenHint: token.slice(-4),
+            purgedAt: null,
+            lastActiveAt: now,
+        })
+        .where(owned);
+    await conn
+        .update(hostedSnipes)
+        .set({ status: "checking", statusReason: null, updatedAt: now })
+        .where(
+            and(
+                eq(hostedSnipes.connectionId, id),
+                eq(hostedSnipes.status, "paused"),
+            ),
+        );
+    return { ok: true };
+}

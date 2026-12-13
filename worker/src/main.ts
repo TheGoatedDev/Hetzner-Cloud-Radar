@@ -9,8 +9,9 @@ import {
 } from "hcloud-snipe";
 import * as schema from "../../src/lib/db/schema";
 import { captureServer } from "../../src/lib/posthog-server";
-import { sendNotice } from "./alerts";
+import { sendNotice, sendPurgeNotice } from "./alerts";
 import { importSealingKeys } from "./open";
+import { purgeIdleConnections } from "./purge";
 import { newWorkerState, tick } from "./tick";
 
 function must(name: string): string {
@@ -51,10 +52,28 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
     });
 }
 
+const PURGE_EVERY_MS = 60 * 60 * 1000;
+let lastPurge = 0;
+
 console.error(`snipe worker: polling every ${INTERVAL_MS / 1000}s`);
 while (!stopping) {
     const started = Date.now();
     let delay = INTERVAL_MS;
+    if (started - lastPurge >= PURGE_EVERY_MS) {
+        lastPurge = started;
+        try {
+            for (const purged of await purgeIdleConnections(db)) {
+                await captureServer("hetzner_connection_purged");
+                await sendPurgeNotice(purged).catch((error) =>
+                    console.error(
+                        `purge email failed: ${(error as Error).message}`,
+                    ),
+                );
+            }
+        } catch (error) {
+            console.error(`purge failed: ${(error as Error).message}`);
+        }
+    }
     try {
         const result = await tick({
             db,

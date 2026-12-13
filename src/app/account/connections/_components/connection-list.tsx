@@ -14,6 +14,27 @@ type Connection = {
 export function ConnectionList({ connections }: { connections: Connection[] }) {
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
+    const [reconnecting, setReconnecting] = useState<string | null>(null);
+    const [token, setToken] = useState("");
+
+    async function reconnect(id: string) {
+        setError(null);
+        const res = await fetch(`/api/connections/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+        });
+        if (!res.ok) {
+            const body = (await res.json().catch(() => null)) as {
+                error?: string;
+            } | null;
+            setError(body?.error ?? "Could not reconnect. Try again.");
+            return;
+        }
+        setReconnecting(null);
+        setToken("");
+        router.refresh();
+    }
 
     async function remove(id: string) {
         setError(null);
@@ -63,6 +84,37 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                         >
                             Delete
                         </button>
+                        {reconnecting === c.id ? (
+                            <form
+                                className="flex w-full flex-wrap items-end gap-3"
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    reconnect(c.id);
+                                }}
+                            >
+                                <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+                                    <span className="text-xs tracking-wide text-ink-faint">
+                                        New API token for {c.name}
+                                    </span>
+                                    <input
+                                        type="password"
+                                        value={token}
+                                        onChange={(e) =>
+                                            setToken(e.target.value)
+                                        }
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink focus:border-accent"
+                                    />
+                                </label>
+                                <button
+                                    type="submit"
+                                    className="min-h-11 rounded-edge bg-accent px-4 py-2 font-mono text-xs font-medium text-paper hover:bg-accent-deep"
+                                >
+                                    Save token
+                                </button>
+                            </form>
+                        ) : null}
                     </li>
                 ))}
             </ul>

@@ -12,7 +12,7 @@ import {
     deleteConnection,
 } from "./connections";
 
-const TOKEN = "a".repeat(60) + "WXYZ";
+const TOKEN = `${"a".repeat(60)}WXYZ`;
 let db: TestDb;
 let keys: Awaited<ReturnType<typeof importSealingKeys>>;
 

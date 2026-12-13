@@ -136,3 +136,59 @@ export async function listEvents(snipeIds: string[], db?: Db) {
 }
 
 export type { HostedSnipeInput };
+
+export type SnipeAction =
+    | { action: "cancel" }
+    | { action: "resume" }
+    | { action: "dry-run"; dryRun: boolean; confirmBilling?: boolean };
+
+/** Applies a dashboard action to one of the user's snipes. */
+export async function updateSnipe(
+    userId: string,
+    id: string,
+    body: SnipeAction,
+    db?: Db,
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+    const conn = db ?? (await getDb());
+    const mine = and(eq(hostedSnipes.id, id), eq(hostedSnipes.userId, userId));
+    const [row] = await conn.select().from(hostedSnipes).where(mine);
+    if (!row) return { ok: false, status: 404, error: "Not found" };
+    const done = row.status === "cancelled" || row.status === "fulfilled";
+    const now = new Date().toISOString();
+
+    if (body.action === "cancel") {
+        if (done) return { ok: true };
+        await conn
+            .update(hostedSnipes)
+            .set({ status: "cancelled", statusReason: null, updatedAt: now })
+            .where(mine);
+        return { ok: true };
+    }
+    if (body.action === "resume") {
+        if (row.status !== "paused" && row.status !== "invalid") {
+            return {
+                ok: false,
+                status: 409,
+                error: "Only paused or invalid snipes can be retried.",
+            };
+        }
+        await conn
+            .update(hostedSnipes)
+            .set({ status: "checking", statusReason: null, updatedAt: now })
+            .where(mine);
+        return { ok: true };
+    }
+    if (done) return { ok: false, status: 409, error: "This snipe has ended." };
+    if (!body.dryRun && body.confirmBilling !== true) {
+        return {
+            ok: false,
+            status: 400,
+            error: "Confirm you understand Hetzner bills each server this snipe creates.",
+        };
+    }
+    await conn
+        .update(hostedSnipes)
+        .set({ dryRun: body.dryRun, updatedAt: now })
+        .where(mine);
+    return { ok: true };
+}
