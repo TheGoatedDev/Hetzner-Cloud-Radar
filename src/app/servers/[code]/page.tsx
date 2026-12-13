@@ -214,7 +214,7 @@ function DcMatrix({ detail }: { detail: ServerDetail }) {
         [
             "Last change",
             (dc) => (
-                <span className="whitespace-nowrap">
+                <span className="sm:whitespace-nowrap">
                     {formatStamp(stats.get(dc)?.lastChangeAt ?? null)}
                 </span>
             ),

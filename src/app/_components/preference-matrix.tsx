@@ -89,7 +89,7 @@ function CheckRow({
         <label
             className={`flex cursor-pointer gap-2.5 text-sm hover:text-ink ${
                 ruled
-                    ? "min-h-8 items-center border-b border-hairline sm:mr-6"
+                    ? "min-h-8 items-center border-b border-hairline"
                     : "items-baseline py-1"
             }`}
         >
@@ -193,7 +193,9 @@ export function PreferenceMatrix({
                         )
                     }
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2">
+                <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${ruled ? "sm:gap-x-6" : ""}`}
+                >
                     {FAMILY_OPTIONS.map(({ id, meta }) => (
                         <CheckRow
                             ruled={ruled}
@@ -224,7 +226,9 @@ export function PreferenceMatrix({
                         )
                     }
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2">
+                <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${ruled ? "sm:gap-x-6" : ""}`}
+                >
                     {DCS.map((dc) => (
                         <CheckRow
                             ruled={ruled}
