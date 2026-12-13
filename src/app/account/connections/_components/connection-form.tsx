@@ -51,22 +51,17 @@ export function ConnectionForm({ next }: { next: string | null }) {
     return (
         <form
             onSubmit={onSubmit}
-            className="flex flex-col gap-5 border-t border-hairline pt-6"
+            className="mt-12 flex max-w-[480px] flex-col gap-5"
             noValidate
         >
-            <h2 className="text-base font-medium text-ink">Add a connection</h2>
-            <p
-                id={helpId}
-                className="max-w-[62ch] font-sans text-base leading-[1.55] text-ink-soft"
-            >
-                Create a Read &amp; Write token in the Hetzner Console (your
-                project, Security, API tokens). Use a project only for sniping:
-                the token can create and delete any server in it.
+            <h2 className="border-b border-hairline-strong pb-3 text-xl font-bold tracking-tight text-ink">
+                Add a connection
+            </h2>
+            <p id={helpId} className="text-sm text-ink-soft">
+                A Read &amp; Write token from one Hetzner project.
             </p>
             <label htmlFor={nameId} className="flex flex-col gap-1.5">
-                <span className="text-xs tracking-wide text-ink-faint">
-                    Name
-                </span>
+                <span className="text-xs text-ink-soft">Name</span>
                 <input
                     id={nameId}
                     name="name"
@@ -81,9 +76,7 @@ export function ConnectionForm({ next }: { next: string | null }) {
                 />
             </label>
             <label htmlFor={tokenId} className="flex flex-col gap-1.5">
-                <span className="text-xs tracking-wide text-ink-faint">
-                    API token
-                </span>
+                <span className="text-xs text-ink-soft">API token</span>
                 <input
                     id={tokenId}
                     name="token"
@@ -109,11 +102,7 @@ export function ConnectionForm({ next }: { next: string | null }) {
                 </button>
             </div>
             {error ? (
-                <p
-                    id={errorId}
-                    role="alert"
-                    className="font-mono text-sm text-down"
-                >
+                <p id={errorId} role="alert" className="text-sm text-down">
                     <span aria-hidden="true">✕ </span>
                     {error}
                 </p>

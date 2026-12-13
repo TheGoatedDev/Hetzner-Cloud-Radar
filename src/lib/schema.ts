@@ -93,6 +93,12 @@ export type StockEvent = {
     state: "ongoing-out" | "resolved-restock" | "ongoing-rollout";
 };
 
+/** Dispatch ids start with the observation time as an ISO string, which itself contains colons. */
+export function dispatchDate(event: StockEvent): Date | null {
+    const iso = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z/.exec(event.id)?.[0];
+    return iso ? new Date(iso) : null;
+}
+
 export type SupplyDay = {
     date: string;
     available: number;

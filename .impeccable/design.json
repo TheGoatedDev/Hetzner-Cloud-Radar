@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "generatedAt": "2026-12-13T20:41:42.028Z",
+    "generatedAt": "2026-12-13T21:41:43.034373Z",
     "title": "Design System: Hetzner Cloud Radar",
     "extensions": {
         "colorMeta": {
@@ -323,11 +323,15 @@
         "typographyMeta": {
             "display": {
                 "displayName": "Display",
-                "purpose": "The one page headline (live sold-out sentence); 1.5rem below 640px."
+                "purpose": "The one page headline: live sold-out sentence on home, PageHead h1 on interior pages; 1.5rem below 640px."
+            },
+            "display-code": {
+                "displayName": "Display Code",
+                "purpose": "PageHead h1 when the title is a code (server type on server detail); 1.5rem below 640px."
             },
             "headline": {
                 "displayName": "Headline",
-                "purpose": "Section titles."
+                "purpose": "Section titles, including every SectionHeader."
             },
             "title": {
                 "displayName": "Title",
@@ -339,7 +343,7 @@
             },
             "body-sm": {
                 "displayName": "Body Small",
-                "purpose": "Matrix text, nav, footer, snipe prompt."
+                "purpose": "Matrix text, nav, footer, snipe prompts, rail panel text, SectionHeader blurbs."
             },
             "label": {
                 "displayName": "Label",
@@ -363,7 +367,7 @@
             },
             "stamp": {
                 "displayName": "Stamp",
-                "purpose": "Observed times, dispatch timestamps, durations, sold/offered ratios."
+                "purpose": "Observed times, dispatch timestamps, durations, sold/offered ratios, SectionHeader meta stamps, daily-strip summaries."
             }
         },
         "shadows": [
@@ -406,7 +410,11 @@
             "size": "3px",
             "inset": "4px",
             "color": "var(--control-border)",
-            "appliesTo": ["datacentre plate", "cell popover", "snipe prompt"]
+            "appliesTo": [
+                "datacentre plate (home and server-detail matrix)",
+                "cell popover",
+                "RailPlate snipe calls (home snipe prompt, server-detail Snipe <type>, New snipe, This snipe summary)"
+            ]
         },
         "exceptions": [
             {
@@ -483,6 +491,21 @@
             "description": "Raised-ground panel with strong hairline border, no shadow, no rivets.",
             "html": "<section class=\"ds-panel\"><h2>Recent dispatches</h2><p><span class=\"ds-stamp\">Dec 13, 20:19 UTC · ongoing · 1m</span></p></section>",
             "css": ".ds-panel { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; background: var(--paper-raised); border: 1px solid var(--hairline-strong); border-radius: 0; color: var(--ink); font-family: var(--font-chivo), system-ui, sans-serif; } .ds-panel h2 { margin: 0; font-size: 0.875rem; font-weight: 700; } .ds-panel p { margin: 0; } .ds-stamp { font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-soft); }"
+        },
+        {
+            "name": "Rail Plate",
+            "kind": "card",
+            "refersTo": "rail-plate",
+            "description": "Riveted plate-tone panel for snipe calls to action and the This snipe summary; the only rail surface with rivets.",
+            "html": "<section class=\"ds-rail-plate\"><h2>Snipe CX23</h2><p>Sold out in FSN1 and NBG1. Radar checks every 5 seconds and creates it in your Hetzner project when one comes back.</p><a href=\"#\" class=\"ds-rail-plate-btn\">Snipe it on Radar</a></section>",
+            "css": ".ds-rail-plate { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--plate); border: 1px solid var(--hairline-strong); border-radius: 0; color: var(--ink-soft); font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.875rem; } .ds-rail-plate::before, .ds-rail-plate::after { content: \"\"; position: absolute; top: 4px; width: 3px; height: 3px; border-radius: 50%; background: var(--control-border); } .ds-rail-plate::before { left: 4px; } .ds-rail-plate::after { right: 4px; } .ds-rail-plate h2 { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--ink); } .ds-rail-plate p { margin: 0; } .ds-rail-plate-btn { display: inline-flex; align-items: center; align-self: flex-start; min-height: 40px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; transition: background-color 0.15s; } .ds-rail-plate-btn:hover { background: var(--accent-deep); } .ds-rail-plate-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+        },
+        {
+            "name": "Daily Availability Strip",
+            "kind": "custom",
+            "description": "Server-detail history: one cell per UTC day per datacentre; graphite available, amber limited, ember sold out, outlined unknown.",
+            "html": "<div class=\"ds-strip\"><span class=\"ds-strip-dc\">FSN1</span><span class=\"ds-strip-days\"><i class=\"a\"></i><i class=\"a\"></i><i class=\"l\"></i><i class=\"s\"></i><i class=\"s\"></i><i class=\"a\"></i><i class=\"u\"></i><i class=\"a\"></i><i class=\"a\"></i><i class=\"l\"></i></span><span class=\"ds-strip-sum\">6 days available · 2 days sold out</span></div>",
+            "css": ".ds-strip { display: grid; grid-template-columns: 72px minmax(0,1fr) 12rem; gap: 16px; align-items: center; } .ds-strip-dc { font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink); } .ds-strip-days { display: flex; gap: 1px; height: 24px; } .ds-strip-days i { flex: 1; min-width: 0; } .ds-strip-days .a { background: var(--chart-available); } .ds-strip-days .l { background: var(--status-degraded); } .ds-strip-days .s { background: var(--status-down); } .ds-strip-days .u { border: 1px solid var(--hairline-strong); } .ds-strip-sum { font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-soft); }"
         }
     ],
     "narrative": {
@@ -500,12 +523,12 @@
         "rules": [
             {
                 "name": "The Copper Means Act Rule",
-                "body": "Copper appears only on things the visitor can act on, plus focus, selection and the brand mark's single blip. Pressed filter chips use ink, not copper; states are never copper.",
+                "body": "Copper appears only on things the visitor can act on, plus focus, selection and the brand mark's single blip. Pressed filter chips use ink, not copper, and a live snipe status reads ink; states are never copper.",
                 "section": "colors"
             },
             {
                 "name": "The Ember Is Sold Out Rule",
-                "body": "Ember is the one sold-out colour across matrix, counters, gauges, chart and history strip. Sold-out cells add the ember tint and ember edge; no other state gets a cell fill.",
+                "body": "Ember is the one sold-out colour across matrix, counters, gauges, chart and history strip. Sold-out table cells add the ember tint and ember edge; no other state gets a table-cell fill. The daily availability strip is a chart, not a table: every day is a solid fill (graphite, amber, ember), unknown days an outline.",
                 "section": "colors"
             },
             {
@@ -520,7 +543,7 @@
             },
             {
                 "name": "The Size And Weight Rule",
-                "body": "Hierarchy is carried by size and weight within these two faces. No eyebrows or kickers above headings, no tracked-uppercase labels, no third face.",
+                "body": "Hierarchy is carried by size and weight within these two faces. No eyebrows or kickers above or beside headings, no tracked-uppercase labels, no third face. Tags and statuses are sentence case.",
                 "section": "typography"
             },
             {
@@ -555,7 +578,7 @@
             },
             {
                 "name": "The Rivet Rule",
-                "body": "Two 3px rivet dots in control-border, inset 4px from the top corners, mark a plate. Plates are only the datacentre column heads, the cell popover and the snipe prompt. Panels, chips and buttons never get rivets.",
+                "body": "Two 3px rivet dots in control-border, inset 4px from the top corners, mark a plate. Plates are only the datacentre column heads (home matrix and server-detail matrix), the cell popover, and the RailPlate family of snipe calls (the home snipe prompt, Snipe <type> on server detail, New snipe on /snipes, the This snipe summary on /snipes/new). Rail panels, chips and buttons never get rivets.",
                 "section": "shapes"
             }
         ],
@@ -566,12 +589,13 @@
             "Do set codes, timestamps, counts and measurements in Chivo Mono, and everything else in Chivo.",
             "Do pair every stock glyph with a label and set glyphs in the system font.",
             "Do build depth from the four ground tones and hairlines; keep corners square.",
-            "Do space on the 4px base with 8px structural steps (8, 16, 24, 32, 48px)."
+            "Do space on the 4px base with 8px structural steps (8, 16, 24, 32, 48px).",
+            "Do open every interior page with a PageHead and lay it out on a PageGrid with the 340px rail; use the narrow grid for forms and prose."
         ],
         "donts": [
             "Don't add a light theme or prefers-color-scheme switch to the site; it is dark only.",
             "Don't round any corner.",
-            "Don't put rivets on anything that is not a plate (datacentre heads, cell popover, snipe prompt).",
+            "Don't put rivets on anything that is not a plate (datacentre heads, cell popover, snipe plates).",
             "Don't put eyebrows or kickers above headings, or use tracked uppercase labels for hierarchy.",
             "Don't use copper for status, or colour the available state green.",
             "Don't split the matrix into per-family tables or reflow it into cards on phones.",

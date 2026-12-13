@@ -71,10 +71,10 @@ export function SignInForm({
         return (
             <output
                 aria-live="polite"
-                className="font-sans text-base leading-[1.6] text-ink"
+                className="block border border-hairline-strong bg-paper-raised px-4 py-3 text-base leading-[1.6] text-ink"
             >
                 Check{" "}
-                <span className="font-mono" translate="no">
+                <span className="font-bold" translate="no">
                     {email.trim().toLowerCase()}
                 </span>{" "}
                 for a sign-in link. It expires in 15 minutes.
@@ -86,9 +86,7 @@ export function SignInForm({
     return (
         <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
             <label htmlFor={emailId} className="flex flex-col gap-1.5">
-                <span className="text-xs tracking-wide text-ink-faint">
-                    Email address
-                </span>
+                <span className="text-xs text-ink-soft">Email address</span>
                 <input
                     id={emailId}
                     name="email"
@@ -119,11 +117,7 @@ export function SignInForm({
                 </button>
             </div>
             {status === "error" && error ? (
-                <p
-                    id={errorId}
-                    role="alert"
-                    className="font-mono text-sm text-down"
-                >
+                <p id={errorId} role="alert" className="text-sm text-down">
                     <span aria-hidden="true">✕ </span>
                     {error}
                 </p>

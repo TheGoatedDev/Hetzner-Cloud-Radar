@@ -8,14 +8,12 @@ export function PageFrame({
     observedAt,
 }: PropsWithChildren<{
     observedAt: string;
-    /** @deprecated same width as home; kept so callers don't break */
-    wide?: boolean;
 }>) {
     // outer w-full: body is flex-col; mx-auto alone shrinks shell to content width
     return (
         <div className="flex w-full flex-1 flex-col">
             <Masthead observedAt={observedAt} />
-            <div className="page-shell mx-auto flex w-full max-w-5xl flex-1 flex-col">
+            <div className="page-x mx-auto flex w-full max-w-[1440px] flex-1 flex-col pb-6">
                 <main id="main-content" className="w-full">
                     {children}
                 </main>

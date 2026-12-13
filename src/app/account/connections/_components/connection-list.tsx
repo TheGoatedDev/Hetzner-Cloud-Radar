@@ -73,6 +73,10 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
         router.refresh();
     }
 
+    const ghost =
+        "inline-flex min-h-8 items-center border border-hairline-strong px-3 text-xs text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50";
+    const primary =
+        "inline-flex min-h-8 items-center bg-accent px-3 text-xs font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:opacity-50";
     if (connections.length === 0) {
         return (
             <p className="font-sans text-base text-ink-soft">
@@ -82,33 +86,33 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
     }
     return (
         <div className="flex flex-col gap-3">
-            <ul className="flex flex-col divide-y divide-hairline border-y border-hairline">
+            <ul className="flex flex-col divide-y divide-hairline border-y border-hairline-strong">
                 {connections.map((c) => (
                     <li
                         key={c.id}
-                        className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3"
+                        className="flex flex-wrap items-center gap-x-2 gap-y-2 py-3"
                     >
-                        <span className="font-mono text-sm text-ink">
-                            {c.name}
-                        </span>
-                        <span
-                            className="font-mono text-xs text-ink-soft"
-                            translate="no"
-                        >
-                            token …{c.tokenHint}
-                        </span>
-                        {c.purgedAt ? (
-                            <span className="font-mono text-xs text-down">
-                                Token deleted after 7 idle days.
+                        <div className="mr-auto flex min-w-0 flex-col">
+                            <span className="font-bold text-ink">{c.name}</span>
+                            <span
+                                className="font-mono text-xs text-ink-soft"
+                                translate="no"
+                            >
+                                token …{c.tokenHint}
                             </span>
-                        ) : null}
+                            {c.purgedAt ? (
+                                <span className="text-xs text-down">
+                                    Token deleted after 7 idle days.
+                                </span>
+                            ) : null}
+                        </div>
                         <button
                             type="button"
                             onClick={() =>
                                 edit(reconnecting === c.id ? null : c.id)
                             }
                             aria-expanded={reconnecting === c.id}
-                            className="min-h-11 font-mono text-xs text-ink-soft underline underline-offset-4 hover:text-accent"
+                            className={c.purgedAt ? primary : ghost}
                         >
                             {c.purgedAt ? "Reconnect" : "Replace token"}
                         </button>
@@ -117,7 +121,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                             onClick={() => remove(c.id)}
                             disabled={busy}
                             aria-label={`Delete connection ${c.name}`}
-                            className="ml-auto min-h-11 font-mono text-xs text-ink-soft underline underline-offset-4 hover:text-accent"
+                            className={ghost}
                         >
                             Delete
                         </button>
@@ -130,7 +134,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                                 }}
                             >
                                 <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                    <span className="text-xs tracking-wide text-ink-faint">
+                                    <span className="text-xs text-ink-soft">
                                         New API token for {c.name}
                                     </span>
                                     <input
@@ -148,7 +152,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                                 <button
                                     type="submit"
                                     disabled={busy}
-                                    className="min-h-11 bg-accent px-4 py-2 text-xs font-bold text-on-accent hover:bg-accent-deep disabled:opacity-50"
+                                    className={primary}
                                 >
                                     {busy ? "Checking token…" : "Save token"}
                                 </button>
@@ -158,7 +162,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                 ))}
             </ul>
             {error ? (
-                <p role="alert" className="font-mono text-sm text-down">
+                <p role="alert" className="text-sm text-down">
                     <span aria-hidden="true">✕ </span>
                     {error}
                 </p>

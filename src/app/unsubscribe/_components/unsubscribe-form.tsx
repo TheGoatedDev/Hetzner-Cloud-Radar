@@ -2,6 +2,7 @@
 
 import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
+import { PageGrid, RailPanel } from "@/app/_components/page-layout";
 import { PreferenceMatrix } from "@/app/_components/preference-matrix";
 import type {
     DispatchEvent,
@@ -29,6 +30,17 @@ const feedbackReasons: Array<{
     { value: "just_testing", label: "Just testing" },
     { value: "other", label: "Other" },
 ];
+
+const plural = (n: number, one: string, many: string) =>
+    `${n} ${n === 1 ? one : many}`;
+
+/** Rail readout: how many alerts the ticked groups wire up, and from what. */
+export function alertsSummary(e: number, f: number, d: number) {
+    return {
+        count: e * f * d,
+        line: `${plural(e, "event", "events")} × ${plural(f, "family", "families")} × ${plural(d, "datacentre", "datacentres")}`,
+    };
+}
 
 type Props = {
     prefilledEmail: string;
@@ -88,7 +100,17 @@ export function UnsubscribeForm({
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (preferenceLoadError && emailLocked) {
+        await submit(false);
+    }
+
+    /** everything: leave the list whatever is ticked (empty groups = full unsubscribe server-side). */
+    async function submit(everything: boolean) {
+        const sent = everything
+            ? { events: [], families: [], datacentres: [] }
+            : { events, families, datacentres };
+        const isFull = everything || fullUnsubscribe;
+        // a full leave does not need the current preferences
+        if (!everything && preferenceLoadError && emailLocked) {
             setStatus("error");
             setErrorMsg(
                 "Current preferences could not load. Try again in a minute.",
@@ -109,9 +131,7 @@ export function UnsubscribeForm({
                 body: JSON.stringify({
                     email,
                     token: prefilledToken || undefined,
-                    events,
-                    families,
-                    datacentres,
+                    ...sent,
                 }),
             });
             const body = (await response.json().catch(() => null)) as {
@@ -125,8 +145,7 @@ export function UnsubscribeForm({
                 );
             }
 
-            const didFullyUnsubscribe =
-                body?.fullUnsubscribe ?? fullUnsubscribe;
+            const didFullyUnsubscribe = body?.fullUnsubscribe ?? isFull;
             setResultFullUnsubscribe(didFullyUnsubscribe);
             setStatus("ok");
             posthog.identify(email, { email });
@@ -135,11 +154,13 @@ export function UnsubscribeForm({
                     ? "dispatch_subscription_cancelled"
                     : "dispatch_preferences_updated",
                 {
-                    event_types_selected: events.length,
-                    server_families_selected: families.length,
-                    datacentres_selected: datacentres.length,
+                    event_types_selected: sent.events.length,
+                    server_families_selected: sent.families.length,
+                    datacentres_selected: sent.datacentres.length,
                     alerts_wired:
-                        events.length * families.length * datacentres.length,
+                        sent.events.length *
+                        sent.families.length *
+                        sent.datacentres.length,
                     source: emailLocked ? "email_link" : "manual_email",
                 },
             );
@@ -211,14 +232,14 @@ export function UnsubscribeForm({
     if (status === "ok") {
         return (
             <output
-                className="flex flex-col gap-6 font-sans text-base leading-[1.6]"
+                className="flex max-w-[720px] flex-col gap-6 pt-6 pb-12 font-sans text-base leading-[1.6]"
                 aria-live="polite"
             >
-                <p className="text-ink">
+                <p className="border border-hairline-strong bg-paper-raised px-4 py-3 text-ink">
                     {resultFullUnsubscribe ? (
                         <>
                             Done.{" "}
-                            <span className="font-mono text-ink" translate="no">
+                            <span className="font-bold text-ink" translate="no">
                                 {email}
                             </span>{" "}
                             has been removed from the list. No more dispatches
@@ -227,7 +248,7 @@ export function UnsubscribeForm({
                     ) : (
                         <>
                             Preferences updated for{" "}
-                            <span className="font-mono text-ink" translate="no">
+                            <span className="font-bold text-ink" translate="no">
                                 {email}
                             </span>
                             .
@@ -252,7 +273,7 @@ export function UnsubscribeForm({
                             <div className="flex flex-col gap-3">
                                 <label
                                     htmlFor={feedbackReasonId}
-                                    className="text-xs tracking-wide text-ink-faint"
+                                    className="text-xs text-ink-soft"
                                 >
                                     Why are you leaving?
                                 </label>
@@ -293,7 +314,7 @@ export function UnsubscribeForm({
                                 htmlFor={feedbackNoteId}
                                 className="flex flex-col gap-1.5"
                             >
-                                <span className="text-xs tracking-wide text-ink-faint">
+                                <span className="text-xs text-ink-soft">
                                     Note
                                 </span>
                                 <textarea
@@ -315,7 +336,7 @@ export function UnsubscribeForm({
                                 <p
                                     id={feedbackErrorId}
                                     role="alert"
-                                    className="font-mono text-sm text-down"
+                                    className="text-sm text-down"
                                 >
                                     <span aria-hidden="true">✕ </span>
                                     {feedbackErrorMsg}
@@ -340,18 +361,51 @@ export function UnsubscribeForm({
 
     const disabled = status === "submitting";
     const preferenceControlsDisabled = disabled || Boolean(preferenceLoadError);
-    const wired = events.length * families.length * datacentres.length;
+    const summary = alertsSummary(
+        events.length,
+        families.length,
+        datacentres.length,
+    );
 
     return (
-        <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <PageGrid
+            narrow
+            rail={
+                <>
+                    <RailPanel title="What you will get">
+                        <p aria-live="polite">
+                            <span className="font-mono text-xl font-semibold text-ink">
+                                {summary.count}
+                            </span>{" "}
+                            {summary.count === 1 ? "alert" : "alerts"}
+                        </p>
+                        <p className="font-mono text-xs">{summary.line}</p>
+                        <p>
+                            {summary.count === 0
+                                ? "Submitting now removes you from every dispatch."
+                                : "Each alert is one event type for one family in one datacentre."}
+                        </p>
+                    </RailPanel>
+                    <RailPanel title="After a full unsubscribe">
+                        <p>
+                            Radar asks one optional question about why, and
+                            nothing else. Resubscribe any time from the
+                            homepage.
+                        </p>
+                    </RailPanel>
+                </>
+            }
+        >
+            <form
+                onSubmit={onSubmit}
+                className="flex flex-col gap-6"
+                noValidate
+            >
                 <label
                     htmlFor={emailId}
-                    className="flex min-w-0 flex-1 flex-col gap-1.5"
+                    className="flex max-w-[480px] flex-col gap-1.5"
                 >
-                    <span className="text-xs tracking-wide text-ink-faint">
-                        Email address
-                    </span>
+                    <span className="text-xs text-ink-soft">Email address</span>
                     <input
                         id={emailId}
                         name="email"
@@ -369,71 +423,76 @@ export function UnsubscribeForm({
                         }
                         className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
                     />
+                    {emailLocked ? (
+                        <span className="text-xs text-ink-faint">
+                            From your unsubscribe link.
+                        </span>
+                    ) : null}
                 </label>
-                <button
-                    type="submit"
-                    disabled={disabled}
-                    className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                    {disabled
-                        ? "Working…"
-                        : fullUnsubscribe
-                          ? "Unsubscribe"
-                          : "Update preferences"}
-                </button>
-            </div>
 
-            {preferenceLoadError ? (
-                <p role="alert" className="font-mono text-sm text-down">
-                    <span aria-hidden="true">✕ </span>
-                    Current preferences could not load. Try again in a minute.
+                {preferenceLoadError ? (
+                    <p role="alert" className="text-sm text-down">
+                        <span aria-hidden="true">✕ </span>
+                        Current preferences could not load. Try again in a
+                        minute.
+                    </p>
+                ) : null}
+
+                <p className="max-w-[62ch] font-sans text-base leading-[1.55] text-ink-soft">
+                    Tick choices to keep that stream of alerts. Clearing any
+                    group entirely unsubscribes you from every dispatch.
                 </p>
-            ) : null}
 
-            <p className="max-w-[60ch] font-sans text-base leading-[1.55] text-ink-soft">
-                Tick choices to keep that stream of alerts. Clearing any group
-                entirely unsubscribes you from every dispatch.
-            </p>
+                <PreferenceMatrix
+                    ruled
+                    events={events}
+                    families={families}
+                    datacentres={datacentres}
+                    onEventsChange={setEvents}
+                    onFamiliesChange={setFamilies}
+                    onDatacentresChange={setDatacentres}
+                    disabled={preferenceControlsDisabled}
+                />
 
-            <PreferenceMatrix
-                events={events}
-                families={families}
-                datacentres={datacentres}
-                onEventsChange={setEvents}
-                onFamiliesChange={setFamilies}
-                onDatacentresChange={setDatacentres}
-                disabled={preferenceControlsDisabled}
-            />
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="submit"
+                        disabled={disabled}
+                        className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {disabled
+                            ? "Working…"
+                            : fullUnsubscribe
+                              ? "Unsubscribe"
+                              : "Update preferences"}
+                    </button>
+                    {fullUnsubscribe ? null : (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => submit(true)}
+                            className="min-h-11 border border-hairline-strong px-4 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            Unsubscribe from everything
+                        </button>
+                    )}
+                </div>
 
-            <div className="flex items-baseline justify-between gap-4 border-t border-hairline pt-3 font-mono text-2xs tracking-wide text-ink-faint">
-                <span>
-                    {fullUnsubscribe
-                        ? "→ Submit empties = full unsubscribe"
-                        : `→ ${wired} alert${wired === 1 ? "" : "s"} wired`}
-                </span>
-                <span aria-hidden="true">
-                    {events.length} × {families.length} × {datacentres.length}
-                </span>
-            </div>
+                {status === "error" && errorMsg ? (
+                    <p id={errorId} role="alert" className="text-sm text-down">
+                        <span aria-hidden="true">✕ </span>
+                        {errorMsg}
+                    </p>
+                ) : null}
 
-            {status === "error" && errorMsg ? (
-                <p
-                    id={errorId}
-                    role="alert"
-                    className="font-mono text-sm text-down"
-                >
-                    <span aria-hidden="true">✕ </span>
-                    {errorMsg}
-                </p>
-            ) : null}
-
-            {emailLocked ? null : (
-                <p className="max-w-[60ch] font-sans text-base leading-[1.55] text-ink-soft">
-                    Enter the email address you subscribed with. You only need
-                    this manual step if you arrived here without clicking the
-                    unsubscribe link in a recent dispatch.
-                </p>
-            )}
-        </form>
+                {emailLocked ? null : (
+                    <p className="max-w-[60ch] font-sans text-base leading-[1.55] text-ink-soft">
+                        Enter the email address you subscribed with. You only
+                        need this manual step if you arrived here without
+                        clicking the unsubscribe link in a recent dispatch.
+                    </p>
+                )}
+            </form>
+        </PageGrid>
     );
 }

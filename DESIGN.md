@@ -30,6 +30,12 @@ typography:
     fontWeight: 800
     lineHeight: 1.2
     letterSpacing: "-0.025em"
+  display-code:
+    fontFamily: "Chivo Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "0.02em"
   headline:
     fontFamily: "Chivo, system-ui, -apple-system, sans-serif"
     fontSize: "1.375rem"
@@ -144,6 +150,12 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.sharp}"
     padding: "12px 16px"
+  rail-plate:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.ink-soft}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sharp}"
+    padding: "16px"
   input-field:
     backgroundColor: "{colors.anodised-ground}"
     textColor: "{colors.ink}"
@@ -187,30 +199,30 @@ A cold graphite instrument palette with warm-white legends and three rationed si
 - **Lit Copper** (copper-lit): hover state of copper fills. It is lighter than copper: buttons brighten under the pointer, they do not darken.
 
 ### Secondary
-- **Ember** (ember): sold out, everywhere. The sold-out glyph, the headline count, the Sold-out counter, the plate gauge fill, the sold-out segment of the supply bars and the 24-hour history strip, and error text.
-- **Ember Tint** (ember-fill) with **Ember Edge** (ember-edge): the cell background and bottom rule of every sold-out matrix cell, so sold-out runs read as a dark red band across the grid.
+- **Ember** (ember): sold out, everywhere. The sold-out glyph, the headline count, the Sold-out counter, the plate gauge fill, the sold-out segment of the supply bars, the 24-hour history strip and the daily availability strip, and error text (including snipe statuses that need attention).
+- **Ember Tint** (ember-fill) with **Ember Edge** (ember-edge): the cell background and bottom rule of every sold-out matrix cell (home matrix and the server-detail Status row), so sold-out runs read as a dark red band across the grid.
 
 ### Tertiary
-- **Amber** (amber): limited. The limited glyph, the Limited-today counter when non-zero, the limited segment of the supply bars.
+- **Amber** (amber): limited. The limited glyph, the Limited-today counter when non-zero, the limited segment of the supply bars, limited days in the daily availability strip.
 
 ### Neutral
 - **Anodised Ground** (anodised-ground): page background, html, sticky table heads, theme-color and color-scheme. The base of the world.
 - **Recessed Ground** (ground-recessed): the step below ground, for wells.
-- **Raised Ground** (ground-raised): rail panels (supply, recent dispatches) and matrix row hover.
-- **Plate** (plate): the top tonal step. Datacentre plates, the cell popover, the snipe prompt, the chart tooltip, and the hover/open state of a stock cell.
-- **Ink** (ink): primary legends, codes, headings, pressed-chip fill.
+- **Raised Ground** (ground-raised): rail panels (supply, recent dispatches, and every interior-page rail panel), notes such as the deprecation notice, and matrix row hover.
+- **Plate** (plate): the top tonal step. Datacentre plates, the cell popover, snipe prompts and the This snipe summary, the chart tooltip, and the hover/open state of a stock cell.
+- **Ink** (ink): primary legends, codes, headings, pressed-chip fill, and live snipe statuses (Watching, Checking).
 - **Ink Soft** (ink-soft): secondary text, specs, labels, unpressed chips, nav links at rest.
 - **Ink Faint** (ink-faint): tertiary text such as column heads, chart ticks and the footer disclaimer. Still AA on the ground.
 - **Engraved White** (engraved-white): the available glyph. Available is the normal state and stays neutral.
 - **Absent Graphite** (status-absent) and **Unknown Grey** (status-unknown): not-offered and unknown glyphs.
-- **Chart Graphite** (chart-available): the available segment of the supply bars.
-- **Hairline** (hairline): row rules inside a family. **Hairline Strong** (hairline-strong): family group rules, panel and plate borders, masthead and section rules, ghost and chip borders, the empty track of the plate gauge.
+- **Chart Graphite** (chart-available): the available segment of the supply bars and available days in the daily availability strip.
+- **Hairline** (hairline): row rules inside a family and in ruled lists, and not-offered days in the daily strip. **Hairline Strong** (hairline-strong): family group rules, panel and plate borders, masthead and section rules, ghost and chip borders, the empty track of the plate gauge, the outline of unknown days in the daily strip.
 - **Control Border** (control-border): input underlines and the rivet dots.
 
 ### Named Rules
-**The Copper Means Act Rule.** Copper appears only on things the visitor can act on, plus focus, selection and the brand mark's single blip. Pressed filter chips use ink, not copper; states are never copper.
+**The Copper Means Act Rule.** Copper appears only on things the visitor can act on, plus focus, selection and the brand mark's single blip. Pressed filter chips use ink, not copper, and a live snipe status reads ink; states are never copper.
 
-**The Ember Is Sold Out Rule.** Ember is the one sold-out colour across matrix, counters, gauges, chart and history strip. Sold-out cells add the ember tint and ember edge; no other state gets a cell fill.
+**The Ember Is Sold Out Rule.** Ember is the one sold-out colour across matrix, counters, gauges, chart and history strip. Sold-out table cells add the ember tint and ember edge; no other state gets a table-cell fill. The daily availability strip is a chart, not a table: every day is a solid fill (graphite, amber, ember), unknown days an outline.
 
 **The Neutral Available Rule.** Available is the expected state, so it is engraved white, not green. Only exceptions (limited, sold out) carry hue.
 
@@ -223,28 +235,31 @@ A cold graphite instrument palette with warm-white legends and three rationed si
 **Character:** A sturdy industrial grotesque for every word, paired with its own monospace for every value. The pair reads like stamped legends on a plate: the same family, two registers. Body sets tabular figures globally.
 
 ### Hierarchy
-- **Display** (800, 1.875rem from 640px up, 1.5rem on phones, 1.2): the one page headline, the live sold-out sentence. The leading count is set in ember.
-- **Headline** (700, 1.375rem, 1.2): section titles such as Subscribe to dispatches and shared section headers.
+- **Display** (800, 1.875rem from 640px up, 1.5rem on phones, 1.2): the one page headline: the live sold-out sentence on home (leading count in ember), the PageHead h1 on interior pages.
+- **Display Code** (Chivo Mono 600, same sizes, +0.02em): a PageHead h1 whose title is a code, such as the server type on server detail.
+- **Headline** (700, 1.375rem, 1.2): section titles such as Subscribe to dispatches and every SectionHeader.
 - **Title** (700, 0.875rem): rail panel titles and primary button labels.
 - **Body** (400, 1rem, 1.55, capped near 48 to 68ch): explanatory prose.
-- **Body Small** (400, 0.875rem): matrix text, nav links, footer, snipe prompt.
+- **Body Small** (400, 0.875rem): matrix text, nav links, footer, snipe prompts, rail panel text, SectionHeader blurbs.
 - **Label** (400 to 500, 0.75rem): specs, counter captions, legends, column heads, chips.
 - **Label Micro** (400, 0.625rem, tabular): chart ticks and stat lines only.
 - **Code** (Chivo Mono 600, 0.875rem, +0.02em): server type codes and family codes.
 - **Plate Code** (Chivo Mono 600, 0.875rem, +0.08em): datacentre codes on rating plates.
 - **Figure** (Chivo Mono 600, 1.375rem): summary counters.
-- **Stamp** (Chivo Mono 400, 0.75rem): observed times, dispatch timestamps and durations, sold/offered ratios.
+- **Stamp** (Chivo Mono 400, 0.75rem): observed times, dispatch timestamps and durations, sold/offered ratios, the SectionHeader meta stamp, daily-strip day summaries and axis dates.
 
 ### Named Rules
 **The Two Faces Rule.** Chivo sets UI and prose. Chivo Mono sets only codes (server type, family, datacentre), timestamps, counts and measurements. A word that is not a value is never mono.
 
-**The Size And Weight Rule.** Hierarchy is carried by size and weight within these two faces. No eyebrows or kickers above headings, no tracked-uppercase labels, no third face.
+**The Size And Weight Rule.** Hierarchy is carried by size and weight within these two faces. No eyebrows or kickers above or beside headings, no tracked-uppercase labels, no third face. Tags and statuses are sentence case.
 
 **The Glyph Face Rule.** Stock glyphs (● ◐ ■ · ○) are set in the system font because Chivo does not draw those shapes. Every glyph carries the glyph treatment and is paired with a text label (visible in legends, screen-reader text in cells).
 
 ## Layout
 
-The home page is a full-bleed instrument up to 1440px: a 56px masthead, a summary row (headline sentence plus four counters, then family filter chips with the legend at right), then a two-column grid at 1024px and up of the matrix (flexible) and a 340px rail (snipe prompt, supply, recent dispatches), with the subscribe section below a strong rule. Interior pages use the shared frame at a narrower 64rem measure with the same masthead and footer.
+The home page is a full-bleed instrument up to 1440px: a 56px masthead, a summary row (headline sentence plus four counters, then family filter chips with the legend at right), then a two-column grid at 1024px and up of the matrix (flexible) and a 340px rail (snipe prompt, supply, recent dispatches), with the subscribe section below a strong rule.
+
+Interior pages share the same 1440px frame, masthead and footer. Each opens with a PageHead (h1, lede capped at 62ch, Counter facts pushed right from 1024px up, a strong rule below), then a PageGrid: the main column plus the 340px rail at 1024px and up, 32px column gap, 40px row gap when stacked. The narrow PageGrid caps the main column at 720px for forms and prose (sign-in, unsubscribe, account, connections, methodology, new snipe) and pushes the rail to the far edge; without a rail it is a single 720px column. Main-column sections sit under a SectionHeader (48px apart on server detail). On phones the rail follows the main column; a snipe plate that matters in the first screen is repeated right under the server-detail matrix instead.
 
 Spacing is built on 4px with an 8px rhythm: 8, 16, 24, 32 and 48px carry structure (section gaps, rail gaps, the 48px gap between headline and counters), 4 and 12px carry inner padding of plates, chips and rows. Side padding is 16px on phones and 32px from 640px, always respecting safe-area insets.
 
@@ -274,7 +289,7 @@ Everything is square: buttons, chips, plates, panels, inputs, popovers, gauges, 
 ### Named Rules
 **The Square Corner Rule.** Corner radius is zero everywhere. No rounded variant exists.
 
-**The Rivet Rule.** Two 3px rivet dots in control-border, inset 4px from the top corners, mark a plate. Plates are only the datacentre column heads, the cell popover and the snipe prompt. Panels, chips and buttons never get rivets.
+**The Rivet Rule.** Two 3px rivet dots in control-border, inset 4px from the top corners, mark a plate. Plates are only the datacentre column heads (home matrix and server-detail matrix), the cell popover, and the RailPlate family of snipe calls (the home snipe prompt, Snipe <type> on server detail, New snipe on /snipes, the This snipe summary on /snipes/new). Rail panels, chips and buttons never get rivets.
 
 ## Components
 
@@ -292,15 +307,16 @@ Plain, square, decisive.
 
 ### Cards / Containers
 - **Corner Style:** square.
-- **Background:** raised ground for rail panels; plate for the snipe prompt.
+- **Background:** raised ground for rail panels (RailPanel); plate for snipe plates (RailPlate).
 - **Shadow Strategy:** none at rest (see Elevation & Depth).
 - **Border:** 1px strong hairline; internal dividers in hairline.
-- **Internal Padding:** 16px horizontal, 12px vertical (16px on the snipe prompt).
+- **Internal Padding:** 16px horizontal, 12px vertical (16px all round on a RailPlate). Both carry a Title-weight h2 then Body Small ink-soft content.
 
 ### Inputs / Fields
 - **Style:** no box. Transparent field with a 2px control-border underline, ink text, faint placeholder.
 - **Focus:** underline turns copper.
-- **Disabled:** 50% opacity. Checkboxes use the native control tinted copper.
+- **Disabled:** 50% opacity. Checkboxes use the native control tinted copper (accent-color), 14px square.
+- **Disclosures:** a summary row in ink-soft that turns copper on hover. Where the native marker is hidden, a drawn 8px SVG chevron (1.5px stroke, currentColor) rotates 90 degrees when open; never a text glyph.
 
 ### Navigation
 - **Style:** masthead links in Chivo 0.875rem, ink-soft at rest, ink on hover. The current page is ink semibold with a 2px copper underline that sits on the masthead rule. Below 1024px the nav drops to its own scrollable row inside the masthead.
@@ -312,7 +328,22 @@ The signature component and sticky column head of the matrix. Plate tone, strong
 A full-width 24px button per type and datacentre, holding one stock glyph. Hover or open steps the cell to plate tone; the row highlights in raised ground. Sold-out cells carry the ember tint and edge. Not-offered cells are inert and show only the absent dot. Activating a cell opens the popover plate: type code, datacentre, the 24-hour history strip, the state summary, a copper Snipe this action when sold out, and family/datacentre email toggles.
 
 ### Summary Counters
-Mono figure over a Chivo label, each with a 1px strong hairline on its left. Limited and sold-out counters take amber and ember only when non-zero.
+Mono figure over a Chivo label, each with a 1px strong hairline on its left. Limited and sold-out counters take amber and ember only when non-zero. One Counter component serves the home summary row and PageHead facts.
+
+### Section Header
+Headline title over a strong hairline rule, with an optional Stamp meta at right (a value such as a date range or a count, never a label) and an optional Body Small blurb below capped at 68ch. It has no kicker.
+
+### Server Detail Datacentre Matrix
+One table per server type: rating plates as column heads over metric rows. Each plate carries the datacentre code, a 4px gauge filled ember to the share of the last 60 days sold out while offered, and the city in faint label type. Rows: Status (glyph plus label, sold-out cells in ember tint and edge), a row of compact copper Snipe this buttons when any datacentre is sold out, then monthly and hourly price, traffic, 60-day availability, sell-outs, longest and average sell-out, last change. Row heads are ink-soft labels; values are Chivo Mono semibold ink; strong hairlines start the price and history groups. Cells are 32px tall. Below its minimum width (120px plus 84px per datacentre) the table scrolls sideways, it never reflows.
+
+### Daily Availability Strip
+One row per datacentre: plate-code label, then one 24px-tall cell per UTC day with a 1px gap, then a Stamp summary ("n days sold out"). Available is chart graphite, limited amber, sold out ember, not offered hairline, unknown an outline in hairline strong. Month starts mark the axis in Stamp type; a square-swatch legend with text labels sits below.
+
+### Status Tags
+Snipe statuses are a system-font glyph plus a sentence-case label in medium weight: live (Watching, Checking) in ink, dry run in ink-soft, attention (Invalid, Paused) in ember, finished in ink-soft. Never copper, never uppercase or tracked.
+
+### Preference Matrix
+Grouped checkbox rows for events, families and datacentres, each group under a label with a mono count. The default is compact for the home form; the ruled variant, for the full-page preference editor, sets each row 32px tall on a hairline rule in two columns from 640px, with the code semibold and its subtitle in Body Small ink-soft.
 
 ### Brand Mark
 **Afterglow.** A 5×5 radar scope drawn in the stock-glyph alphabet: beam pointing north-east, cells behind it decaying from ● through ◑ to ○, unswept cells as ·, the centre ● as the observer, one copper ■ as the blip. The site inlines it (brand-mark component) in ink with the copper blip so it follows the dark theme rather than the OS colour scheme. Source files remain in public/brand/ (mark.svg, which follows prefers-color-scheme; logo-light.svg and logo-dark.svg, the stacked lockup in outlined IBM Plex Mono), with src/app/icon.svg and favicon.ico as the ink tile. Use the full mark at 48px and up where shapes must resolve (the masthead uses it at 28px beside the wordmark). Never recolour the trail, add a beam line or range rings, or rotate the mark.
@@ -331,11 +362,12 @@ Mono figure over a Chivo label, each with a 1px strong hairline on its left. Lim
 - **Do** pair every stock glyph with a label and set glyphs in the system font.
 - **Do** build depth from the four ground tones and hairlines; keep corners square.
 - **Do** space on the 4px base with 8px structural steps (8, 16, 24, 32, 48px).
+- **Do** open every interior page with a PageHead and lay it out on a PageGrid with the 340px rail; use the narrow grid for forms and prose.
 
 ### Don't:
 - **Don't** add a light theme or prefers-color-scheme switch to the site; it is dark only.
 - **Don't** round any corner.
-- **Don't** put rivets on anything that is not a plate (datacentre heads, cell popover, snipe prompt).
+- **Don't** put rivets on anything that is not a plate (datacentre heads, cell popover, snipe plates).
 - **Don't** put eyebrows or kickers above headings, or use tracked uppercase labels for hierarchy.
 - **Don't** use copper for status, or colour the available state green.
 - **Don't** split the matrix into per-family tables or reflow it into cards on phones.

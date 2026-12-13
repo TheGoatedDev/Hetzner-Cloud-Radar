@@ -25,7 +25,7 @@ export function SnipeThisLink({
             onClick={() => posthog.capture("snipe_entry_clicked", { source })}
             className={
                 className ??
-                "font-mono text-2xs tracking-wide text-accent underline underline-offset-4 hover:text-accent-deep"
+                "font-mono text-2xs text-accent underline underline-offset-4 hover:text-accent-deep"
             }
         >
             Snipe this

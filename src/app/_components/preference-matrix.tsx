@@ -44,7 +44,7 @@ function GroupHeader({
     return (
         <legend className="float-left mb-1 w-full p-0">
             <span className="flex w-full items-baseline justify-between gap-4">
-                <span className="flex items-baseline gap-3 text-xs tracking-wide text-ink-faint">
+                <span className="flex items-baseline gap-3 text-xs text-ink-soft">
                     <span>{label}</span>
                     <span className="font-mono text-2xs text-ink-faint">
                         <span className="sr-only">
@@ -74,6 +74,7 @@ type CheckRowProps = {
     onChange: (checked: boolean) => void;
     code: string;
     subtitle?: string;
+    ruled?: boolean;
 };
 
 function CheckRow({
@@ -82,24 +83,33 @@ function CheckRow({
     onChange,
     code,
     subtitle,
+    ruled = false,
 }: CheckRowProps) {
     return (
-        <label className="flex cursor-pointer items-baseline gap-2.5 py-1 text-sm hover:text-ink">
+        <label
+            className={`flex cursor-pointer gap-2.5 text-sm hover:text-ink ${
+                ruled
+                    ? "min-h-8 items-center border-b border-hairline"
+                    : "items-baseline py-1"
+            }`}
+        >
             <input
                 type="checkbox"
                 name={code}
                 checked={checked}
                 disabled={disabled}
                 onChange={(e) => onChange(e.target.checked)}
-                className="size-3.5 shrink-0 translate-y-0.5 accent-accent"
+                className={`size-3.5 shrink-0 accent-accent ${ruled ? "" : "translate-y-0.5"}`}
             />
             <span
-                className={`min-w-[3.5rem] break-words text-ink ${/\s/.test(code) ? "" : "font-mono"}`}
+                className={`min-w-[3.5rem] break-words text-ink ${/\s/.test(code) ? "" : "font-mono"} ${ruled ? "font-semibold" : ""}`}
             >
                 {code}
             </span>
             {subtitle ? (
-                <span className="font-sans text-xs text-ink-faint">
+                <span
+                    className={`font-sans ${ruled ? "text-sm text-ink-soft" : "text-xs text-ink-faint"}`}
+                >
                     {subtitle}
                 </span>
             ) : null}
@@ -115,6 +125,8 @@ export type PreferenceMatrixProps = {
     onFamiliesChange: (next: FamilyId[]) => void;
     onDatacentresChange: (next: DcCode[]) => void;
     disabled?: boolean;
+    /** Hairline-ruled rows in two columns, for the full-page preference editor. */
+    ruled?: boolean;
 };
 
 export function PreferenceMatrix({
@@ -125,6 +137,7 @@ export function PreferenceMatrix({
     onFamiliesChange,
     onDatacentresChange,
     disabled,
+    ruled = false,
 }: PreferenceMatrixProps) {
     return (
         <div className="flex flex-col gap-4">
@@ -142,9 +155,16 @@ export function PreferenceMatrix({
                         )
                     }
                 />
-                <div className="flex flex-col">
+                <div
+                    className={
+                        ruled
+                            ? "grid grid-cols-1 sm:grid-cols-2"
+                            : "flex flex-col"
+                    }
+                >
                     {DISPATCH_EVENTS.map((event) => (
                         <CheckRow
+                            ruled={ruled}
                             key={event}
                             checked={events.includes(event)}
                             disabled={disabled}
@@ -173,9 +193,12 @@ export function PreferenceMatrix({
                         )
                     }
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2">
+                <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${ruled ? "sm:gap-x-6" : ""}`}
+                >
                     {FAMILY_OPTIONS.map(({ id, meta }) => (
                         <CheckRow
+                            ruled={ruled}
                             key={id}
                             checked={families.includes(id)}
                             disabled={disabled}
@@ -203,9 +226,12 @@ export function PreferenceMatrix({
                         )
                     }
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2">
+                <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 ${ruled ? "sm:gap-x-6" : ""}`}
+                >
                     {DCS.map((dc) => (
                         <CheckRow
+                            ruled={ruled}
                             key={dc}
                             checked={datacentres.includes(dc)}
                             disabled={disabled}

@@ -6,7 +6,9 @@ import { useId, useRef, useState } from "react";
 import type { HostedSnipeStatus } from "@/lib/db/schema";
 
 const button =
-    "min-h-11 whitespace-nowrap border border-hairline-strong px-4 py-2 font-mono text-xs text-ink hover:border-accent hover:text-accent disabled:opacity-50";
+    "min-h-8 whitespace-nowrap border border-hairline-strong px-3 text-xs text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50";
+const primary =
+    "min-h-8 whitespace-nowrap bg-accent px-3 text-xs font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:opacity-50";
 
 export function SnipeActions({
     id,
@@ -66,12 +68,12 @@ export function SnipeActions({
 
     return (
         <div className="flex flex-col gap-2 pt-1">
-            <div className="flex flex-wrap gap-3 sm:flex-nowrap">
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap sm:justify-end">
                 {status === "paused" || status === "invalid" ? (
                     <button
                         type="button"
                         disabled={busy}
-                        className={button}
+                        className={primary}
                         onClick={() => send({ action: "resume" })}
                     >
                         Check again{forSnipe(" for ")}
@@ -81,7 +83,7 @@ export function SnipeActions({
                     <button
                         type="button"
                         disabled={busy}
-                        className={button}
+                        className={primary}
                         aria-haspopup="dialog"
                         onClick={() => dialog.current?.showModal()}
                     >
@@ -118,7 +120,7 @@ export function SnipeActions({
                     <div className="flex flex-col gap-4">
                         <h2
                             id={titleId}
-                            className="font-mono text-base font-medium text-ink"
+                            className="text-base font-bold text-ink"
                         >
                             Go live with {name}?
                         </h2>
@@ -134,7 +136,7 @@ export function SnipeActions({
                             <button
                                 type="button"
                                 disabled={busy}
-                                className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent hover:bg-accent-deep disabled:opacity-50"
+                                className="min-h-10 bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:opacity-50"
                                 onClick={() =>
                                     send({
                                         action: "dry-run",
@@ -150,7 +152,7 @@ export function SnipeActions({
                                 type="button"
                                 // biome-ignore lint/a11y/noAutofocus: focus belongs on the safe option when a modal opens.
                                 autoFocus
-                                className={button}
+                                className="min-h-10 border border-hairline-strong px-4 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
                                 onClick={() => dialog.current?.close()}
                             >
                                 Not yet
@@ -160,7 +162,7 @@ export function SnipeActions({
                 </dialog>
             ) : null}
             {error ? (
-                <p role="alert" className="font-mono text-sm text-down">
+                <p role="alert" className="text-sm text-down">
                     <span aria-hidden="true">✕ </span>
                     {error}
                 </p>
