@@ -22,6 +22,13 @@
             "when": 1791748114925,
             "tag": "0002_lonely_proteus",
             "breakpoints": true
+        },
+        {
+            "idx": 3,
+            "version": "6",
+            "when": 1797181446312,
+            "tag": "0003_dazzling_kulan_gath",
+            "breakpoints": true
         }
     ]
 }

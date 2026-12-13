@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "@libsql/client": "^0.15.15",
+        "better-auth": "^1.7.30",
         "drizzle-orm": "^0.45.2",
         "next": "16.2.12",
         "posthog-js": "^1.407.8",
