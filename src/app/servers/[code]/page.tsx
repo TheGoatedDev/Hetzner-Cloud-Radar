@@ -87,6 +87,11 @@ function formatDay(iso: string | null) {
     return iso ? iso.slice(0, 10) : "—";
 }
 
+/** "12-13 18:40": month-day and UTC time, for the compact Last change row. */
+function formatStamp(iso: string | null) {
+    return iso ? `${iso.slice(5, 10)} ${iso.slice(11, 16)}` : "—";
+}
+
 function duration(ms: number) {
     return ms > 0 ? formatDuration(new Date(0), new Date(ms)) : "—";
 }
@@ -143,7 +148,7 @@ function Plate({ dc, soldPct }: { dc: DcCode; soldPct: number | null }) {
                     style={{ width: `${soldPct ?? 0}%` }}
                 />
             </span>
-            <span className="truncate text-center text-xs font-normal text-ink-faint">
+            <span className="text-center text-2xs leading-tight font-normal break-words text-ink-faint sm:text-xs">
                 {DC_META[dc].city}
             </span>
             <span className="sr-only">
@@ -206,7 +211,14 @@ function DcMatrix({ detail }: { detail: ServerDetail }) {
         ],
         ["Longest", (dc) => duration(stats.get(dc)?.longestSoldOutMs ?? 0)],
         ["Average", (dc) => duration(stats.get(dc)?.avgSoldOutMs ?? 0)],
-        ["Last change", (dc) => formatDay(stats.get(dc)?.lastChangeAt ?? null)],
+        [
+            "Last change",
+            (dc) => (
+                <span className="whitespace-nowrap">
+                    {formatStamp(stats.get(dc)?.lastChangeAt ?? null)}
+                </span>
+            ),
+        ],
     ];
 
     return (
@@ -377,6 +389,24 @@ export default async function ServerPage({
         ...(mean ? [{ label: "Available, 60 days", value: mean }] : []),
     ];
 
+    const snipePlate =
+        soldOutDcs.length > 0 ? (
+            <RailPlate title={`Snipe ${detail.code}`}>
+                <p>
+                    Sold out in{" "}
+                    {new Intl.ListFormat("en-GB").format(soldOutDcs)}. Radar
+                    checks every 5 seconds and creates it in your Hetzner
+                    project when one comes back.
+                </p>
+                <a
+                    href={snipeHref(detail.code, soldOutDcs[0])}
+                    className="inline-flex min-h-10 items-center self-start bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep"
+                >
+                    Snipe it on Radar
+                </a>
+            </RailPlate>
+        ) : null;
+
     return (
         <PageFrame
             observedAt={
@@ -398,25 +428,7 @@ export default async function ServerPage({
             <PageGrid
                 rail={
                     <>
-                        {soldOutDcs.length > 0 ? (
-                            <RailPlate title={`Snipe ${detail.code}`}>
-                                <p>
-                                    Sold out in{" "}
-                                    {new Intl.ListFormat("en-GB").format(
-                                        soldOutDcs,
-                                    )}
-                                    . Radar checks every 5 seconds and creates
-                                    it in your Hetzner project when one comes
-                                    back.
-                                </p>
-                                <a
-                                    href={snipeHref(detail.code, soldOutDcs[0])}
-                                    className="inline-flex min-h-10 items-center self-start bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep"
-                                >
-                                    Snipe it on Radar
-                                </a>
-                            </RailPlate>
-                        ) : null}
+                        <div className="hidden lg:contents">{snipePlate}</div>
                         <RailPanel title="Specification">
                             <Specs detail={detail} />
                         </RailPanel>
@@ -457,6 +469,8 @@ export default async function ServerPage({
                             meta="Right now · last 60 days"
                         />
                         <DcMatrix detail={detail} />
+                        {/* phones: the snipe call sits right under the table, not after the whole page */}
+                        <div className="mt-4 lg:hidden">{snipePlate}</div>
                     </section>
                     <section className="flex flex-col gap-4">
                         <SectionHeader

@@ -51,7 +51,7 @@ export function AvailabilityCalendar({ rows }: { rows: CalendarRow[] }) {
             {rows.map((row) => (
                 <div
                     key={row.dc}
-                    className="grid grid-cols-[56px_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-x-4"
+                    className="grid grid-cols-[56px_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-x-4 lg:grid-cols-[72px_minmax(0,1fr)_minmax(0,12rem)] lg:items-center"
                 >
                     <h3
                         className="pt-0.5 font-mono text-sm font-semibold tracking-[0.08em] text-ink"
@@ -59,7 +59,7 @@ export function AvailabilityCalendar({ rows }: { rows: CalendarRow[] }) {
                     >
                         {row.dc}
                     </h3>
-                    <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex min-w-0 flex-col gap-1 lg:contents">
                         <div aria-hidden className="flex h-6 gap-px">
                             {row.days.map((day) => (
                                 <span
@@ -69,7 +69,9 @@ export function AvailabilityCalendar({ rows }: { rows: CalendarRow[] }) {
                                 />
                             ))}
                         </div>
-                        <p className="text-xs text-ink-soft">{summary(row)}</p>
+                        <p className="font-mono text-xs text-ink-soft">
+                            {summary(row)}
+                        </p>
                     </div>
                 </div>
             ))}

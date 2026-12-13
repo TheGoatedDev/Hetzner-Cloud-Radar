@@ -150,18 +150,18 @@ function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
                             <summary className="cursor-pointer list-none hover:text-accent [&::-webkit-details-marker]:hidden">
                                 <EventLine event={latest} reason={reason} />
                                 <span className="text-ink-faint underline underline-offset-4">
-                                    <span
+                                    <svg
                                         aria-hidden="true"
-                                        className="group-open:hidden"
+                                        viewBox="0 0 8 8"
+                                        className="mr-1.5 inline-block size-2 transition-transform group-open:rotate-90"
                                     >
-                                        ▸{" "}
-                                    </span>
-                                    <span
-                                        aria-hidden="true"
-                                        className="hidden group-open:inline"
-                                    >
-                                        ▾{" "}
-                                    </span>
+                                        <path
+                                            d="M2 1l4 3-4 3"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                        />
+                                    </svg>
                                     {older.length} earlier
                                 </span>
                             </summary>

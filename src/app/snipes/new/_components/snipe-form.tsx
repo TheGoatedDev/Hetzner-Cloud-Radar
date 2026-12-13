@@ -326,6 +326,7 @@ export function SnipeForm({
                                     <label className="flex min-h-11 items-center gap-2 font-mono text-sm font-semibold text-ink">
                                         <input
                                             type="checkbox"
+                                            className="size-3.5 shrink-0 accent-accent"
                                             checked={ipv4}
                                             onChange={(e) =>
                                                 setIpv4(e.target.checked)
@@ -336,6 +337,7 @@ export function SnipeForm({
                                     <label className="flex min-h-11 items-center gap-2 font-mono text-sm font-semibold text-ink">
                                         <input
                                             type="checkbox"
+                                            className="size-3.5 shrink-0 accent-accent"
                                             checked={ipv6}
                                             onChange={(e) =>
                                                 setIpv6(e.target.checked)
@@ -372,7 +374,7 @@ export function SnipeForm({
                         <label className="flex min-h-11 items-start gap-3 text-sm text-ink">
                             <input
                                 type="checkbox"
-                                className="mt-1.5"
+                                className="mt-1.5 size-3.5 shrink-0 accent-accent"
                                 checked={dryRun}
                                 onChange={(e) => setDryRun(e.target.checked)}
                             />
@@ -385,7 +387,7 @@ export function SnipeForm({
                             <label className="flex min-h-11 items-start gap-3 text-sm text-ink">
                                 <input
                                     type="checkbox"
-                                    className="mt-1.5"
+                                    className="mt-1.5 size-3.5 shrink-0 accent-accent"
                                     checked={confirmBilling}
                                     onChange={(e) =>
                                         setConfirmBilling(e.target.checked)

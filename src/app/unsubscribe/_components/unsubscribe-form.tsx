@@ -444,6 +444,7 @@ export function UnsubscribeForm({
                 </p>
 
                 <PreferenceMatrix
+                    ruled
                     events={events}
                     families={families}
                     datacentres={datacentres}
