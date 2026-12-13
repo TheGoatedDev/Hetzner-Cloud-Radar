@@ -23,7 +23,7 @@
         "@libsql/client": "^0.15.15",
         "better-auth": "^1.7.30",
         "drizzle-orm": "^0.45.2",
-        "hcloud-snipe": "file:/Users/tom/Projects/Personal/hcloud-snipe",
+        "hcloud-snipe": "github:TheGoatedDev/hcloud-snipe#bf487dad80d31088ec78378360f31a3900bd5ca4",
         "next": "16.2.12",
         "posthog-js": "^1.407.8",
         "posthog-node": "^5.50.0",

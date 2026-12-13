@@ -18,8 +18,8 @@ importers:
         specifier: ^0.45.2
         version: 0.45.2(@libsql/client@0.15.15)(bun-types@1.4.5)(kysely@0.29.9)(postgres@3.4.9)
       hcloud-snipe:
-        specifier: file:/Users/tom/Projects/Personal/hcloud-snipe
-        version: file:../../../../Projects/Personal/hcloud-snipe
+        specifier: github:TheGoatedDev/hcloud-snipe#bf487dad80d31088ec78378360f31a3900bd5ca4
+        version: https://codeload.github.com/TheGoatedDev/hcloud-snipe/tar.gz/bf487dad80d31088ec78378360f31a3900bd5ca4
       next:
         specifier: 16.2.12
         version: 16.2.12(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -1747,8 +1747,9 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  hcloud-snipe@file:../../../../Projects/Personal/hcloud-snipe:
-    resolution: {directory: ../../../../Projects/Personal/hcloud-snipe, type: directory}
+  hcloud-snipe@https://codeload.github.com/TheGoatedDev/hcloud-snipe/tar.gz/bf487dad80d31088ec78378360f31a3900bd5ca4:
+    resolution: {tarball: https://codeload.github.com/TheGoatedDev/hcloud-snipe/tar.gz/bf487dad80d31088ec78378360f31a3900bd5ca4}
+    version: 0.1.0
 
   husky@9.1.7:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
@@ -3521,7 +3522,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  hcloud-snipe@file:../../../../Projects/Personal/hcloud-snipe:
+  hcloud-snipe@https://codeload.github.com/TheGoatedDev/hcloud-snipe/tar.gz/bf487dad80d31088ec78378360f31a3900bd5ca4:
     dependencies:
       nodemailer: 10.6.6
       zod: 4.6.7
