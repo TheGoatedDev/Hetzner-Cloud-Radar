@@ -118,11 +118,13 @@ export function StockCell({
 
     if (stock === "not-offered") {
         return (
-            <td className="px-0 py-1 text-center align-middle sm:px-2">
+            <td
+                className={`dc-col dc-${dc} h-6 border-b border-hairline px-0 py-0 text-center align-middle group-hover:bg-paper-raised`}
+            >
                 <span className="sr-only">{srLabel}</span>
                 <span
                     aria-hidden
-                    className={`inline-block text-base leading-none ${STOCK[stock].textClass}`}
+                    className={`glyph inline-block text-base leading-none ${STOCK[stock].textClass}`}
                 >
                     {STOCK[stock].glyph}
                 </span>
@@ -186,7 +188,13 @@ export function StockCell({
     }
 
     return (
-        <td className="px-0 py-1 text-center align-middle sm:px-2">
+        <td
+            className={`dc-col dc-${dc} border-b px-0 py-0 text-center align-middle ${
+                stock === "sold-out"
+                    ? "border-down-edge bg-down-fill"
+                    : "border-hairline group-hover:bg-paper-raised"
+            }`}
+        >
             <button
                 type="button"
                 popoverTarget={popoverId}
@@ -194,7 +202,7 @@ export function StockCell({
                 aria-controls={popoverId}
                 onMouseEnter={scheduleOpen}
                 onMouseLeave={scheduleClose}
-                className="inline-flex size-8 cursor-pointer items-center justify-center bg-transparent p-0 leading-none opacity-90 hover:opacity-100"
+                className="inline-flex h-6 w-full min-w-8 cursor-pointer items-center justify-center bg-transparent p-0 leading-none hover:bg-plate aria-expanded:bg-plate"
                 style={{ anchorName: `--s-${type}-${dc}` } as CSSProperties}
             >
                 <span className="sr-only">
@@ -202,7 +210,7 @@ export function StockCell({
                 </span>
                 <span
                     aria-hidden
-                    className={`inline-block text-sm leading-none ${STOCK[stock].textClass}`}
+                    className={`glyph inline-block text-base leading-none ${STOCK[stock].textClass}`}
                 >
                     {STOCK[stock].glyph}
                 </span>
@@ -215,7 +223,7 @@ export function StockCell({
                 onToggle={onToggle}
                 onMouseEnter={scheduleOpen}
                 onMouseLeave={scheduleClose}
-                className="z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-paper-raised p-3 shadow-sm overscroll-contain"
+                className="z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-plate p-3 text-left shadow-[0_8px_24px_oklch(0_0_0/0.5)] overscroll-contain"
                 style={
                     {
                         positionAnchor: `--s-${type}-${dc}`,
@@ -307,7 +315,7 @@ export function StockCell({
                                 dc={dc}
                                 stock={stock}
                                 source="popover"
-                                className="inline-flex min-h-7 shrink-0 items-center rounded-edge border border-accent px-3 font-mono text-2xs tracking-wide text-accent hover:bg-accent hover:text-paper"
+                                className="inline-flex min-h-7 shrink-0 items-center bg-accent px-3 text-xs font-bold text-on-accent hover:bg-accent-deep"
                             />
                         </p>
                     ) : null}
@@ -385,7 +393,7 @@ export function StockCell({
                                                     block: "start",
                                                 });
                                         }}
-                                        className="min-h-7 shrink-0 cursor-pointer rounded-edge border border-hairline-strong px-3 font-mono text-2xs tracking-wide text-ink hover:border-accent hover:text-accent"
+                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 font-mono text-2xs tracking-wide text-ink hover:border-accent hover:text-accent"
                                     >
                                         Subscribe
                                     </button>

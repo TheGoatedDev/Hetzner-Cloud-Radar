@@ -1,7 +1,8 @@
 import type { AvailabilityReadModel } from "@/lib/availability/read-model";
-import { DCS, type Family, type Stock, type StockEvent } from "@/lib/schema";
-import { DispatchList } from "./dispatch-list";
-import { FamilyTable } from "./family-table";
+import { DCS, type Stock } from "@/lib/schema";
+import { AvailabilityMatrix, tallyByDc } from "./availability-matrix";
+import { MatrixControls } from "./matrix-controls";
+import { RecentDispatches } from "./recent-dispatches";
 import { SectionHeader } from "./section-header";
 import { Legend } from "./sections/legend";
 import { Masthead } from "./sections/masthead";
@@ -21,48 +22,6 @@ function tally(allCells: Stock[]) {
     };
 }
 
-function FamilyBlock({ family, first }: { family: Family; first: boolean }) {
-    return (
-        <section className={`flex flex-col gap-4 ${first ? "pt-10" : "pt-12"}`}>
-            <SectionHeader
-                kicker={family.kicker}
-                title={family.label}
-                blurb={family.blurb}
-            />
-            <FamilyTable family={family} />
-        </section>
-    );
-}
-
-function SubscribeBlock() {
-    return (
-        <section id="subscribe" className="flex flex-col gap-6 pt-16">
-            <SectionHeader
-                kicker="Mailing list"
-                title="Subscribe to dispatches"
-                blurb="One short email when a server type goes sold out or returns to stock."
-            />
-            <SubscribeForm />
-        </section>
-    );
-}
-
-function DispatchesBlock({ events }: { events: StockEvent[] }) {
-    return (
-        <section className="flex flex-col gap-4 pt-14">
-            <SectionHeader
-                kicker="Last 30 days"
-                title="Recent dispatches"
-                blurb="Notable stock-out, restock, and rollout events. Each dispatch is signed by the timestamp of its first observation."
-            />
-            <DispatchList
-                events={events}
-                emptyMessage="The wire has been quiet. No dispatches filed in the last thirty days."
-            />
-        </section>
-    );
-}
-
 export function RadarView({ data }: { data: AvailabilityReadModel }) {
     const allCells = data.families.flatMap((f) =>
         f.types.flatMap((t) => DCS.map((dc) => t.stock[dc])),
@@ -71,22 +30,46 @@ export function RadarView({ data }: { data: AvailabilityReadModel }) {
 
     return (
         <div className="flex w-full flex-1 flex-col">
-            <div className="page-shell mx-auto flex w-full max-w-5xl flex-1 flex-col">
-                <SnipeBanner />
-                <Masthead observedAt={data.observedAt} />
-                <main id="main-content" className="w-full">
+            <Masthead observedAt={data.observedAt} />
+            <div className="page-x mx-auto flex w-full max-w-[1440px] flex-1 flex-col pt-6 pb-6">
+                <main id="main-content" className="flex w-full flex-col gap-6">
                     <RightNow
                         totals={totals}
                         topLine={data.topLine}
                         observedAt={data.observedAt}
                     />
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+                        <MatrixControls
+                            families={data.families.map((f) => ({
+                                id: f.id,
+                                label: f.label,
+                            }))}
+                            legend={<Legend />}
+                        >
+                            <AvailabilityMatrix
+                                families={data.families}
+                                tally={tallyByDc(data.families)}
+                            />
+                        </MatrixControls>
+                        <aside className="flex flex-col gap-4 lg:pt-11">
+                            <SnipeBanner />
+                            <RecentDispatches
+                                events={data.events.slice(0, 6)}
+                            />
+                        </aside>
+                    </div>
                     <SupplyTrend days={data.supplyHistory} />
-                    <Legend />
-                    {data.families.map((f, i) => (
-                        <FamilyBlock key={f.id} family={f} first={i === 0} />
-                    ))}
-                    <SubscribeBlock />
-                    <DispatchesBlock events={data.events} />
+                    <section
+                        id="subscribe"
+                        className="flex max-w-3xl flex-col gap-6 pt-10"
+                    >
+                        <SectionHeader
+                            kicker="Mailing list"
+                            title="Subscribe to dispatches"
+                            blurb="One short email when a server type goes sold out or returns to stock."
+                        />
+                        <SubscribeForm />
+                    </section>
                 </main>
                 <PageFooter pollCadence={data.pollCadence} />
             </div>

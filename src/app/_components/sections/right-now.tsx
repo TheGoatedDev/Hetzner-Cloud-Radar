@@ -1,6 +1,4 @@
-import { STOCK, type Stock } from "@/lib/schema";
-import { Eyebrow } from "../eyebrow";
-import { StockGlyph } from "../stock-glyph";
+import type { Stock } from "@/lib/schema";
 
 type Totals = {
     tracked: number;
@@ -13,25 +11,38 @@ type Totals = {
 function Counter({
     label,
     value,
-    delta,
+    tone = "text-ink",
 }: {
     label: string;
     value: number;
-    delta?: string;
+    tone?: string;
 }) {
     return (
-        <div className="flex items-baseline gap-2">
-            <dt className="text-ink-soft">{label}</dt>
-            <dd className="text-ink tabular-nums">
+        <div className="flex flex-col border-l border-hairline-strong pl-3">
+            <dd
+                className={`order-1 font-mono text-xl font-semibold sm:text-2xl ${tone}`}
+            >
                 {value}
-                {delta ? (
-                    <span className="ml-2 text-ink-faint tabular-nums">
-                        {delta}
-                    </span>
-                ) : null}
             </dd>
+            <dt className="order-2 text-xs leading-tight text-ink-soft">
+                {label}
+            </dt>
         </div>
     );
+}
+
+function headline(totals: Totals, state: Stock) {
+    if (state === "unknown" && totals.soldOut === 0)
+        return { lead: "", rest: "No successful poll yet" };
+    if (totals.soldOut === 0)
+        return { lead: "", rest: "Every offered pair is available" };
+    return {
+        lead: String(totals.soldOut),
+        rest:
+            totals.soldOut === 1
+                ? " pair sold out right now"
+                : " pairs sold out right now",
+    };
 }
 
 export function RightNow({
@@ -43,37 +54,51 @@ export function RightNow({
     topLine: { state: Stock; line: string };
     observedAt: string;
 }) {
-    const soldOutDelta = totals.soldOut > 0 ? undefined : "0";
+    const offered = totals.tracked - totals.notOffered;
+    const waiting = topLine.state === "unknown" && totals.soldOut === 0;
+    const h = headline(totals, topLine.state);
 
     return (
-        <section className="flex flex-col gap-5 border-b border-hairline pt-8 pb-10">
-            <Eyebrow>Right now</Eyebrow>
-            <div className="flex items-baseline gap-4">
-                <StockGlyph stock={topLine.state} />
-                <span
-                    className={`text-xs font-medium uppercase tracking-[0.12em] ${STOCK[topLine.state].textClass}`}
+        <section
+            aria-labelledby="right-now"
+            className="flex flex-wrap items-end gap-x-12 gap-y-4"
+        >
+            <div className="flex min-w-0 flex-col gap-1">
+                <h1
+                    id="right-now"
+                    className="text-2xl font-extrabold tracking-tight text-balance text-ink sm:text-3xl"
                 >
-                    {STOCK[topLine.state].label}
-                </span>
-                <span className="text-xs text-ink-faint tabular-nums">
-                    as of {observedAt}
-                </span>
+                    {h.lead ? (
+                        <span className="text-down">{h.lead}</span>
+                    ) : null}
+                    {h.rest}
+                </h1>
+                <p className="text-sm text-ink-soft">
+                    {waiting ? (
+                        "Cells read Unknown until the first poll lands. Nothing here is a guess."
+                    ) : (
+                        <>
+                            Across {offered} offered type and datacentre pairs,
+                            observed{" "}
+                            <span className="font-mono text-ink">
+                                {observedAt}
+                            </span>
+                            .
+                        </>
+                    )}
+                </p>
             </div>
-            <h1 className="max-w-[68ch] break-words font-sans text-lg font-normal leading-[1.55] text-pretty text-ink">
-                {topLine.line}
-            </h1>
-            <dl className="mt-1 flex flex-wrap gap-x-10 gap-y-2 text-xs">
-                <Counter label="Tracked" value={totals.tracked} />
+            <dl className="grid grid-cols-4 gap-x-3 sm:flex sm:gap-x-6">
+                <Counter label="Available" value={totals.available} />
                 <Counter
-                    label="Available"
-                    value={totals.available}
-                    delta={`(${Math.round((totals.available / totals.tracked) * 100)}%)`}
+                    label="Limited today"
+                    value={totals.limited}
+                    tone={totals.limited > 0 ? "text-degraded" : "text-ink"}
                 />
-                <Counter label="Limited today" value={totals.limited} />
                 <Counter
                     label="Sold out"
                     value={totals.soldOut}
-                    delta={soldOutDelta}
+                    tone={totals.soldOut > 0 ? "text-down" : "text-ink"}
                 />
                 <Counter label="Not offered" value={totals.notOffered} />
             </dl>

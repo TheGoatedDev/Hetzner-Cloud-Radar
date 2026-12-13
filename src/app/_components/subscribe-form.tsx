@@ -216,7 +216,7 @@ export function SubscribeForm() {
                     type="submit"
                     disabled={submitting}
                     aria-describedby={wiredId}
-                    className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {submitting ? "Subscribing…" : "Subscribe"}
                 </button>

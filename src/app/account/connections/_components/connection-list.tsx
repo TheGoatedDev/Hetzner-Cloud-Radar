@@ -148,7 +148,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                                 <button
                                     type="submit"
                                     disabled={busy}
-                                    className="min-h-11 rounded-edge bg-accent px-4 py-2 font-mono text-xs font-medium text-paper hover:bg-accent-deep disabled:opacity-50"
+                                    className="min-h-11 bg-accent px-4 py-2 text-xs font-bold text-on-accent hover:bg-accent-deep disabled:opacity-50"
                                 >
                                     {busy ? "Checking token…" : "Save token"}
                                 </button>

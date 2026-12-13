@@ -30,7 +30,8 @@ export function SupplyTrend({ days }: { days: SupplyDay[] }) {
                     >
                         <span
                             aria-hidden
-                            className={`inline-block h-2.5 w-3 ${STOCK[series.stock].bgClass}`}
+                            className="inline-block h-2.5 w-3"
+                            style={{ background: series.fill }}
                         />
                         <span>
                             {"label" in series

@@ -49,7 +49,7 @@ export function AccountActions() {
     }
 
     const secondary =
-        "min-h-11 rounded-edge border border-hairline-strong px-5 py-2 font-mono text-sm text-ink hover:border-accent hover:text-accent";
+        "min-h-11 border border-hairline-strong px-5 py-2 font-mono text-sm text-ink hover:border-accent hover:text-accent";
 
     return (
         <div className="flex flex-col gap-6">
@@ -72,7 +72,7 @@ export function AccountActions() {
                         <button
                             type="button"
                             onClick={deleteAccount}
-                            className="min-h-11 rounded-edge bg-down px-5 py-2 font-mono text-sm font-medium text-paper"
+                            className="min-h-11 bg-down px-5 py-2 font-mono text-sm font-medium text-paper"
                         >
                             Yes, delete my account
                         </button>

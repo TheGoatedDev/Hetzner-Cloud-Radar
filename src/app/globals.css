@@ -1,55 +1,40 @@
 @import "tailwindcss";
 
+/* Rating Plate: anodised-black ground, engraved warm-white legends, copper for actions. Dark only. */
 :root {
-    --paper: oklch(0.985 0.005 70);
-    --paper-recessed: oklch(0.965 0.006 70);
-    --paper-raised: oklch(0.995 0.004 70);
-    --ink: oklch(0.18 0.008 60);
-    --ink-soft: oklch(0.45 0.005 60);
-    --ink-faint: oklch(0.53 0.005 60);
-    --hairline: oklch(0.88 0.005 70);
-    --hairline-strong: oklch(0.78 0.005 70);
-    --control-border: oklch(0.659 0.005 70);
+    --paper: oklch(0.15 0.004 250);
+    --paper-recessed: oklch(0.125 0.004 250);
+    --paper-raised: oklch(0.185 0.004 250);
+    --plate: oklch(0.21 0.004 250);
+    --ink: oklch(0.94 0.005 70);
+    --ink-soft: oklch(0.74 0.005 70);
+    --ink-faint: oklch(0.64 0.005 70);
+    --hairline: oklch(0.235 0.004 250);
+    --hairline-strong: oklch(0.31 0.004 250);
+    --control-border: oklch(0.5 0.004 250);
 
-    --accent: oklch(0.56 0.14 35);
-    --accent-deep: oklch(0.46 0.15 35);
+    --accent: oklch(0.72 0.14 35);
+    --accent-deep: oklch(0.8 0.12 35);
+    --on-accent: oklch(0.17 0.012 50);
 
-    --status-operational: oklch(0.3 0.005 60);
-    --status-degraded: oklch(0.562 0.11 75);
-    --status-down: oklch(0.45 0.13 30);
-    --status-unknown: oklch(0.65 0.005 60);
+    --status-operational: oklch(0.92 0.005 70);
+    --status-degraded: oklch(0.8 0.12 75);
+    --status-down: oklch(0.7 0.15 30);
+    --status-down-fill: oklch(0.215 0.04 30);
+    --status-down-edge: oklch(0.29 0.06 30);
+    --chart-available: oklch(0.46 0.004 250);
+    --chart-sold-out: oklch(0.52 0.12 30);
+    --status-absent: oklch(0.52 0.004 250);
+    --status-unknown: oklch(0.6 0.005 60);
 
-    --focus-ring: oklch(0.56 0.14 35 / 0.75);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --paper: oklch(0.17 0.012 50);
-        --paper-recessed: oklch(0.135 0.012 50);
-        --paper-raised: oklch(0.21 0.012 50);
-        --ink: oklch(0.94 0.005 70);
-        --ink-soft: oklch(0.68 0.005 70);
-        --ink-faint: oklch(0.65 0.005 70);
-        --hairline: oklch(0.28 0.005 60);
-        --hairline-strong: oklch(0.38 0.005 60);
-        --control-border: oklch(0.486 0.005 60);
-
-        --accent: oklch(0.72 0.14 35);
-        --accent-deep: oklch(0.8 0.12 35);
-
-        --status-operational: oklch(0.78 0.005 60);
-        --status-degraded: oklch(0.78 0.12 75);
-        --status-down: oklch(0.65 0.15 30);
-        --status-unknown: oklch(0.584 0.005 60);
-
-        --focus-ring: oklch(0.72 0.14 35 / 0.75);
-    }
+    --focus-ring: oklch(0.72 0.14 35 / 0.8);
 }
 
 @theme inline {
     --color-paper: var(--paper);
     --color-paper-recessed: var(--paper-recessed);
     --color-paper-raised: var(--paper-raised);
+    --color-plate: var(--plate);
     --color-ink: var(--ink);
     --color-ink-soft: var(--ink-soft);
     --color-ink-faint: var(--ink-faint);
@@ -59,15 +44,19 @@
 
     --color-accent: var(--accent);
     --color-accent-deep: var(--accent-deep);
+    --color-on-accent: var(--on-accent);
 
     --color-operational: var(--status-operational);
     --color-degraded: var(--status-degraded);
     --color-down: var(--status-down);
     --color-unknown: var(--status-unknown);
+    --color-absent: var(--status-absent);
+    --color-down-fill: var(--status-down-fill);
+    --color-down-edge: var(--status-down-edge);
 
     --font-mono:
-        ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+        var(--font-chivo-mono), ui-monospace, "SF Mono", Menlo, monospace;
+    --font-sans: var(--font-chivo), system-ui, -apple-system, sans-serif;
 
     --radius-sharp: 0;
     --radius-edge: 2px;
@@ -80,18 +69,21 @@
 
 html {
     background: var(--paper);
-    color-scheme: light dark;
+    color-scheme: dark;
+    scrollbar-color: var(--hairline-strong) var(--paper);
 }
 
 body {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--accent);
 }
 
 ::selection {
     background: var(--accent);
-    color: var(--paper);
+    color: var(--on-accent);
 }
 
 :focus-visible {
@@ -111,6 +103,18 @@ label {
 
 [id] {
     scroll-margin-top: 1.25rem;
+}
+
+.page-x {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+    .page-x {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
+    }
 }
 
 .page-shell {
@@ -134,8 +138,8 @@ label {
     z-index: 100;
     padding: 0.5rem 1rem;
     background: var(--accent);
-    color: var(--paper);
-    font-family: var(--font-mono);
+    color: var(--on-accent);
+    font-family: var(--font-sans);
     font-size: 0.875rem;
     text-decoration: none;
 }
@@ -166,4 +170,29 @@ label {
         /* biome-ignore lint/complexity/noImportantStyles: reduced-motion overrides must win component transition styles. */
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Rating-plate rivets: two corner dots, plates only. */
+.plate::before,
+.plate::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--control-border);
+}
+
+.plate::before {
+    left: 4px;
+}
+
+.plate::after {
+    right: 4px;
+}
+
+/* Stock glyphs need geometric shapes Chivo does not draw. */
+.glyph {
+    font-family: system-ui, -apple-system, "Segoe UI Symbol", sans-serif;
 }

@@ -38,16 +38,16 @@ export const STOCK: Record<Stock, StockMeta> = {
     "not-offered": {
         label: "Not offered",
         glyph: "·",
-        textClass: "text-ink-faint",
-        bgClass: "bg-ink-faint",
-        cssVar: "var(--ink-faint)",
+        textClass: "text-absent",
+        bgClass: "bg-absent",
+        cssVar: "var(--status-absent)",
     },
     unknown: {
         label: "Unknown",
         glyph: "○",
-        textClass: "text-ink-faint",
-        bgClass: "bg-ink-faint",
-        cssVar: "var(--ink-faint)",
+        textClass: "text-unknown",
+        bgClass: "bg-unknown",
+        cssVar: "var(--status-unknown)",
     },
 };
 
@@ -101,13 +101,19 @@ export type SupplyDay = {
 };
 
 export const SUPPLY_SERIES = [
-    { key: "available", stock: "available" },
-    { key: "limited", stock: "limited", label: "Limited (flickered)" },
-    { key: "soldOut", stock: "sold-out" },
+    { key: "available", stock: "available", fill: "var(--chart-available)" },
+    {
+        key: "limited",
+        stock: "limited",
+        label: "Limited (flickered)",
+        fill: "var(--status-degraded)",
+    },
+    { key: "soldOut", stock: "sold-out", fill: "var(--chart-sold-out)" },
 ] as const satisfies ReadonlyArray<{
     key: keyof Omit<SupplyDay, "date">;
     stock: Stock;
     label?: string;
+    fill: string;
 }>;
 
 export function sumSupplyDay(day: SupplyDay) {

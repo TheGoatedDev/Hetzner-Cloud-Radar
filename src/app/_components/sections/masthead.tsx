@@ -1,3 +1,6 @@
+import { BrandMark } from "../brand-mark";
+import { NavLinks } from "./nav-links";
+
 function GithubIcon({ className }: { className?: string }) {
     return (
         <svg
@@ -13,38 +16,44 @@ function GithubIcon({ className }: { className?: string }) {
 
 export function Masthead({ observedAt }: { observedAt: string }) {
     return (
-        <header className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-hairline-strong pb-6">
-            <p className="flex items-center gap-x-3 text-xl font-semibold tracking-tight text-ink">
-                <a href="/" className="hover:text-accent" translate="no">
-                    Hetzner Cloud Radar
-                </a>
+        <header className="border-b border-hairline-strong">
+            <div className="page-x mx-auto flex min-h-14 w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-1 pt-2 lg:gap-x-8 lg:py-0">
                 <a
-                    href="https://github.com/TheGoatedDev/Hetzner-Cloud-Radar"
-                    className="inline-flex size-11 shrink-0 items-center justify-center text-ink-soft hover:text-accent"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    aria-label="GitHub repository"
+                    href="/"
+                    className="flex items-center gap-2 text-ink hover:text-ink"
+                    translate="no"
                 >
-                    <GithubIcon className="size-4" />
+                    <BrandMark className="size-7" />
+                    <span className="text-sm font-extrabold tracking-tight sm:text-base">
+                        Hetzner Cloud Radar
+                    </span>
+                    <span className="hidden border border-hairline-strong px-1.5 py-0.5 text-xs text-ink-soft sm:inline">
+                        Independent
+                    </span>
                 </a>
-            </p>
-            <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 sm:ml-auto">
-                <a
-                    href="/snipes"
-                    className="text-xs text-ink-soft hover:text-accent"
-                >
-                    Snipes
-                </a>
-                <a
-                    href="/#subscribe"
-                    className="text-xs text-ink-soft hover:text-accent"
-                >
-                    Subscribe
-                </a>
-                <p className="text-xs text-ink-soft">
-                    Observed at{" "}
-                    <span className="text-ink tabular-nums">{observedAt}</span>
-                </p>
+                <div className="order-last flex w-full self-stretch lg:order-none lg:w-auto">
+                    <NavLinks />
+                </div>
+                <div className="ml-auto flex items-center gap-2 sm:gap-4">
+                    <p className="hidden font-mono text-xs text-ink-soft md:block">
+                        Observed <span className="text-ink">{observedAt}</span>
+                    </p>
+                    <a
+                        href="https://github.com/TheGoatedDev/Hetzner-Cloud-Radar"
+                        className="inline-flex size-10 items-center justify-center text-ink-soft hover:text-ink"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        aria-label="GitHub repository"
+                    >
+                        <GithubIcon className="size-4" />
+                    </a>
+                    <a
+                        href="/#subscribe"
+                        className="inline-flex min-h-10 items-center bg-accent px-3 text-sm font-bold sm:px-4 text-on-accent transition-colors hover:bg-accent-deep"
+                    >
+                        Subscribe
+                    </a>
+                </div>
             </div>
         </header>
     );

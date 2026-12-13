@@ -202,7 +202,7 @@ export default async function SnipesPage() {
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-sm">
                     <a
                         href="/snipes/new"
-                        className="inline-flex min-h-11 items-center rounded-edge bg-accent px-5 py-2 font-medium text-paper hover:bg-accent-deep"
+                        className="inline-flex min-h-11 items-center bg-accent px-5 py-2 font-bold text-on-accent hover:bg-accent-deep"
                     >
                         New snipe
                     </a>
