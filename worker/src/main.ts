@@ -10,6 +10,7 @@ import {
 import * as schema from "../../src/lib/db/schema";
 import { captureServer } from "../../src/lib/posthog-server";
 import { sendNotice, sendPurgeNotice } from "./alerts";
+import { freshConnectionFetch } from "./db-fetch";
 import { importSealingKeys } from "./open";
 import { purgeIdleConnections } from "./purge";
 import { newWorkerState, tick } from "./tick";
@@ -30,6 +31,7 @@ const db = drizzle(
     createClient({
         url: must("TURSO_DATABASE_URL"),
         authToken: process.env.TURSO_AUTH_TOKEN,
+        fetch: freshConnectionFetch,
     }),
     { schema },
 );
