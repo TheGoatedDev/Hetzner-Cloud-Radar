@@ -3,7 +3,7 @@ import {
     getDispatchEvents,
     getLatestPollAt,
 } from "@/lib/availability/read-model";
-import type { StockEvent } from "@/lib/schema";
+import { dispatchDate, type StockEvent } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 
 // Keep in sync with POLL_INTERVAL_SECONDS in cadence.ts
@@ -30,12 +30,7 @@ function escapeXml(value: string): string {
 }
 
 function eventDate(event: StockEvent): Date {
-    const [iso] = event.id.split(":");
-    if (iso) {
-        const parsed = new Date(iso);
-        if (!Number.isNaN(parsed.getTime())) return parsed;
-    }
-    return new Date();
+    return dispatchDate(event) ?? new Date();
 }
 
 function entry(event: StockEvent): string {

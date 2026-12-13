@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STOCK, type Stock, type StockEvent } from "@/lib/schema";
+import { dispatchDate, STOCK, type Stock, type StockEvent } from "@/lib/schema";
 
 const TAG_FOR: Record<StockEvent["state"], { stock: Stock; label: string }> = {
     "ongoing-out": { stock: "sold-out", label: "Ongoing · Sold out" },
@@ -72,13 +72,6 @@ function DispatchRow({
     );
 }
 
-function parseDispatchDate(event: StockEvent): Date | null {
-    const [iso] = event.id.split(":");
-    if (!iso) return null;
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? null : date;
-}
-
 function monthKey(date: Date): string {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
@@ -130,7 +123,7 @@ export function DispatchList({
 
     const groups = new Map<string, StockEvent[]>();
     for (const event of events) {
-        const date = parseDispatchDate(event);
+        const date = dispatchDate(event);
         const key = date ? monthKey(date) : "unknown";
         const bucket = groups.get(key) ?? [];
         bucket.push(event);
