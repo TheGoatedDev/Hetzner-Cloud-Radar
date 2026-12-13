@@ -4,12 +4,12 @@ import { importSealingKeys, open } from "../../../worker/src/open";
 import { deleteUserData } from "../auth/delete-user-data";
 import { hetznerConnections } from "../db/schema";
 import { createTestDb, insertTestUser, type TestDb } from "../db/test-db";
+import { tokenContext } from "../sealing/contexts";
 import { b64 } from "../sealing/format";
 import {
     addConnection,
     connectionInput,
     deleteConnection,
-    tokenContext,
 } from "./connections";
 
 const TOKEN = "a".repeat(60) + "WXYZ";

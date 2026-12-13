@@ -1,7 +1,12 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db/client";
-import { hetznerConnections } from "@/lib/db/schema";
+import {
+    hetznerConnections,
+    hostedSnipeEvents,
+    hostedSnipes,
+} from "@/lib/db/schema";
+import { tokenContext } from "@/lib/sealing/contexts";
 import { seal } from "@/lib/sealing/seal";
 import { checkHetznerToken } from "./hetzner-check";
 
@@ -16,9 +21,6 @@ export const connectionInput = z.object({
             "That does not look like a Hetzner API token.",
         ),
 });
-
-export const tokenContext = (connectionId: string) =>
-    `hetzner-token:${connectionId}`;
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 
@@ -62,6 +64,24 @@ export async function listConnections(userId: string) {
 
 export async function deleteConnection(userId: string, id: string, db?: Db) {
     const conn = db ?? (await getDb());
+    const owned = and(
+        eq(hetznerConnections.id, id),
+        eq(hetznerConnections.userId, userId),
+    );
+    const [row] = await conn
+        .select({ id: hetznerConnections.id })
+        .from(hetznerConnections)
+        .where(owned);
+    if (!row) return false;
+    // Snipes on this connection cannot run without its token.
+    const snipes = conn
+        .select({ id: hostedSnipes.id })
+        .from(hostedSnipes)
+        .where(eq(hostedSnipes.connectionId, id));
+    await conn
+        .delete(hostedSnipeEvents)
+        .where(inArray(hostedSnipeEvents.snipeId, snipes));
+    await conn.delete(hostedSnipes).where(eq(hostedSnipes.connectionId, id));
     const deleted = await conn
         .delete(hetznerConnections)
         .where(

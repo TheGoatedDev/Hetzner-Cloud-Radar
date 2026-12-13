@@ -252,3 +252,74 @@ export const hetznerConnections = sqliteTable(
     },
     (t) => [index("hetzner_connections_user_id_idx").on(t.userId)],
 );
+
+export const HOSTED_SNIPE_STATUSES = [
+    "checking",
+    "watching",
+    "invalid",
+    "paused",
+    "fulfilled",
+    "cancelled",
+] as const;
+export type HostedSnipeStatus = (typeof HOSTED_SNIPE_STATUSES)[number];
+
+/**
+ * A Snipe Radar runs for a user. `config` is an hcloud-snipe Snipe minus user_data,
+ * which is sealed separately because cloud-init often carries secrets.
+ */
+export const hostedSnipes = sqliteTable(
+    "hosted_snipes",
+    {
+        id: text("id").primaryKey(),
+        userId: text("user_id")
+            .notNull()
+            .references(() => user.id, { onDelete: "cascade" }),
+        connectionId: text("connection_id")
+            .notNull()
+            .references(() => hetznerConnections.id, { onDelete: "cascade" }),
+        name: text("name").notNull(),
+        count: integer("count").notNull(),
+        config: text("config", { mode: "json" })
+            .notNull()
+            .$type<Record<string, unknown>>(),
+        sealedUserData: text("sealed_user_data"),
+        dryRun: integer("dry_run", { mode: "boolean" })
+            .notNull()
+            .default(false),
+        status: text("status", { enum: HOSTED_SNIPE_STATUSES }).notNull(),
+        statusReason: text("status_reason"),
+        createdAt: text("created_at").notNull(),
+        updatedAt: text("updated_at").notNull(),
+    },
+    (t) => [
+        index("hosted_snipes_user_id_idx").on(t.userId),
+        index("hosted_snipes_status_idx").on(t.status),
+    ],
+);
+
+export const HOSTED_SNIPE_EVENT_KINDS = [
+    "sighting",
+    "claim",
+    "lost_race",
+    "invalid",
+    "fulfilled",
+    "fatal",
+    "paused",
+] as const;
+
+export const hostedSnipeEvents = sqliteTable(
+    "hosted_snipe_events",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        snipeId: text("snipe_id")
+            .notNull()
+            .references(() => hostedSnipes.id, { onDelete: "cascade" }),
+        kind: text("kind", { enum: HOSTED_SNIPE_EVENT_KINDS }).notNull(),
+        candidate: text("candidate"),
+        serverName: text("server_name"),
+        serverId: integer("server_id"),
+        detail: text("detail"),
+        at: text("at").notNull(),
+    },
+    (t) => [index("hosted_snipe_events_snipe_id_idx").on(t.snipeId, t.at)],
+);
