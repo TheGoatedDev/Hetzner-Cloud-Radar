@@ -14,8 +14,8 @@ export default function Image() {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                background: "#fcfaf7",
-                color: "#14110e",
+                background: "#0a0b0d",
+                color: "#edebe8",
                 padding: "72px 80px",
                 fontFamily: "ui-sans-serif, system-ui, sans-serif",
             }}
@@ -25,7 +25,7 @@ export default function Image() {
                     display: "flex",
                     fontSize: 28,
                     letterSpacing: "0.04em",
-                    color: "#6e6b69",
+                    color: "#8e8c89",
                 }}
             >
                 Independent observation
@@ -48,7 +48,7 @@ export default function Image() {
                         maxWidth: 820,
                         fontSize: 36,
                         lineHeight: 1.35,
-                        color: "#575552",
+                        color: "#adaaa7",
                     }}
                 >
                     Live server-type availability by datacentre. Stock-outs,
@@ -59,7 +59,7 @@ export default function Image() {
                 style={{
                     display: "flex",
                     fontSize: 28,
-                    color: "#b75037",
+                    color: "#ee8266",
                     fontWeight: 500,
                 }}
             >

@@ -373,7 +373,7 @@ export function SnipeForm({
                         type="submit"
                         disabled={saving}
                         aria-describedby={error ? errorId : undefined}
-                        className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {saving
                             ? "Saving…"

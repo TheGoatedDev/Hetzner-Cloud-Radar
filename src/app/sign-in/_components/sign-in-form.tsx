@@ -102,7 +102,7 @@ export function SignInForm({
                     spellCheck={false}
                     aria-invalid={status === "error" || undefined}
                     aria-describedby={status === "error" ? errorId : undefined}
-                    className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
+                    className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
                 />
             </label>
             <TurnstileWidget
@@ -113,7 +113,7 @@ export function SignInForm({
                 <button
                     type="submit"
                     disabled={sending}
-                    className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {sending ? "Sending…" : "Email me a sign-in link"}
                 </button>

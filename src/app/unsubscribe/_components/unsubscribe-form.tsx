@@ -325,7 +325,7 @@ export function UnsubscribeForm({
                             <button
                                 type="submit"
                                 disabled={feedbackStatus === "submitting"}
-                                className="min-h-11 w-fit rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-11 w-fit bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {feedbackStatus === "submitting"
                                     ? "Sending…"
@@ -367,13 +367,13 @@ export function UnsubscribeForm({
                         aria-describedby={
                             status === "error" ? errorId : undefined
                         }
-                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
+                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
                     />
                 </label>
                 <button
                     type="submit"
                     disabled={disabled}
-                    className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 bg-accent px-5 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {disabled
                         ? "Working…"

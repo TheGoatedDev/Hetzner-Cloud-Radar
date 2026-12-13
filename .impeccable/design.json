@@ -1,0 +1,582 @@
+{
+    "schemaVersion": 2,
+    "generatedAt": "2026-12-13T20:41:42.028Z",
+    "title": "Design System: Hetzner Cloud Radar",
+    "extensions": {
+        "colorMeta": {
+            "copper": {
+                "role": "primary",
+                "displayName": "Copper",
+                "canonical": "oklch(0.72 0.14 35)",
+                "tonalRamp": [
+                    "oklch(0.15 0.06 35)",
+                    "oklch(0.26 0.104 35)",
+                    "oklch(0.37 0.14 35)",
+                    "oklch(0.48 0.14 35)",
+                    "oklch(0.6 0.14 35)",
+                    "oklch(0.72 0.112 35)",
+                    "oklch(0.84 0.064 35)",
+                    "oklch(0.95 0.02 35)"
+                ]
+            },
+            "copper-lit": {
+                "role": "primary",
+                "displayName": "Lit Copper",
+                "canonical": "oklch(0.8 0.12 35)",
+                "tonalRamp": [
+                    "oklch(0.15 0.051 35)",
+                    "oklch(0.26 0.089 35)",
+                    "oklch(0.37 0.12 35)",
+                    "oklch(0.48 0.12 35)",
+                    "oklch(0.6 0.12 35)",
+                    "oklch(0.72 0.096 35)",
+                    "oklch(0.84 0.055 35)",
+                    "oklch(0.95 0.017 35)"
+                ]
+            },
+            "on-copper": {
+                "role": "primary",
+                "displayName": "On-Copper",
+                "canonical": "oklch(0.17 0.012 50)",
+                "tonalRamp": [
+                    "oklch(0.15 0.005 50)",
+                    "oklch(0.26 0.009 50)",
+                    "oklch(0.37 0.012 50)",
+                    "oklch(0.48 0.012 50)",
+                    "oklch(0.6 0.012 50)",
+                    "oklch(0.72 0.01 50)",
+                    "oklch(0.84 0.005 50)",
+                    "oklch(0.95 0.002 50)"
+                ]
+            },
+            "ember": {
+                "role": "secondary",
+                "displayName": "Ember",
+                "canonical": "oklch(0.7 0.15 30)",
+                "tonalRamp": [
+                    "oklch(0.15 0.064 30)",
+                    "oklch(0.26 0.111 30)",
+                    "oklch(0.37 0.15 30)",
+                    "oklch(0.48 0.15 30)",
+                    "oklch(0.6 0.15 30)",
+                    "oklch(0.72 0.12 30)",
+                    "oklch(0.84 0.069 30)",
+                    "oklch(0.95 0.021 30)"
+                ]
+            },
+            "ember-fill": {
+                "role": "secondary",
+                "displayName": "Ember Tint",
+                "canonical": "oklch(0.215 0.04 30)",
+                "tonalRamp": [
+                    "oklch(0.15 0.017 30)",
+                    "oklch(0.26 0.03 30)",
+                    "oklch(0.37 0.04 30)",
+                    "oklch(0.48 0.04 30)",
+                    "oklch(0.6 0.04 30)",
+                    "oklch(0.72 0.032 30)",
+                    "oklch(0.84 0.018 30)",
+                    "oklch(0.95 0.006 30)"
+                ]
+            },
+            "ember-edge": {
+                "role": "secondary",
+                "displayName": "Ember Edge",
+                "canonical": "oklch(0.29 0.06 30)",
+                "tonalRamp": [
+                    "oklch(0.15 0.026 30)",
+                    "oklch(0.26 0.045 30)",
+                    "oklch(0.37 0.06 30)",
+                    "oklch(0.48 0.06 30)",
+                    "oklch(0.6 0.06 30)",
+                    "oklch(0.72 0.048 30)",
+                    "oklch(0.84 0.027 30)",
+                    "oklch(0.95 0.009 30)"
+                ]
+            },
+            "amber": {
+                "role": "tertiary",
+                "displayName": "Amber",
+                "canonical": "oklch(0.8 0.12 75)",
+                "tonalRamp": [
+                    "oklch(0.15 0.051 75)",
+                    "oklch(0.26 0.089 75)",
+                    "oklch(0.37 0.12 75)",
+                    "oklch(0.48 0.12 75)",
+                    "oklch(0.6 0.12 75)",
+                    "oklch(0.72 0.096 75)",
+                    "oklch(0.84 0.055 75)",
+                    "oklch(0.95 0.017 75)"
+                ]
+            },
+            "engraved-white": {
+                "role": "neutral",
+                "displayName": "Engraved White",
+                "canonical": "oklch(0.92 0.005 70)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "status-absent": {
+                "role": "neutral",
+                "displayName": "Absent Graphite",
+                "canonical": "oklch(0.52 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "status-unknown": {
+                "role": "neutral",
+                "displayName": "Unknown Grey",
+                "canonical": "oklch(0.6 0.005 60)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "chart-available": {
+                "role": "neutral",
+                "displayName": "Chart Graphite",
+                "canonical": "oklch(0.46 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "anodised-ground": {
+                "role": "neutral",
+                "displayName": "Anodised Ground",
+                "canonical": "oklch(0.15 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "ground-recessed": {
+                "role": "neutral",
+                "displayName": "Recessed Ground",
+                "canonical": "oklch(0.125 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "ground-raised": {
+                "role": "neutral",
+                "displayName": "Raised Ground",
+                "canonical": "oklch(0.185 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "plate": {
+                "role": "neutral",
+                "displayName": "Plate",
+                "canonical": "oklch(0.21 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "ink": {
+                "role": "neutral",
+                "displayName": "Ink",
+                "canonical": "oklch(0.94 0.005 70)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "ink-soft": {
+                "role": "neutral",
+                "displayName": "Ink Soft",
+                "canonical": "oklch(0.74 0.005 70)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "ink-faint": {
+                "role": "neutral",
+                "displayName": "Ink Faint",
+                "canonical": "oklch(0.64 0.005 70)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "hairline": {
+                "role": "neutral",
+                "displayName": "Hairline",
+                "canonical": "oklch(0.235 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "hairline-strong": {
+                "role": "neutral",
+                "displayName": "Hairline Strong",
+                "canonical": "oklch(0.31 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            },
+            "control-border": {
+                "role": "neutral",
+                "displayName": "Control Border",
+                "canonical": "oklch(0.5 0.004 250)",
+                "tonalRamp": [
+                    "oklch(0.125 0.004 250)",
+                    "oklch(0.15 0.004 250)",
+                    "oklch(0.185 0.004 250)",
+                    "oklch(0.21 0.004 250)",
+                    "oklch(0.31 0.004 250)",
+                    "oklch(0.5 0.004 250)",
+                    "oklch(0.74 0.005 70)",
+                    "oklch(0.94 0.005 70)"
+                ]
+            }
+        },
+        "typographyMeta": {
+            "display": {
+                "displayName": "Display",
+                "purpose": "The one page headline (live sold-out sentence); 1.5rem below 640px."
+            },
+            "headline": {
+                "displayName": "Headline",
+                "purpose": "Section titles."
+            },
+            "title": {
+                "displayName": "Title",
+                "purpose": "Rail panel titles and primary button labels."
+            },
+            "body": {
+                "displayName": "Body",
+                "purpose": "Explanatory prose, capped near 48 to 68ch."
+            },
+            "body-sm": {
+                "displayName": "Body Small",
+                "purpose": "Matrix text, nav, footer, snipe prompt."
+            },
+            "label": {
+                "displayName": "Label",
+                "purpose": "Specs, captions, legends, column heads, chips."
+            },
+            "label-micro": {
+                "displayName": "Label Micro",
+                "purpose": "Chart ticks and stat lines only."
+            },
+            "code": {
+                "displayName": "Code",
+                "purpose": "Server type and family codes (Chivo Mono)."
+            },
+            "plate-code": {
+                "displayName": "Plate Code",
+                "purpose": "Datacentre codes on rating plates."
+            },
+            "figure": {
+                "displayName": "Figure",
+                "purpose": "Summary counters."
+            },
+            "stamp": {
+                "displayName": "Stamp",
+                "purpose": "Observed times, dispatch timestamps, durations, sold/offered ratios."
+            }
+        },
+        "shadows": [
+            {
+                "name": "overlay-drop",
+                "value": "0 8px 24px oklch(0 0 0 / 0.5)",
+                "purpose": "Cell popover only; resting surfaces are flat."
+            }
+        ],
+        "motion": [
+            {
+                "name": "color-shift",
+                "value": "transition-property: color, background-color, border-color; 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+                "purpose": "Hover state on links, chips and buttons. Collapsed to 0.01ms under prefers-reduced-motion."
+            },
+            {
+                "name": "popover-hover-delay",
+                "value": "open 150ms, close 100ms",
+                "purpose": "Cell popover opens on hover for fine pointers; click/tap otherwise."
+            }
+        ],
+        "breakpoints": [
+            {
+                "name": "sm",
+                "value": "640px",
+                "purpose": "Family column and fixed table layout appear; DC tabs disappear."
+            },
+            {
+                "name": "md",
+                "value": "768px",
+                "purpose": "Observed time moves into the masthead."
+            },
+            {
+                "name": "lg",
+                "value": "1024px",
+                "purpose": "Rail beside matrix; nav inline in masthead."
+            }
+        ],
+        "rivet": {
+            "size": "3px",
+            "inset": "4px",
+            "color": "var(--control-border)",
+            "appliesTo": ["datacentre plate", "cell popover", "snipe prompt"]
+        },
+        "exceptions": [
+            {
+                "name": "email-theme",
+                "purpose": "Email templates keep the previous light paper theme and IBM Plex stacks intentionally."
+            },
+            {
+                "name": "og-srgb-peers",
+                "purpose": "Open Graph image uses sRGB hex peers of ground, ink, ink-soft, ink-faint and copper."
+            }
+        ]
+    },
+    "components": [
+        {
+            "name": "Primary Button",
+            "kind": "button",
+            "refersTo": "button-primary",
+            "description": "Copper fill for the one action per region (Subscribe, Snipe it on Radar).",
+            "html": "<a class=\"ds-btn-primary\" href=\"#\">Subscribe</a>",
+            "css": ".ds-btn-primary { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.875rem; font-weight: 700; text-decoration: none; border: 0; border-radius: 0; transition: background-color 150ms; } .ds-btn-primary:hover { background: var(--accent-deep); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+        },
+        {
+            "name": "Ghost Button",
+            "kind": "button",
+            "refersTo": "button-ghost",
+            "description": "Hairline-bordered secondary action (Account).",
+            "html": "<a class=\"ds-btn-ghost\" href=\"#\">Account</a>",
+            "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; background: transparent; color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 0; font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.875rem; text-decoration: none; transition: color 150ms, border-color 150ms; } .ds-btn-ghost:hover { color: var(--accent); border-color: var(--accent); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+        },
+        {
+            "name": "Filter Chip",
+            "kind": "chip",
+            "refersTo": "chip",
+            "description": "Single-select family filter and phone DC tab; pressed is ink fill.",
+            "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All families</button><button class=\"ds-chip\" aria-pressed=\"false\">CX</button><button class=\"ds-chip\" aria-pressed=\"false\">CAX</button></div>",
+            "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { min-height: 32px; padding: 0 12px; border: 1px solid var(--hairline-strong); border-radius: 0; background: transparent; color: var(--ink-soft); font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: color 150ms, border-color 150ms; } .ds-chip:hover { color: var(--accent); border-color: var(--accent); } .ds-chip[aria-pressed=\"true\"] { background: var(--ink); border-color: var(--ink); color: var(--paper); } .ds-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+        },
+        {
+            "name": "Primary Navigation",
+            "kind": "nav",
+            "refersTo": "nav-link",
+            "description": "Masthead links; current page has a 2px copper underline.",
+            "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Availability</a><a href=\"#\">Dispatches</a><a href=\"#\">Snipes</a><a href=\"#\">Methodology</a></nav>",
+            "css": ".ds-nav { display: flex; gap: 24px; min-height: 56px; border-bottom: 1px solid var(--hairline-strong); } .ds-nav a { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--ink-soft); font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.875rem; text-decoration: none; transition: color 150ms; } .ds-nav a:hover { color: var(--ink); } .ds-nav a[aria-current=\"page\"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); } .ds-nav a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+        },
+        {
+            "name": "Email Field",
+            "kind": "input",
+            "refersTo": "input-field",
+            "description": "Boxless field with a 2px underline that turns copper on focus.",
+            "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\">",
+            "css": ".ds-input { border: 0; border-bottom: 2px solid var(--control-border); border-radius: 0; background: transparent; padding: 0 0 8px; color: var(--ink); font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.875rem; outline: none; } .ds-input::placeholder { color: var(--ink-faint); } .ds-input:focus { border-bottom-color: var(--accent); }"
+        },
+        {
+            "name": "Datacentre Rating Plate",
+            "kind": "custom",
+            "refersTo": "dc-plate",
+            "description": "Sticky matrix column head: code, ember gauge, n/m sold out, two rivets.",
+            "html": "<div class=\"ds-plate\"><span class=\"ds-plate-code\">NBG1</span><span class=\"ds-plate-track\"><span style=\"width:46%\"></span></span><span class=\"ds-plate-legend\"><b>12/26</b> sold out</span></div>",
+            "css": ".ds-plate { position: relative; display: flex; flex-direction: column; gap: 4px; width: 104px; padding: 6px 8px 4px; background: var(--plate); border: 1px solid var(--hairline-strong); border-radius: 0; } .ds-plate::before, .ds-plate::after { content: \"\"; position: absolute; top: 4px; width: 3px; height: 3px; border-radius: 50%; background: var(--control-border); } .ds-plate::before { left: 4px; } .ds-plate::after { right: 4px; } .ds-plate-code { text-align: center; font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink); } .ds-plate-track { display: block; height: 4px; background: var(--hairline-strong); } .ds-plate-track span { display: block; height: 4px; background: var(--status-down); } .ds-plate-legend { text-align: center; white-space: nowrap; font-family: var(--font-chivo), system-ui, sans-serif; font-size: 0.75rem; color: var(--ink-soft); } .ds-plate-legend b { font-family: var(--font-chivo-mono), ui-monospace, monospace; font-weight: 400; color: var(--ink); }"
+        },
+        {
+            "name": "Stock Cells",
+            "kind": "custom",
+            "refersTo": "stock-cell",
+            "description": "24px glyph buttons; sold-out cells take ember tint and edge.",
+            "html": "<div class=\"ds-cells\"><button class=\"ds-cell\"><span class=\"ds-glyph ds-ok\">●</span></button><button class=\"ds-cell\"><span class=\"ds-glyph ds-lim\">◐</span></button><button class=\"ds-cell ds-out\"><span class=\"ds-glyph ds-down\">■</span></button><span class=\"ds-cell\"><span class=\"ds-glyph ds-absent\">·</span></span><button class=\"ds-cell\"><span class=\"ds-glyph ds-unk\">○</span></button></div>",
+            "css": ".ds-cells { display: flex; } .ds-cell { display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 32px; width: 56px; padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; cursor: pointer; } .ds-cell:hover { background: var(--plate); } .ds-cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-out { background: var(--status-down-fill); border-bottom-color: var(--status-down-edge); } .ds-glyph { font-family: system-ui, -apple-system, \"Segoe UI Symbol\", sans-serif; font-size: 1rem; line-height: 1; } .ds-ok { color: var(--status-operational); } .ds-lim { color: var(--status-degraded); } .ds-down { color: var(--status-down); } .ds-absent { color: var(--status-absent); } .ds-unk { color: var(--status-unknown); }"
+        },
+        {
+            "name": "Rail Panel",
+            "kind": "card",
+            "refersTo": "rail-panel",
+            "description": "Raised-ground panel with strong hairline border, no shadow, no rivets.",
+            "html": "<section class=\"ds-panel\"><h2>Recent dispatches</h2><p><span class=\"ds-stamp\">Dec 13, 20:19 UTC · ongoing · 1m</span></p></section>",
+            "css": ".ds-panel { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; background: var(--paper-raised); border: 1px solid var(--hairline-strong); border-radius: 0; color: var(--ink); font-family: var(--font-chivo), system-ui, sans-serif; } .ds-panel h2 { margin: 0; font-size: 0.875rem; font-weight: 700; } .ds-panel p { margin: 0; } .ds-stamp { font-family: var(--font-chivo-mono), ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-soft); }"
+        }
+    ],
+    "narrative": {
+        "northStar": "The Rating Plate",
+        "overview": "Every datacentre and every server type reads like the engraved rating plate riveted to a piece of hardware: a short code, a measured value, a legend in warm white on anodised black. The surface is an instrument panel, not a dashboard. One dense matrix answers \"can type X deploy in DC Y right now?\" and everything else on the page (counters, supply bars, dispatches) is a supporting gauge mounted beside it.\n\nDensity is high but never below a legible, tappable floor. Hierarchy comes from size and weight in two faces of one family, from tonal steps of the ground (recessed, ground, raised, plate) and from hairline rules, never from colour washes or cards. Colour is rationed: copper means \"you can act on this\", ember means \"sold out\", amber means \"limited\". Nothing else is coloured.\n\nThe system rejects the five-separate-family-tables wire desk it replaces and the generic dark KPI dashboard. It also refuses any resemblance to Hetzner's own corporate brand; the site's independence must read at a glance.",
+        "keyCharacteristics": [
+            "Dark only. Anodised near-black ground with cool graphite steps; warm-white engraved legends.",
+            "One matrix of every type against every datacentre, datacentres as sticky rating-plate column heads.",
+            "Copper for actions, ember for sold out, amber for limited; nothing else carries hue.",
+            "Chivo for words, Chivo Mono for codes, times, counts and measurements.",
+            "Square corners everywhere; two rivet dots mark a plate.",
+            "Stock always shown as glyph plus label, never colour alone.",
+            "Motion is functional state only (hover colour shifts, popover open); reduced motion collapses all of it."
+        ],
+        "rules": [
+            {
+                "name": "The Copper Means Act Rule",
+                "body": "Copper appears only on things the visitor can act on, plus focus, selection and the brand mark's single blip. Pressed filter chips use ink, not copper; states are never copper.",
+                "section": "colors"
+            },
+            {
+                "name": "The Ember Is Sold Out Rule",
+                "body": "Ember is the one sold-out colour across matrix, counters, gauges, chart and history strip. Sold-out cells add the ember tint and ember edge; no other state gets a cell fill.",
+                "section": "colors"
+            },
+            {
+                "name": "The Neutral Available Rule",
+                "body": "Available is the expected state, so it is engraved white, not green. Only exceptions (limited, sold out) carry hue.",
+                "section": "colors"
+            },
+            {
+                "name": "The Two Faces Rule",
+                "body": "Chivo sets UI and prose. Chivo Mono sets only codes (server type, family, datacentre), timestamps, counts and measurements. A word that is not a value is never mono.",
+                "section": "typography"
+            },
+            {
+                "name": "The Size And Weight Rule",
+                "body": "Hierarchy is carried by size and weight within these two faces. No eyebrows or kickers above headings, no tracked-uppercase labels, no third face.",
+                "section": "typography"
+            },
+            {
+                "name": "The Glyph Face Rule",
+                "body": "Stock glyphs (● ◐ ■ · ○) are set in the system font because Chivo does not draw those shapes. Every glyph carries the glyph treatment and is paired with a text label (visible in legends, screen-reader text in cells).",
+                "section": "typography"
+            },
+            {
+                "name": "The One Matrix Rule",
+                "body": "Every server type sits on one screen in one table, grouped by family: a rowspan family column from 640px up, a family header row on phones. Never split families into separate tables.",
+                "section": "layout"
+            },
+            {
+                "name": "The Target Floor Rule",
+                "body": "Matrix rows and cell buttons are at least 24px tall and 32px wide (WCAG 2.2 target size). Density yields to this floor, never the reverse. Chips are 32px, masthead and primary controls 40px or more.",
+                "section": "layout"
+            },
+            {
+                "name": "The One Datacentre On Phones Rule",
+                "body": "Below 640px one datacentre column owns the screen, chosen by DC tabs that reuse the chip. Family chips filter whole family groups at every width; filtering never reflows the table into cards.",
+                "section": "layout"
+            },
+            {
+                "name": "The Tonal Stack Rule",
+                "body": "Resting surfaces never cast shadows. A surface rises by stepping to the next ground tone and taking a strong hairline border.",
+                "section": "elevation"
+            },
+            {
+                "name": "The Square Corner Rule",
+                "body": "Corner radius is zero everywhere. No rounded variant exists.",
+                "section": "shapes"
+            },
+            {
+                "name": "The Rivet Rule",
+                "body": "Two 3px rivet dots in control-border, inset 4px from the top corners, mark a plate. Plates are only the datacentre column heads, the cell popover and the snipe prompt. Panels, chips and buttons never get rivets.",
+                "section": "shapes"
+            }
+        ],
+        "dos": [
+            "Do keep every server type in one matrix against every datacentre, with datacentre rating plates as sticky column heads.",
+            "Do hold matrix rows and cell targets at 24px minimum height, even when it costs density.",
+            "Do reserve copper for actions (primary fills, hover, current nav, focus) and ember for sold out, including chart segments and the ember tint on sold-out cells.",
+            "Do set codes, timestamps, counts and measurements in Chivo Mono, and everything else in Chivo.",
+            "Do pair every stock glyph with a label and set glyphs in the system font.",
+            "Do build depth from the four ground tones and hairlines; keep corners square.",
+            "Do space on the 4px base with 8px structural steps (8, 16, 24, 32, 48px)."
+        ],
+        "donts": [
+            "Don't add a light theme or prefers-color-scheme switch to the site; it is dark only.",
+            "Don't round any corner.",
+            "Don't put rivets on anything that is not a plate (datacentre heads, cell popover, snipe prompt).",
+            "Don't put eyebrows or kickers above headings, or use tracked uppercase labels for hierarchy.",
+            "Don't use copper for status, or colour the available state green.",
+            "Don't split the matrix into per-family tables or reflow it into cards on phones.",
+            "Don't cast shadows from resting surfaces.",
+            "Don't mimic Hetzner's corporate brand."
+        ]
+    }
+}

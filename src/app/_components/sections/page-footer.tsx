@@ -6,11 +6,11 @@ const LINKS = [
 
 export function PageFooter({ pollCadence }: { pollCadence: string }) {
     return (
-        <footer className="mt-16 flex flex-col gap-2 border-t border-hairline-strong pt-6 text-xs text-ink-soft">
+        <footer className="mt-16 flex flex-col gap-2 border-t border-hairline-strong pt-6 text-sm text-ink-soft">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                 <span>
                     Polled every{" "}
-                    <span className="text-ink tabular-nums">{pollCadence}</span>{" "}
+                    <span className="font-mono text-ink">{pollCadence}</span>{" "}
                     from the public Hetzner Cloud API.
                 </span>
                 <span className="text-ink-faint">

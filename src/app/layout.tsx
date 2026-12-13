@@ -1,9 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Chivo, Chivo_Mono } from "next/font/google";
 import { CookieBanner } from "@/app/_components/cookie-banner";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// ponytail: system fonts — next/font pulls capsize metrics into Worker
+const chivo = Chivo({
+    subsets: ["latin"],
+    variable: "--font-chivo",
+    display: "swap",
+});
+const chivoMono = Chivo_Mono({
+    subsets: ["latin"],
+    variable: "--font-chivo-mono",
+    display: "swap",
+});
+
+export const viewport: Viewport = {
+    themeColor: "oklch(0.15 0.004 250)",
+    colorScheme: "dark",
+};
 
 const title = "Hetzner Cloud availability · live stock by datacentre";
 const description =
@@ -16,16 +31,6 @@ export const metadata: Metadata = {
         template: "%s · Hetzner Cloud Radar",
     },
     description,
-    themeColor: [
-        {
-            media: "(prefers-color-scheme: light)",
-            color: "oklch(0.985 0.005 70)",
-        },
-        {
-            media: "(prefers-color-scheme: dark)",
-            color: "oklch(0.17 0.012 50)",
-        },
-    ],
     alternates: {
         canonical: "/",
         types: {
@@ -53,7 +58,10 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="h-full antialiased">
+        <html
+            lang="en"
+            className={`h-full antialiased ${chivo.variable} ${chivoMono.variable}`}
+        >
             <body className="bg-paper text-ink min-h-full flex flex-col">
                 <a href="#main-content" className="skip-link">
                     Skip to content

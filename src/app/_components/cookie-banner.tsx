@@ -18,7 +18,7 @@ export function CookieBanner() {
         <div
             role="dialog"
             aria-label="Analytics cookies"
-            className="border-hairline bg-paper-raised fixed inset-x-0 bottom-0 z-50 border-t px-4 py-3 shadow-[0_-4px_24px_oklch(0_0_0/0.08)] sm:px-6"
+            className="border-hairline bg-paper-raised fixed inset-x-0 bottom-0 z-50 border-t px-4 py-3 shadow-[0_-8px_24px_oklch(0_0_0/0.5)] sm:px-6"
         >
             <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <p className="font-sans text-sm leading-snug text-ink-soft">
@@ -29,7 +29,7 @@ export function CookieBanner() {
                 <div className="flex shrink-0 gap-2">
                     <button
                         type="button"
-                        className="min-h-11 rounded-edge border border-control-border bg-transparent px-4 py-2 font-mono text-sm text-ink hover:bg-paper-recessed"
+                        className="min-h-11 border border-control-border bg-transparent px-4 py-2 text-sm text-ink hover:bg-paper-recessed"
                         onClick={() => {
                             posthog.opt_out_capturing();
                             posthog.capture("cookie_consent", {
@@ -42,7 +42,7 @@ export function CookieBanner() {
                     </button>
                     <button
                         type="button"
-                        className="min-h-11 rounded-edge bg-accent px-4 py-2 font-mono text-sm font-medium text-paper hover:bg-accent-deep"
+                        className="min-h-11 bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-deep"
                         onClick={() => {
                             posthog.opt_in_capturing();
                             posthog.capture("cookie_consent", {

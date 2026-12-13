@@ -86,11 +86,13 @@ export function StockCell({
     dc,
     type,
     familyId,
+    firstInGroup = false,
 }: {
     stock: Stock;
     dc: DcCode;
     type: string;
     familyId: FamilyId;
+    firstInGroup?: boolean;
 }) {
     const popoverId = useId();
     const panelRef = useRef<HTMLDivElement>(null);
@@ -118,11 +120,13 @@ export function StockCell({
 
     if (stock === "not-offered") {
         return (
-            <td className="px-0 py-1 text-center align-middle sm:px-2">
+            <td
+                className={`dc-col dc-${dc} h-6 border-b border-hairline px-0 py-0 text-center align-middle group-hover:bg-paper-raised ${firstInGroup ? "sm:border-t sm:border-t-hairline-strong" : ""}`}
+            >
                 <span className="sr-only">{srLabel}</span>
                 <span
                     aria-hidden
-                    className={`inline-block text-base leading-none ${STOCK[stock].textClass}`}
+                    className={`glyph inline-block text-base leading-none ${STOCK[stock].textClass}`}
                 >
                     {STOCK[stock].glyph}
                 </span>
@@ -186,7 +190,13 @@ export function StockCell({
     }
 
     return (
-        <td className="px-0 py-1 text-center align-middle sm:px-2">
+        <td
+            className={`dc-col dc-${dc} border-b px-0 py-0 text-center align-middle ${
+                stock === "sold-out"
+                    ? "border-down-edge bg-down-fill"
+                    : "border-hairline group-hover:bg-paper-raised"
+            } ${firstInGroup ? "sm:border-t sm:border-t-hairline-strong" : ""}`}
+        >
             <button
                 type="button"
                 popoverTarget={popoverId}
@@ -194,7 +204,7 @@ export function StockCell({
                 aria-controls={popoverId}
                 onMouseEnter={scheduleOpen}
                 onMouseLeave={scheduleClose}
-                className="inline-flex size-8 cursor-pointer items-center justify-center bg-transparent p-0 leading-none opacity-90 hover:opacity-100"
+                className="inline-flex h-6 w-full min-w-8 cursor-pointer items-center justify-center bg-transparent p-0 leading-none hover:bg-plate aria-expanded:bg-plate"
                 style={{ anchorName: `--s-${type}-${dc}` } as CSSProperties}
             >
                 <span className="sr-only">
@@ -202,7 +212,7 @@ export function StockCell({
                 </span>
                 <span
                     aria-hidden
-                    className={`inline-block text-sm leading-none ${STOCK[stock].textClass}`}
+                    className={`glyph inline-block text-base leading-none ${STOCK[stock].textClass}`}
                 >
                     {STOCK[stock].glyph}
                 </span>
@@ -215,7 +225,7 @@ export function StockCell({
                 onToggle={onToggle}
                 onMouseEnter={scheduleOpen}
                 onMouseLeave={scheduleClose}
-                className="z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-paper-raised p-3 shadow-sm overscroll-contain"
+                className="plate z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-plate px-4 pt-4 pb-3 text-left shadow-[0_8px_24px_oklch(0_0_0/0.5)] overscroll-contain"
                 style={
                     {
                         positionAnchor: `--s-${type}-${dc}`,
@@ -229,33 +239,31 @@ export function StockCell({
                     <header className="flex min-w-0 items-baseline justify-between gap-2">
                         <div className="flex min-w-0 flex-wrap items-baseline gap-2">
                             <span
-                                className="font-medium text-ink text-sm tracking-[0.04em]"
+                                className="font-mono text-base font-semibold text-ink"
                                 translate="no"
                             >
                                 {type}
                             </span>
-                            <span className="text-2xs text-ink-faint tracking-wide">
-                                <span className="uppercase tracking-[0.1em]">
-                                    {dc}
-                                </span>
+                            <span className="text-xs text-ink-soft tracking-wide">
+                                <span className="font-mono">{dc}</span>
                                 {" · "}
                                 {DC_META[dc].city}
                             </span>
                         </div>
                         <span
                             aria-hidden
-                            className={`shrink-0 text-sm leading-none ${STOCK[stock].textClass}`}
+                            className={`glyph shrink-0 text-sm leading-none ${STOCK[stock].textClass}`}
                         >
                             {STOCK[stock].glyph}
                         </span>
                     </header>
                     {status === "loading" && (
-                        <p className="text-2xs text-ink-faint">
+                        <p className="text-xs text-ink-soft">
                             Loading 24-hour history…
                         </p>
                     )}
                     {status === "error" && (
-                        <p className="text-2xs text-down">
+                        <p className="text-xs text-down">
                             Could not load history. Close and try again.
                         </p>
                     )}
@@ -289,25 +297,25 @@ export function StockCell({
                             </div>
                             <div
                                 aria-hidden
-                                className="flex justify-between text-2xs text-ink-faint tracking-[0.08em]"
+                                className="flex justify-between text-xs text-ink-soft tracking-[0.08em]"
                             >
                                 <span>24h ago</span>
                                 <span>now</span>
                             </div>
-                            <p className="break-words text-2xs text-ink-soft leading-relaxed">
+                            <p className="break-words text-xs text-ink-soft leading-relaxed">
                                 {summaryLine(history)}
                             </p>
                         </>
                     )}
                     {stock === "sold-out" ? (
-                        <p className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2 text-2xs text-ink-faint leading-relaxed">
+                        <p className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2 text-xs text-ink-soft leading-relaxed">
                             <span>Create it the moment it is back.</span>
                             <SnipeThisLink
                                 type={type}
                                 dc={dc}
                                 stock={stock}
                                 source="popover"
-                                className="inline-flex min-h-7 shrink-0 items-center rounded-edge border border-accent px-3 font-mono text-2xs tracking-wide text-accent hover:bg-accent hover:text-paper"
+                                className="inline-flex min-h-7 shrink-0 items-center bg-accent px-3 text-xs font-bold text-on-accent hover:bg-accent-deep"
                             />
                         </p>
                     ) : null}
@@ -316,16 +324,16 @@ export function StockCell({
                             disabled={locked}
                             className="flex flex-col gap-1.5 border-t border-hairline pt-2"
                         >
-                            <legend className="float-left mb-1 w-full p-0 text-2xs tracking-wide text-ink-faint">
-                                Mail alerts (subscribe form)
+                            <legend className="float-left mb-1 w-full p-0 text-xs tracking-wide text-ink-soft">
+                                Email alerts
                             </legend>
-                            <p className="text-2xs text-ink-faint leading-relaxed">
-                                Whole {familyLabel} line @ selected DCs, not{" "}
-                                {type} alone.
+                            <p className="text-xs text-ink-soft leading-relaxed">
+                                Alerts cover the whole {familyLabel} family in
+                                the datacentres you pick, not {type} alone.
                             </p>
                             <div className="flex items-center justify-between gap-4 px-6">
                                 <div className="flex min-w-0 items-center gap-4">
-                                    <label className="flex cursor-pointer items-baseline gap-2 text-2xs text-ink hover:text-ink">
+                                    <label className="flex cursor-pointer items-baseline gap-2 text-xs text-ink hover:text-ink">
                                         <input
                                             type="checkbox"
                                             checked={familyOn}
@@ -343,11 +351,9 @@ export function StockCell({
                                             }}
                                             className="size-3.5 shrink-0 translate-y-0.5 accent-accent"
                                         />
-                                        <span className="font-mono">
-                                            {familyLabel} family
-                                        </span>
+                                        <span>{familyLabel} family</span>
                                     </label>
-                                    <label className="flex cursor-pointer items-baseline gap-2 text-2xs text-ink hover:text-ink">
+                                    <label className="flex cursor-pointer items-baseline gap-2 text-xs text-ink hover:text-ink">
                                         <input
                                             type="checkbox"
                                             checked={dcOn}
@@ -385,7 +391,7 @@ export function StockCell({
                                                     block: "start",
                                                 });
                                         }}
-                                        className="min-h-7 shrink-0 cursor-pointer rounded-edge border border-hairline-strong px-3 font-mono text-2xs tracking-wide text-ink hover:border-accent hover:text-accent"
+                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 text-xs text-ink hover:border-accent hover:text-accent"
                                     >
                                         Subscribe
                                     </button>

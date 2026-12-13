@@ -12,11 +12,10 @@ export function PageFrame({
     wide?: boolean;
 }>) {
     // outer w-full: body is flex-col; mx-auto alone shrinks shell to content width
-    // max-w-5xl matches RadarView / home
     return (
         <div className="flex w-full flex-1 flex-col">
+            <Masthead observedAt={observedAt} />
             <div className="page-shell mx-auto flex w-full max-w-5xl flex-1 flex-col">
-                <Masthead observedAt={observedAt} />
                 <main id="main-content" className="w-full">
                     {children}
                 </main>
