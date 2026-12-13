@@ -7,6 +7,18 @@ import type { SnipeNotice } from "./tick";
 export function noticeEmail(n: SnipeNotice) {
     const where = n.candidate ? formatCandidate(n.candidate) : "";
     switch (n.kind) {
+        case "sighting":
+            return {
+                subject: `${where} is in stock`,
+                intro: `Your dry-run snipe ${n.snipeName} saw ${where} in stock. Dry runs create nothing.`,
+                details: [{ label: "Type", value: where }],
+            };
+        case "invalid":
+            return {
+                subject: `Snipe ${n.snipeName} is invalid`,
+                intro: "Radar checked this snipe against your Hetzner project and cannot run it. Fix the problem in Hetzner, then retry the snipe.",
+                details: [{ label: "Reason", value: n.detail ?? "" }],
+            };
         case "claim":
             return {
                 subject: `Created ${n.server} on ${where}`,

@@ -59,6 +59,22 @@ describe("idle token purge", () => {
         const [row] = await ctx.db.select().from(hostedSnipes);
         expect(row?.status).toBe("checking");
     });
+
+    test("replacing a token re-checks watching snipes", async () => {
+        ctx = await setup();
+        const id = await ctx.snipe({ dryRun: true });
+        await ctx.db
+            .update(hostedSnipes)
+            .set({ status: "watching", updatedAt: lastActive })
+            .where(eq(hostedSnipes.id, id));
+        await reconnect("u1", ctx.connectionId, `${"c".repeat(60)}NEW5`, {
+            db: ctx.db,
+            check: async () => null,
+        });
+        const [row] = await ctx.db.select().from(hostedSnipes);
+        expect(row?.status).toBe("checking");
+        expect(row?.updatedAt).not.toBe(lastActive);
+    });
 });
 
 describe("snipe actions", () => {

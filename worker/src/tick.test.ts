@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { serverType } from "hcloud-snipe/testing";
-import { hostedSnipeEvents, hostedSnipes } from "../../src/lib/db/schema";
+import {
+    hetznerConnections,
+    hostedSnipeEvents,
+    hostedSnipes,
+} from "../../src/lib/db/schema";
 import { setup } from "./test-helpers";
 import { tick } from "./tick";
 
@@ -89,5 +93,22 @@ describe("worker tick: checking and Sightings", () => {
             .set({ sealedToken: null, purgedAt: "x" });
         await tick(ctx.deps);
         expect((await status(id))?.status).toBe("paused");
+    });
+});
+
+describe("worker tick: connection heartbeat", () => {
+    test("an invalid snipe still marks its connection active", async () => {
+        ctx = await setup();
+        ctx.fake.state.serverTypes = [
+            serverType("cx23", { fsn1: false, nbg1: false }),
+        ];
+        await ctx.snipe({
+            dryRun: true,
+            server: { image: "ubuntu-24.04", ssh_keys: ["laptop"] },
+        });
+        const later = new Date("2026-12-20T10:00:00.000Z");
+        await tick({ ...ctx.deps, now: () => later });
+        const [connection] = await ctx.db.select().from(hetznerConnections);
+        expect(connection?.lastActiveAt).toBe(later.toISOString());
     });
 });

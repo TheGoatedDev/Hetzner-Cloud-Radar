@@ -157,3 +157,53 @@ test("claim email names the server and its addresses", () => {
         value: "198.51.100.1",
     });
 });
+
+describe("worker tick: state changes during a tick", () => {
+    test("a snipe cancelled mid-tick is not claimed or overwritten", async () => {
+        await start();
+        const id = await ctx.snipe();
+        await tick(ctx.deps);
+        inStock({ fsn1: true, nbg1: false });
+        const radar = ctx.deps.radar;
+        ctx.deps.radar = {
+            ...radar,
+            serverTypes: async (types: string[]) => {
+                await ctx.db
+                    .update(hostedSnipes)
+                    .set({ status: "cancelled" })
+                    .where(eq(hostedSnipes.id, id));
+                return radar.serverTypes(types);
+            },
+        } as typeof radar;
+        await tick(ctx.deps);
+        expect(ctx.fake.state.created).toEqual([]);
+        expect((await row(id))?.status).toBe("cancelled");
+    });
+});
+
+describe("worker tick: stock and invalid emails", () => {
+    test("an invalid snipe emails its owner", async () => {
+        await start();
+        await ctx.snipe({
+            server: { image: "ubuntu-24.04", ssh_keys: ["laptop"] },
+        });
+        await tick(ctx.deps);
+        expect(notices.map((n) => n.kind)).toEqual(["invalid"]);
+        expect(notices[0]?.detail).toBe("ssh key laptop not found");
+    });
+
+    test("a dry run emails each first Sighting once", async () => {
+        await start();
+        await ctx.snipe({ dryRun: true });
+        await tick(ctx.deps);
+        inStock({ fsn1: true, nbg1: false });
+        await tick(ctx.deps);
+        await tick(ctx.deps);
+        expect(notices.map((n) => [n.kind, n.candidate])).toEqual([
+            ["sighting", "cx23@fsn1"],
+        ]);
+        expect(noticeEmail(notices[0] as SnipeNotice).subject).toContain(
+            "in stock",
+        );
+    });
+});

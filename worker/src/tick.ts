@@ -36,7 +36,7 @@ export const newWorkerState = (): WorkerState => ({
 
 /** An email-worthy moment for the snipe's owner. */
 export type SnipeNotice = {
-    kind: "claim" | "fulfilled" | "fatal";
+    kind: "sighting" | "invalid" | "claim" | "fulfilled" | "fatal";
     to: string;
     snipeId: string;
     snipeName: string;
@@ -135,7 +135,13 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
         db
             .update(hostedSnipes)
             .set({ status, statusReason: reason, updatedAt: at() })
-            .where(eq(hostedSnipes.id, row.id));
+            // Only an active snipe moves; a cancel or pause from the web app mid-tick wins.
+            .where(
+                and(
+                    eq(hostedSnipes.id, row.id),
+                    inArray(hostedSnipes.status, ["checking", "watching"]),
+                ),
+            );
 
     const types = [
         ...new Set(
@@ -183,6 +189,13 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
             await event(row.id, "paused", { detail: "connection purged" });
             continue;
         }
+        // Any snipe the worker still runs on this connection keeps its token alive.
+        await db
+            .update(hetznerConnections)
+            .set({ lastActiveAt: at() })
+            .where(eq(hetznerConnections.id, connection.id));
+        const to = owners.get(row.userId) ?? "";
+        const base = { to, snipeId: row.id, snipeName: row.name };
 
         let token: string;
         let userData: string | undefined;
@@ -232,6 +245,7 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
                     result.invalid++;
                     await setStatus(row, "invalid", reason);
                     await event(row.id, "invalid", { detail: reason });
+                    await notify({ ...base, kind: "invalid", detail: reason });
                     continue;
                 }
                 log(
@@ -262,12 +276,28 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
             if (previous.has(key)) continue;
             result.sightings++;
             await event(row.id, "sighting", { candidate: key });
+            // A live snipe emails on the Claim instead.
+            if (row.dryRun)
+                await notify({ ...base, kind: "sighting", candidate: key });
         }
         state.seen.set(row.id, current);
 
         if (!row.dryRun && sighted.length > 0) {
-            const to = owners.get(row.userId) ?? "";
-            const base = { to, snipeId: row.id, snipeName: row.name };
+            // The row was read at the start of the tick; re-read it so a cancel, pause,
+            // delete or switch to dry run since then stops the Claim.
+            const [live] = await db
+                .select({
+                    status: hostedSnipes.status,
+                    dryRun: hostedSnipes.dryRun,
+                })
+                .from(hostedSnipes)
+                .where(eq(hostedSnipes.id, row.id));
+            if (
+                !live ||
+                live.dryRun ||
+                !["checking", "watching"].includes(live.status)
+            )
+                continue;
             const pending: Promise<unknown>[] = [];
             try {
                 const fulfilled = await claim({
@@ -330,11 +360,6 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
             }
             await Promise.all(pending);
         }
-
-        await db
-            .update(hetznerConnections)
-            .set({ lastActiveAt: at() })
-            .where(and(eq(hetznerConnections.id, connection.id)));
     }
     return result;
 }

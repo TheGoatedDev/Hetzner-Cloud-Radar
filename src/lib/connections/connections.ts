@@ -135,7 +135,8 @@ export async function reconnect(
         .where(
             and(
                 eq(hostedSnipes.connectionId, id),
-                eq(hostedSnipes.status, "paused"),
+                // Watching snipes cached resource IDs from the old token; re-check them too.
+                inArray(hostedSnipes.status, ["paused", "watching"]),
             ),
         );
     return { ok: true };

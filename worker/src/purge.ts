@@ -24,14 +24,11 @@ export async function purgeIdleConnections(
     const cutoff = new Date(
         now.getTime() - IDLE_PURGE_DAYS * 86_400_000,
     ).toISOString();
-    const idle = await db
-        .select({
-            id: hetznerConnections.id,
-            name: hetznerConnections.name,
-            email: user.email,
-        })
-        .from(hetznerConnections)
-        .innerJoin(user, eq(user.id, hetznerConnections.userId))
+    // The predicate lives in the UPDATE itself, so a snipe started between a
+    // read and the write cannot lose its token.
+    const purged = await db
+        .update(hetznerConnections)
+        .set({ sealedToken: null, purgedAt: now.toISOString() })
         .where(
             and(
                 isNotNull(hetznerConnections.sealedToken),
@@ -55,16 +52,21 @@ export async function purgeIdleConnections(
                         ),
                 ),
             ),
-        );
-    if (idle.length === 0) return [];
-    await db
-        .update(hetznerConnections)
-        .set({ sealedToken: null, purgedAt: now.toISOString() })
+        )
+        .returning({ id: hetznerConnections.id });
+    if (purged.length === 0) return [];
+    return db
+        .select({
+            id: hetznerConnections.id,
+            name: hetznerConnections.name,
+            email: user.email,
+        })
+        .from(hetznerConnections)
+        .innerJoin(user, eq(user.id, hetznerConnections.userId))
         .where(
             inArray(
                 hetznerConnections.id,
-                idle.map((c) => c.id),
+                purged.map((c) => c.id),
             ),
         );
-    return idle;
 }
