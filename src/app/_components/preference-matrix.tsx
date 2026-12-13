@@ -44,7 +44,7 @@ function GroupHeader({
     return (
         <legend className="float-left mb-1 w-full p-0">
             <span className="flex w-full items-baseline justify-between gap-4">
-                <span className="flex items-baseline gap-3 text-xs tracking-wide text-ink-faint">
+                <span className="flex items-baseline gap-3 text-xs text-ink-soft">
                     <span>{label}</span>
                     <span className="font-mono text-2xs text-ink-faint">
                         <span className="sr-only">

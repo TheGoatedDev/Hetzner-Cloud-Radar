@@ -4,7 +4,7 @@ import type { DispatchPreferences } from "@/lib/marketing/preferences";
 import { getMarketingContactPreferences } from "@/lib/marketing/resend";
 import { verifyEmailToken } from "@/lib/marketing/unsubscribe-token";
 import { PageFrame } from "../_components/page-frame";
-import { SectionHeader } from "../_components/section-header";
+import { PageHead } from "../_components/page-layout";
 import { UnsubscribeForm } from "./_components/unsubscribe-form";
 
 export const metadata: Metadata = {
@@ -42,22 +42,17 @@ export default async function UnsubscribePage({
 
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
-            <section className="flex flex-col gap-6 pt-10">
-                <SectionHeader
-                    as="h1"
-                    kicker="Mailing list"
-                    title="Unsubscribe"
-                    blurb="Remove your address from Hetzner Cloud Radar dispatches, or keep just one type of alert. The change applies immediately."
-                />
-
-                <UnsubscribeForm
-                    prefilledEmail={tokenValid ? lower : ""}
-                    prefilledToken={tokenValid && token ? token : ""}
-                    emailLocked={tokenValid}
-                    initialPreferences={initialPreferences}
-                    preferenceLoadError={preferenceLoadError}
-                />
-            </section>
+            <PageHead title="Unsubscribe">
+                Remove your address from Hetzner Cloud Radar dispatches, or keep
+                just one type of alert. The change applies immediately.
+            </PageHead>
+            <UnsubscribeForm
+                prefilledEmail={tokenValid ? lower : ""}
+                prefilledToken={tokenValid && token ? token : ""}
+                emailLocked={tokenValid}
+                initialPreferences={initialPreferences}
+                preferenceLoadError={preferenceLoadError}
+            />
         </PageFrame>
     );
 }

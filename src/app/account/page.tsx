@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
+import { listConnections } from "@/lib/connections/connections";
+import { ACTIVE_STATUSES } from "@/lib/snipes/config";
+import { listSnipes } from "@/lib/snipes/snipes";
 import { PageFrame } from "../_components/page-frame";
-import { SectionHeader } from "../_components/section-header";
+import { PageGrid, PageHead } from "../_components/page-layout";
 import { AccountActions } from "./_components/account-actions";
 
 export const metadata: Metadata = {
@@ -10,36 +13,66 @@ export const metadata: Metadata = {
     robots: { index: false, follow: false },
 };
 
+const ghost =
+    "inline-flex min-h-10 shrink-0 items-center border border-hairline-strong px-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent";
+
 export default async function AccountPage() {
     const { user } = await requireSession("/account");
+    const [snipes, connections] = await Promise.all([
+        listSnipes(user.id),
+        listConnections(user.id),
+    ]);
+    const active = snipes.filter((s) =>
+        (ACTIVE_STATUSES as readonly string[]).includes(s.status),
+    ).length;
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
-            <section className="flex max-w-xl flex-col gap-6 pt-10">
-                <SectionHeader as="h1" kicker="Account" title="Your account" />
-                <p className="font-sans text-base text-ink">
+            <PageHead
+                title="Your account"
+                facts={[
+                    { label: "Active snipes", value: active },
+                    { label: "Connections", value: connections.length },
+                ]}
+            >
+                <p>
                     Signed in as{" "}
-                    <span className="font-mono" translate="no">
+                    <span className="font-bold text-ink" translate="no">
                         {user.email}
                     </span>
                     .
                 </p>
-                <p className="font-sans text-base">
-                    <a
-                        href="/snipes"
-                        className="text-ink underline underline-offset-4 hover:text-accent"
-                    >
-                        Hosted snipes
-                    </a>
-                    {" · "}
-                    <a
-                        href="/account/connections"
-                        className="text-ink underline underline-offset-4 hover:text-accent"
-                    >
-                        Hetzner connections
-                    </a>
-                </p>
+            </PageHead>
+            <PageGrid narrow>
+                <ul className="flex flex-col border-t border-hairline-strong">
+                    <li className="flex items-center justify-between gap-4 border-b border-hairline py-3">
+                        <div>
+                            <p className="font-bold text-ink">Hosted snipes</p>
+                            <p className="text-sm text-ink-soft">
+                                Watch sold-out types and create servers when
+                                they return.
+                            </p>
+                        </div>
+                        <a href="/snipes" className={ghost}>
+                            Open snipes
+                        </a>
+                    </li>
+                    <li className="flex items-center justify-between gap-4 border-b border-hairline py-3">
+                        <div>
+                            <p className="font-bold text-ink">
+                                Hetzner connections
+                            </p>
+                            <p className="text-sm text-ink-soft">
+                                API tokens for the projects Radar may create
+                                servers in.
+                            </p>
+                        </div>
+                        <a href="/account/connections" className={ghost}>
+                            Manage connections
+                        </a>
+                    </li>
+                </ul>
                 <AccountActions />
-            </section>
+            </PageGrid>
         </PageFrame>
     );
 }
