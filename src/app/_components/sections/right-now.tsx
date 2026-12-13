@@ -1,11 +1,10 @@
-import type { Stock } from "@/lib/schema";
-
 type Totals = {
     tracked: number;
     available: number;
     limited: number;
     soldOut: number;
     notOffered: number;
+    unknown: number;
 };
 
 function Counter({
@@ -29,28 +28,34 @@ function Counter({
     );
 }
 
-function headline(totals: Totals, state: Stock) {
-    if (state === "unknown" && totals.soldOut === 0)
-        return { lead: "", rest: "No successful poll yet" };
+export function headline(totals: Totals, noPoll: boolean) {
+    if (noPoll) return { lead: "", rest: "No successful poll yet" };
     if (totals.soldOut === 0)
-        return { lead: "", rest: "Every offered pair is available" };
+        return {
+            lead: "",
+            rest:
+                totals.unknown > 0
+                    ? `Nothing sold out; ${totals.unknown} pairs unknown`
+                    : "Every offered pair is available",
+        };
+    const offered = totals.available + totals.limited + totals.soldOut;
     return {
         lead: String(totals.soldOut),
-        rest: ` of ${totals.tracked - totals.notOffered} offered pairs sold out`,
+        rest: ` of ${offered} offered pairs sold out`,
     };
 }
 
 export function RightNow({
     totals,
-    topLine,
+    noPoll,
     observedAt,
 }: {
     totals: Totals;
-    topLine: { state: Stock; line: string };
+    noPoll: boolean;
     observedAt: string;
 }) {
-    const waiting = topLine.state === "unknown" && totals.soldOut === 0;
-    const h = headline(totals, topLine.state);
+    const waiting = noPoll;
+    const h = headline(totals, noPoll);
 
     return (
         <section

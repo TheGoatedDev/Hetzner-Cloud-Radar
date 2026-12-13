@@ -7,6 +7,12 @@ const STOCK_FOR: Record<StockEvent["state"], Stock> = {
     "ongoing-rollout": "limited",
 };
 
+const EVENT_LABEL: Record<StockEvent["state"], string> = {
+    "ongoing-out": "Sold out",
+    "resolved-restock": "Restocked",
+    "ongoing-rollout": "Newly offered",
+};
+
 export function RecentDispatches({ events }: { events: StockEvent[] }) {
     return (
         <section
@@ -53,7 +59,7 @@ export function RecentDispatches({ events }: { events: StockEvent[] }) {
                                         className="text-sm font-semibold text-ink hover:text-accent"
                                     >
                                         <span className="sr-only">
-                                            {STOCK[stock].label}:{" "}
+                                            {EVENT_LABEL[e.state]}:{" "}
                                         </span>
                                         {e.title}
                                     </Link>

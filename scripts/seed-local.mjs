@@ -99,6 +99,7 @@ const stmts = [
     "DELETE FROM availability_current",
     "DELETE FROM daily_supply_by_family",
     "DELETE FROM poll_runs",
+    "DELETE FROM daily_availability_state",
     "DELETE FROM server_types",
     "DELETE FROM locations",
 ].map((sql) => ({ sql, args: [] }));
@@ -137,18 +138,19 @@ stmts.push({
     sql: "INSERT INTO poll_runs VALUES (?,?,?,?,?,?)",
     args: ["seed", ago(1), ago(0), "success", 200, null],
 });
+// [type, dc, minutes ago, base, prev, outage start (minutes ago) for restocks]
 const EVENTS = [
-    ["CX23", "NBG1", 1, "sold-out", "available"],
-    ["CX23", "HEL1", 40, "sold-out", "available"],
-    ["CX23", "NBG1", 60, "available", "sold-out"],
-    ["CX23", "HEL1", 100, "available", "sold-out"],
-    ["CAX11", "FSN1", 100, "sold-out", "available"],
-    ["CPX41", "NBG1", 190, "available", "sold-out"],
-    ["CPX41", "NBG1", 230, "sold-out", "available"],
-    ["CCX33", "FSN1", 900, "available", "sold-out"],
-    ["CCX33", "FSN1", 1500, "sold-out", "available"],
+    ["CX23", "NBG1", 1, "sold-out", "available", null],
+    ["CX23", "HEL1", 40, "sold-out", "available", null],
+    ["CX23", "NBG1", 60, "available", "sold-out", 440],
+    ["CX23", "HEL1", 100, "available", "sold-out", 480],
+    ["CAX11", "FSN1", 100, "sold-out", "available", null],
+    ["CPX41", "NBG1", 190, "available", "sold-out", 230],
+    ["CPX41", "NBG1", 230, "sold-out", "available", null],
+    ["CCX33", "FSN1", 900, "available", "sold-out", 1500],
+    ["CCX33", "FSN1", 1500, "sold-out", "available", null],
 ];
-EVENTS.forEach(([t, dc, min, base, prev], i) => {
+EVENTS.forEach(([t, dc, min, base, prev, outFrom], i) => {
     stmts.push({
         sql: "INSERT INTO stock_events VALUES (?,?,?,?,?,?,?)",
         args: [
@@ -158,7 +160,7 @@ EVENTS.forEach(([t, dc, min, base, prev], i) => {
             dc,
             base,
             prev,
-            base === "available" ? ago(min + 380) : null,
+            outFrom === null ? null : ago(outFrom),
         ],
     });
 });

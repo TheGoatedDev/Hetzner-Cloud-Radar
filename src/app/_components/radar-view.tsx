@@ -18,6 +18,7 @@ function tally(allCells: Stock[]) {
         limited: allCells.filter((s) => s === "limited").length,
         soldOut: allCells.filter((s) => s === "sold-out").length,
         notOffered: allCells.filter((s) => s === "not-offered").length,
+        unknown: allCells.filter((s) => s === "unknown").length,
     };
 }
 
@@ -34,7 +35,7 @@ export function RadarView({ data }: { data: AvailabilityReadModel }) {
                 <main id="main-content" className="flex w-full flex-col gap-3">
                     <RightNow
                         totals={totals}
-                        topLine={data.topLine}
+                        noPoll={data.usingFallback}
                         observedAt={data.observedAt}
                     />
                     <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
