@@ -3,6 +3,7 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import {
     type Candidate,
     candidateKey,
+    claim,
     FatalError,
     type Hcloud,
     HcloudError,
@@ -33,6 +34,19 @@ export const newWorkerState = (): WorkerState => ({
     seen: new Map(),
 });
 
+/** An email-worthy moment for the snipe's owner. */
+export type SnipeNotice = {
+    kind: "claim" | "fulfilled" | "fatal";
+    to: string;
+    snipeId: string;
+    snipeName: string;
+    candidate?: string;
+    server?: string;
+    ipv4?: string | null;
+    ipv6?: string | null;
+    detail?: string;
+};
+
 export type TickDeps = {
     db: Db;
     keys: SealingKeys;
@@ -41,6 +55,8 @@ export type TickDeps = {
     /** A client on a user's token, for validation and Claims. */
     hcloudFor: (token: string) => Hcloud;
     state: WorkerState;
+    /** Sends a SnipeNotice; failures are logged, never retried. */
+    notify?: (notice: SnipeNotice) => Promise<void>;
     now?: () => Date;
     log?: (message: string) => void;
 };
@@ -50,6 +66,11 @@ export type TickResult = {
     checked: number;
     invalid: number;
     sightings: number;
+    claims: number;
+    lostRaces: number;
+    fatal: number;
+    /** Per Claim: ms from the shared poll answering to the server existing. */
+    claimLatencyMs: number[];
 };
 
 const isAuthError = (error: unknown) =>
@@ -75,6 +96,19 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
         checked: 0,
         invalid: 0,
         sightings: 0,
+        claims: 0,
+        lostRaces: 0,
+        fatal: 0,
+        claimLatencyMs: [],
+    };
+    const notify = async (notice: SnipeNotice) => {
+        try {
+            await deps.notify?.(notice);
+        } catch (error) {
+            log(
+                `snipe ${notice.snipeId}: ${notice.kind} email failed: ${(error as Error).message}`,
+            );
+        }
     };
 
     const rows = await db
@@ -113,6 +147,20 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
         ),
     ];
     const available = orderable(await deps.radar.serverTypes(types));
+    const polledAt = Date.now();
+
+    const owners = new Map(
+        (
+            await db
+                .select({ id: schema.user.id, email: schema.user.email })
+                .from(schema.user)
+                .where(
+                    inArray(schema.user.id, [
+                        ...new Set(rows.map((r) => r.userId)),
+                    ]),
+                )
+        ).map((u) => [u.id, u.email]),
+    );
 
     const connectionIds = [...new Set(rows.map((r) => r.connectionId))];
     const connections = new Map(
@@ -216,6 +264,72 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
             await event(row.id, "sighting", { candidate: key });
         }
         state.seen.set(row.id, current);
+
+        if (!row.dryRun && sighted.length > 0) {
+            const to = owners.get(row.userId) ?? "";
+            const base = { to, snipeId: row.id, snipeName: row.name };
+            const pending: Promise<unknown>[] = [];
+            try {
+                const fulfilled = await claim({
+                    hcloud,
+                    manifest,
+                    snipe,
+                    resolved,
+                    sighted,
+                    log: (message) => {
+                        // claim() reports a lost race as a log line; keep it as an event too.
+                        const lost = message.match(
+                            /^lost race for (\S+) .*: (\S+)$/,
+                        );
+                        if (!lost) return log(message);
+                        result.lostRaces++;
+                        pending.push(
+                            event(row.id, "lost_race", {
+                                candidate: lost[1],
+                                detail: lost[2],
+                            }),
+                        );
+                    },
+                    onClaim: async (server, candidate) => {
+                        result.claims++;
+                        result.claimLatencyMs.push(Date.now() - polledAt);
+                        const key = candidateKey(candidate);
+                        await event(row.id, "claim", {
+                            candidate: key,
+                            serverName: server.name,
+                            serverId: server.id,
+                        });
+                        await notify({
+                            ...base,
+                            kind: "claim",
+                            candidate: key,
+                            server: server.name,
+                            ipv4: server.public_net.ipv4?.ip ?? null,
+                            ipv6: server.public_net.ipv6?.ip ?? null,
+                        });
+                    },
+                });
+                if (fulfilled) {
+                    await setStatus(row, "fulfilled");
+                    await event(row.id, "fulfilled");
+                    await notify({ ...base, kind: "fulfilled" });
+                }
+            } catch (error) {
+                if (error instanceof FatalError || isAuthError(error)) {
+                    const reason = (error as Error).message;
+                    result.fatal++;
+                    await setStatus(row, "paused", reason);
+                    await event(row.id, "fatal", { detail: reason });
+                    await notify({ ...base, kind: "fatal", detail: reason });
+                } else {
+                    // 429 or 5xx on the user's token: try again next tick.
+                    log(
+                        `snipe ${row.id}: claim failed, retrying: ${(error as Error).message}`,
+                    );
+                }
+            }
+            await Promise.all(pending);
+        }
 
         await db
             .update(hetznerConnections)

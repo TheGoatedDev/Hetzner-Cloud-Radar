@@ -9,6 +9,7 @@ import {
 } from "hcloud-snipe";
 import * as schema from "../../src/lib/db/schema";
 import { captureServer } from "../../src/lib/posthog-server";
+import { sendNotice } from "./alerts";
 import { importSealingKeys } from "./open";
 import { newWorkerState, tick } from "./tick";
 
@@ -55,10 +56,24 @@ while (!stopping) {
     const started = Date.now();
     let delay = INTERVAL_MS;
     try {
-        const result = await tick({ db, keys, radar, hcloudFor, state });
+        const result = await tick({
+            db,
+            keys,
+            radar,
+            hcloudFor,
+            state,
+            notify: sendNotice,
+        });
         const rateLimit = radar.rateLimit();
         delay = nextDelay(INTERVAL_MS, rateLimit);
-        if (result.checked + result.sightings + result.invalid > 0) {
+        if (
+            result.checked +
+                result.sightings +
+                result.invalid +
+                result.claims +
+                result.fatal >
+            0
+        ) {
             // One wide event per tick that did something; idle ticks stay out of PostHog.
             await captureServer("snipe_worker_tick", {
                 duration_ms: Date.now() - started,
@@ -66,6 +81,12 @@ while (!stopping) {
                 checked: result.checked,
                 invalid: result.invalid,
                 sightings: result.sightings,
+                claims: result.claims,
+                lost_races: result.lostRaces,
+                fatal: result.fatal,
+                claim_latency_ms_max: result.claimLatencyMs.length
+                    ? Math.max(...result.claimLatencyMs)
+                    : undefined,
                 rate_limit_remaining: rateLimit?.remaining,
             });
         }
