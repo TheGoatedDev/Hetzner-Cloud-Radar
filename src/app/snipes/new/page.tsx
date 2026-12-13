@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/app/_components/page-frame";
-import { SectionHeader } from "@/app/_components/section-header";
+import { PageGrid, PageHead } from "@/app/_components/page-layout";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
 import { listConnections } from "@/lib/connections/connections";
@@ -28,15 +28,13 @@ export default async function NewSnipePage({
     const usable = connections.filter((c) => !c.purgedAt);
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
-            <section className="flex max-w-2xl flex-col gap-8 pt-10">
-                <SectionHeader
-                    as="h1"
-                    kicker="Hosted snipe"
-                    title="New snipe"
-                    blurb="Radar checks Hetzner every 5 seconds and creates your servers the moment one of your type and datacentre pairs can be ordered."
-                />
-                {usable.length === 0 ? (
-                    <p className="font-sans text-base text-ink">
+            <PageHead title="New snipe">
+                Radar checks Hetzner every 5 seconds and creates your servers
+                the moment one of your type and datacentre pairs can be ordered.
+            </PageHead>
+            {usable.length === 0 ? (
+                <PageGrid narrow>
+                    <p className="text-base text-ink">
                         Add a Hetzner connection first.{" "}
                         <a
                             href={`/account/connections?next=${encodeURIComponent(here)}`}
@@ -45,18 +43,18 @@ export default async function NewSnipePage({
                             Add a connection
                         </a>
                     </p>
-                ) : (
-                    <SnipeForm
-                        connections={usable.map((c) => ({
-                            id: c.id,
-                            name: c.name,
-                        }))}
-                        prices={prices}
-                        initialTarget={target ?? ""}
-                        maxCount={MAX_COUNT}
-                    />
-                )}
-            </section>
+                </PageGrid>
+            ) : (
+                <SnipeForm
+                    connections={usable.map((c) => ({
+                        id: c.id,
+                        name: c.name,
+                    }))}
+                    prices={prices}
+                    initialTarget={target ?? ""}
+                    maxCount={MAX_COUNT}
+                />
+            )}
         </PageFrame>
     );
 }

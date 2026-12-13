@@ -2,10 +2,16 @@
 // biome-ignore-all lint/a11y/useSemanticElements: these are the semantic elements; the roles restore what display:block removes.
 import type { Metadata } from "next";
 import { PageFrame } from "@/app/_components/page-frame";
-import { SectionHeader } from "@/app/_components/section-header";
+import {
+    PageGrid,
+    PageHead,
+    RailPanel,
+    RailPlate,
+} from "@/app/_components/page-layout";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
-import { MAX_ACTIVE_SNIPES } from "@/lib/snipes/config";
+import { listConnections } from "@/lib/connections/connections";
+import { ACTIVE_STATUSES, MAX_ACTIVE_SNIPES } from "@/lib/snipes/config";
 import { formatCandidate } from "@/lib/snipes/form";
 import { listEvents, listSnipes } from "@/lib/snipes/snipes";
 import {
@@ -48,7 +54,8 @@ function statusTone(snipe: Snipe) {
     const group = snipeGroup(snipe.status);
     if (group === "attention") return "text-down";
     if (group === "done") return "text-ink-soft";
-    return snipe.dryRun ? "text-degraded" : "text-accent";
+    // Copper is for actions only, so a live snipe reads as ink.
+    return snipe.dryRun ? "text-ink-soft" : "text-ink";
 }
 
 function EventLine({ event, reason }: { event: Event; reason: string | null }) {
@@ -80,7 +87,7 @@ function EventLine({ event, reason }: { event: Event; reason: string | null }) {
 // Cells stack into a card-less list below sm; explicit roles keep table
 // semantics once display:block strips them.
 const cell = "py-3 pr-4 align-top max-sm:block max-sm:py-0.5 max-sm:pr-0";
-const head = "pb-2 pr-4 text-left font-normal text-ink-faint";
+const head = "pb-2 pr-4 text-left text-xs font-normal text-ink-faint";
 
 function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
     const target = (snipe.config.target as string[]) ?? [];
@@ -95,19 +102,19 @@ function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
         >
             <td role="cell" className={cell}>
                 <span
-                    className={`block font-medium ${group === "done" ? "text-ink-soft" : "text-ink"}`}
+                    className={`block font-bold ${group === "done" ? "text-ink-soft" : "text-ink"}`}
                 >
                     {snipe.name}
                 </span>
-                <span className="whitespace-nowrap text-ink-soft">
+                <span className="whitespace-nowrap text-xs text-ink-soft">
                     {snipe.count} × on {snipe.connectionName}
                 </span>
             </td>
             <td
                 role="cell"
-                className={`${cell} uppercase tracking-[0.12em] whitespace-nowrap ${statusTone(snipe)}`}
+                className={`${cell} whitespace-nowrap font-medium ${statusTone(snipe)}`}
             >
-                <span aria-hidden="true">
+                <span aria-hidden="true" className="glyph">
                     {running && snipe.dryRun
                         ? "◐"
                         : STATUS_GLYPH[snipe.status]}{" "}
@@ -116,7 +123,10 @@ function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
                     ? "Dry run"
                     : STATUS_LABEL[snipe.status]}
             </td>
-            <td role="cell" className={`${cell} text-ink-soft`}>
+            <td
+                role="cell"
+                className={`${cell} font-mono font-semibold ${group === "done" ? "text-ink-soft" : "text-ink"}`}
+            >
                 <ol className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-3">
                     {target.map((c, i) => (
                         <li key={c} className="whitespace-nowrap">
@@ -125,9 +135,12 @@ function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
                     ))}
                 </ol>
             </td>
-            <td role="cell" className={`${cell} text-ink-soft`}>
+            <td
+                role="cell"
+                className={`${cell} font-mono text-xs text-ink-soft`}
+            >
                 {snipe.statusReason ? (
-                    <p className="whitespace-pre-line text-down">
+                    <p className="whitespace-pre-line font-sans text-sm text-down">
                         {snipe.statusReason}
                     </p>
                 ) : null}
@@ -164,7 +177,9 @@ function SnipeRow({ snipe, events }: { snipe: Snipe; events: Event[] }) {
                         <EventLine event={latest} reason={reason} />
                     )
                 ) : snipe.statusReason ? null : (
-                    <span className="text-ink-faint">No events yet</span>
+                    <span className="font-sans text-ink-faint">
+                        No events yet
+                    </span>
                 )}
             </td>
             <td role="cell" className={`${cell} max-sm:pt-2`}>
@@ -189,47 +204,107 @@ export default async function SnipesPage() {
     const events = await listEvents(snipes.map((s) => s.id));
     const live = snipes.some((s) => LIVE_STATUSES.includes(s.status));
 
+    const connections = await listConnections(user.id);
+    const active = snipes.filter((s) =>
+        (ACTIVE_STATUSES as readonly string[]).includes(s.status),
+    ).length;
+    const needYou = snipes.filter(
+        (s) => snipeGroup(s.status) === "attention",
+    ).length;
+    const fulfilled = snipes.filter((s) => s.status === "fulfilled").length;
+    const guidance =
+        "Pick a sold-out server on the radar and choose “Snipe this”, or start one from scratch.";
+
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
             {live ? <AutoRefresh seconds={5} /> : null}
-            <section className="flex flex-col gap-8 pt-10">
-                <SectionHeader
-                    as="h1"
-                    kicker="Hosted snipe"
-                    title="Your snipes"
-                    blurb={`Radar watches Hetzner every 5 seconds for these. Up to ${MAX_ACTIVE_SNIPES} active at a time.`}
-                />
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-sm">
-                    <a
-                        href="/snipes/new"
-                        className="inline-flex min-h-11 items-center bg-accent px-5 py-2 font-bold text-on-accent hover:bg-accent-deep"
-                    >
-                        New snipe
-                    </a>
-                    <span className="flex flex-wrap gap-x-6">
-                        <a
-                            href="/account/connections"
-                            className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-accent"
-                        >
-                            Hetzner connections
-                        </a>
-                        <a
-                            href="/account"
-                            className="inline-flex min-h-11 items-center text-ink-soft underline underline-offset-4 hover:text-accent"
-                        >
-                            Account
-                        </a>
-                    </span>
-                </div>
+            <PageHead
+                title="Your snipes"
+                facts={[
+                    {
+                        label: "Active",
+                        value: (
+                            <>
+                                {active}
+                                <span className="text-sm text-ink-soft">
+                                    {" "}
+                                    / {MAX_ACTIVE_SNIPES}
+                                </span>
+                            </>
+                        ),
+                    },
+                    {
+                        label: "Need you",
+                        value: needYou,
+                        tone: needYou > 0 ? "text-down" : "text-ink",
+                    },
+                    { label: "Fulfilled", value: fulfilled },
+                ]}
+            >
+                Radar watches Hetzner every 5 seconds for these. Up to{" "}
+                {MAX_ACTIVE_SNIPES} active at a time.
+            </PageHead>
+            <PageGrid
+                rail={
+                    <>
+                        <RailPlate title="New snipe">
+                            <p>{guidance}</p>
+                            <a
+                                href="/snipes/new"
+                                className="inline-flex min-h-10 items-center self-start bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep"
+                            >
+                                New snipe
+                            </a>
+                        </RailPlate>
+                        <RailPanel title="Connections">
+                            {connections.length > 0 ? (
+                                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                                    {connections.map((c) => (
+                                        <div key={c.id} className="contents">
+                                            <dt className="text-ink">
+                                                {c.name}
+                                            </dt>
+                                            <dd className="font-mono text-xs leading-5 text-ink-soft">
+                                                {c.purgedAt ? (
+                                                    <span className="font-sans text-down">
+                                                        Token deleted
+                                                    </span>
+                                                ) : (
+                                                    <>token …{c.tokenHint}</>
+                                                )}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            ) : (
+                                <p>No connections yet.</p>
+                            )}
+                            <p className="flex flex-wrap gap-x-4">
+                                <a
+                                    href="/account/connections"
+                                    className="inline-flex min-h-6 items-center text-ink underline underline-offset-4 hover:text-accent"
+                                >
+                                    Hetzner connections
+                                </a>
+                                <a
+                                    href="/account"
+                                    className="inline-flex min-h-6 items-center text-ink underline underline-offset-4 hover:text-accent"
+                                >
+                                    Account
+                                </a>
+                            </p>
+                        </RailPanel>
+                    </>
+                }
+            >
                 {snipes.length === 0 ? (
-                    <p className="font-sans text-base text-ink-soft">
-                        No snipes yet. Pick a sold-out server on the radar and
-                        choose “Snipe this”, or start one from scratch.
+                    <p className="text-base text-ink-soft">
+                        No snipes yet. {guidance}
                     </p>
                 ) : (
                     <table
                         role="table"
-                        className="w-full border-collapse font-mono text-xs max-sm:block"
+                        className="w-full border-collapse text-sm max-sm:block"
                     >
                         <caption className="sr-only">
                             Your snipes, those that need you first
@@ -266,7 +341,7 @@ export default async function SnipesPage() {
                         </tbody>
                     </table>
                 )}
-            </section>
+            </PageGrid>
         </PageFrame>
     );
 }
