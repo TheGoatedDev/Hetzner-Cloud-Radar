@@ -1,3 +1,5 @@
+import { Counter } from "../page-layout";
+
 type Totals = {
     tracked: number;
     available: number;
@@ -6,27 +8,6 @@ type Totals = {
     notOffered: number;
     unknown: number;
 };
-
-function Counter({
-    label,
-    value,
-    tone = "text-ink",
-}: {
-    label: string;
-    value: number;
-    tone?: string;
-}) {
-    return (
-        <div className="flex flex-col border-l border-hairline-strong pl-3">
-            <dd className={`order-1 font-mono text-xl font-semibold ${tone}`}>
-                {value}
-            </dd>
-            <dt className="order-2 text-xs leading-tight text-ink-soft">
-                {label}
-            </dt>
-        </div>
-    );
-}
 
 export function headline(totals: Totals, noPoll: boolean) {
     if (noPoll) return { lead: "", rest: "No successful poll yet" };
