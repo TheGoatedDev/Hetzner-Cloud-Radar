@@ -113,7 +113,7 @@ export function SnipeActions({
                     ref={dialog}
                     aria-labelledby={titleId}
                     aria-describedby={bodyId}
-                    className="m-auto w-[min(28rem,calc(100vw-2rem))] border border-hairline-strong bg-paper-raised p-6 text-ink shadow-sm backdrop:bg-black/50"
+                    className="m-auto w-[min(28rem,calc(100vw-2rem))] border border-hairline-strong bg-paper-raised p-6 text-ink shadow-[0_8px_24px_oklch(0_0_0/0.5)] backdrop:bg-black/50"
                 >
                     <div className="flex flex-col gap-4">
                         <h2

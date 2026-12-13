@@ -142,7 +142,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                                         autoComplete="off"
                                         spellCheck={false}
                                         disabled={busy}
-                                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink focus:border-accent disabled:opacity-50"
+                                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink focus:border-accent disabled:opacity-50"
                                     />
                                 </label>
                                 <button

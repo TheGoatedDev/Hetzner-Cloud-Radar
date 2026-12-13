@@ -245,16 +245,14 @@ export function StockCell({
                                 {type}
                             </span>
                             <span className="text-xs text-ink-soft tracking-wide">
-                                <span className="uppercase tracking-[0.1em]">
-                                    {dc}
-                                </span>
+                                <span className="font-mono">{dc}</span>
                                 {" · "}
                                 {DC_META[dc].city}
                             </span>
                         </div>
                         <span
                             aria-hidden
-                            className={`shrink-0 text-sm leading-none ${STOCK[stock].textClass}`}
+                            className={`glyph shrink-0 text-sm leading-none ${STOCK[stock].textClass}`}
                         >
                             {STOCK[stock].glyph}
                         </span>
@@ -393,7 +391,7 @@ export function StockCell({
                                                     block: "start",
                                                 });
                                         }}
-                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 font-mono text-xs tracking-wide text-ink hover:border-accent hover:text-accent"
+                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 text-xs text-ink hover:border-accent hover:text-accent"
                                     >
                                         Subscribe
                                     </button>

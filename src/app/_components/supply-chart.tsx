@@ -232,7 +232,7 @@ export function SupplyChart({ days }: { days: SupplyDay[] }) {
 
                 {hovered ? (
                     <div
-                        className="pointer-events-none absolute top-0 z-10 flex flex-col gap-1 whitespace-nowrap border border-hairline-strong bg-plate px-3 py-2 font-mono text-xs text-ink shadow-sm"
+                        className="pointer-events-none absolute top-0 z-10 flex flex-col gap-1 whitespace-nowrap border border-hairline-strong bg-plate px-3 py-2 text-xs text-ink shadow-[0_8px_24px_oklch(0_0_0/0.5)]"
                         style={{
                             left: `calc(${hoveredCenterPct}% + ${anchor.offsetX}px)`,
                             transform: `${anchor.transform} translateY(-8px)`,

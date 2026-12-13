@@ -18,7 +18,7 @@ export function CookieBanner() {
         <div
             role="dialog"
             aria-label="Analytics cookies"
-            className="border-hairline bg-paper-raised fixed inset-x-0 bottom-0 z-50 border-t px-4 py-3 shadow-[0_-4px_24px_oklch(0_0_0/0.08)] sm:px-6"
+            className="border-hairline bg-paper-raised fixed inset-x-0 bottom-0 z-50 border-t px-4 py-3 shadow-[0_-8px_24px_oklch(0_0_0/0.5)] sm:px-6"
         >
             <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <p className="font-sans text-sm leading-snug text-ink-soft">
