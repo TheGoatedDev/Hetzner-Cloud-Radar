@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
     formatObservedAt,
     getDispatchEvents,
     getLatestPollAt,
 } from "@/lib/availability/read-model";
-import { DispatchList } from "../_components/dispatch-list";
+import { dispatchDate } from "@/lib/schema";
+import {
+    DispatchList,
+    monthKey,
+    monthLabel,
+} from "../_components/dispatch-list";
 import { PageFrame } from "../_components/page-frame";
-import { SectionHeader } from "../_components/section-header";
+import { PageGrid, PageHead, RailPanel } from "../_components/page-layout";
 
 // Keep in sync with POLL_INTERVAL_SECONDS in cadence.ts
 export const revalidate = 1200;
@@ -29,22 +35,91 @@ export default async function DispatchesPage() {
     const observedAt = latestAt
         ? formatObservedAt(latestAt)
         : "awaiting first poll";
-    const kicker =
-        events.length === 0
-            ? "Archive"
-            : `${events.length} ${events.length === 1 ? "entry" : "entries"} · last ${WINDOW_DAYS} days`;
+    const months = new Map<string, number>();
+    for (const event of events) {
+        const date = dispatchDate(event);
+        if (date)
+            months.set(monthKey(date), (months.get(monthKey(date)) ?? 0) + 1);
+    }
+    const ongoing = events.filter((e) => e.state === "ongoing-out").length;
+    const restocks = events.filter(
+        (e) => e.state === "resolved-restock",
+    ).length;
 
     return (
-        <PageFrame observedAt={observedAt} wide>
-            <section className="flex flex-col gap-4 pt-10">
-                <SectionHeader
-                    as="h1"
-                    kicker={kicker}
-                    title="All dispatches"
-                    blurb="Every notable stock-out, restock, and rollout event we have on file. Each row is signed by the timestamp of its first observation. Click a date to share a link to that dispatch."
-                />
+        <PageFrame observedAt={observedAt}>
+            <PageHead
+                title="All dispatches"
+                facts={[
+                    {
+                        label: "Ongoing sold out",
+                        value: ongoing,
+                        tone: ongoing > 0 ? "text-down" : "text-ink",
+                    },
+                    { label: "Restocks", value: restocks },
+                    {
+                        label: `Dispatches, ${WINDOW_DAYS} days`,
+                        value: events.length,
+                    },
+                ]}
+            >
+                <p>
+                    Every notable stock-out, restock, and rollout event we have
+                    on file. Each row is signed by the timestamp of its first
+                    observation. Click a date to share a link to that dispatch.
+                </p>
+            </PageHead>
+            <PageGrid
+                rail={
+                    <>
+                        {months.size > 0 ? (
+                            <RailPanel title="By month">
+                                <ul className="flex flex-col">
+                                    {[...months].map(([key, count], i) => (
+                                        <li
+                                            key={key}
+                                            className={`flex items-baseline justify-between py-1.5 ${i > 0 ? "border-t border-hairline" : ""}`}
+                                        >
+                                            <a
+                                                href={`#month-${key}`}
+                                                className="text-ink-soft underline decoration-hairline-strong underline-offset-4 hover:text-accent"
+                                            >
+                                                {monthLabel(key)}
+                                            </a>
+                                            <span className="font-mono text-xs text-ink-soft">
+                                                {count}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </RailPanel>
+                        ) : null}
+                        <RailPanel title="Follow the record">
+                            <p>
+                                Every dispatch goes to the Atom feed. Email
+                                dispatches can be limited to the families and
+                                datacentres you pick.
+                            </p>
+                            <div className="mt-1 flex flex-wrap gap-2">
+                                <Link
+                                    href="/#subscribe"
+                                    className="inline-flex h-8 items-center bg-accent px-3 text-xs font-bold text-on-accent transition-colors hover:bg-accent-deep"
+                                >
+                                    Subscribe
+                                </Link>
+                                <a
+                                    href="/feed.atom"
+                                    className="inline-flex h-8 items-center border border-hairline-strong px-3 text-xs text-ink transition-colors hover:border-accent hover:text-accent"
+                                >
+                                    Atom feed
+                                </a>
+                            </div>
+                        </RailPanel>
+                    </>
+                }
+            >
                 <DispatchList events={events} groupByMonth asAnchors />
-            </section>
+            </PageGrid>
         </PageFrame>
     );
 }
