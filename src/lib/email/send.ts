@@ -31,6 +31,8 @@ export async function resendJson<T>(
 }> {
     const key = getResendEnv().RESEND_API_KEY;
     const response = await fetch(`https://api.resend.com${path}`, {
+        // A hung Resend call must not stall the worker's tick loop.
+        signal: AbortSignal.timeout(10_000),
         ...init,
         headers: {
             Authorization: `Bearer ${key}`,
