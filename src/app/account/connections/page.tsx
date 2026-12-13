@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/app/_components/page-frame";
 import { SectionHeader } from "@/app/_components/section-header";
+import { safeNext } from "@/app/sign-in/safe-next";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
 import { listConnections } from "@/lib/connections/connections";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ConnectionsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ next?: string }>;
+    searchParams: Promise<{ next?: string | string[] }>;
 }) {
     const { user } = await requireSession("/account/connections");
     const { next } = await searchParams;
@@ -31,7 +32,11 @@ export default async function ConnectionsPage({
                 />
                 <ConnectionList connections={connections} />
                 <ConnectionForm
-                    next={next?.startsWith("/snipes") ? next : null}
+                    next={
+                        typeof next === "string" && next.startsWith("/snipes")
+                            ? safeNext(next)
+                            : null
+                    }
                 />
             </section>
         </PageFrame>

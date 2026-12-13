@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function SignInPage({
     searchParams,
 }: {
-    searchParams: Promise<{ next?: string; error?: string }>;
+    searchParams: Promise<{ next?: string | string[]; error?: string }>;
 }) {
     const { next, error } = await searchParams;
     const returnTo = safeNext(next);
