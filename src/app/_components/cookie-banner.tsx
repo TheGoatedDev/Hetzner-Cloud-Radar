@@ -29,7 +29,7 @@ export function CookieBanner() {
                 <div className="flex shrink-0 gap-2">
                     <button
                         type="button"
-                        className="min-h-11 border border-control-border bg-transparent px-4 py-2 font-mono text-sm text-ink hover:bg-paper-recessed"
+                        className="min-h-11 border border-control-border bg-transparent px-4 py-2 text-sm text-ink hover:bg-paper-recessed"
                         onClick={() => {
                             posthog.opt_out_capturing();
                             posthog.capture("cookie_consent", {

@@ -59,7 +59,7 @@ function GroupHeader({
                     type="button"
                     disabled={disabled}
                     onClick={onToggleAll}
-                    className="font-mono text-xs tracking-wide text-accent underline-offset-4 hover:underline disabled:opacity-50"
+                    className="text-xs text-accent underline-offset-4 hover:underline disabled:opacity-50"
                 >
                     {allSelected ? "Clear all" : "Select all"}
                 </button>
@@ -93,7 +93,9 @@ function CheckRow({
                 onChange={(e) => onChange(e.target.checked)}
                 className="size-3.5 shrink-0 translate-y-0.5 accent-accent"
             />
-            <span className="min-w-[3.5rem] break-words font-mono text-ink">
+            <span
+                className={`min-w-[3.5rem] break-words text-ink ${/\s/.test(code) ? "" : "font-mono"}`}
+            >
                 {code}
             </span>
             {subtitle ? (

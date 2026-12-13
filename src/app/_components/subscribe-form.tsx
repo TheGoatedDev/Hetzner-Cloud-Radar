@@ -177,14 +177,21 @@ export function SubscribeForm() {
                 resetSignal={turnstileReset}
             />
 
-            <div className="flex min-w-0 items-baseline justify-between gap-4 border-t border-hairline pt-3 font-mono text-2xs tracking-wide text-ink-faint">
-                <span id={wiredId}>
-                    → {wired} alert{wired === 1 ? "" : "s"} wired
+            <p
+                id={wiredId}
+                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-hairline pt-3 text-xs text-ink-soft"
+            >
+                <span>
+                    <span className="font-mono text-ink">{wired}</span> alert
+                    {wired === 1 ? "" : "s"} selected
                 </span>
-                <span aria-hidden="true">
-                    {events.length} × {families.length} × {datacentres.length}
+                <span>
+                    {events.length} event{events.length === 1 ? "" : "s"} ·{" "}
+                    {families.length} famil{families.length === 1 ? "y" : "ies"}{" "}
+                    · {datacentres.length} datacentre
+                    {datacentres.length === 1 ? "" : "s"}
                 </span>
-            </div>
+            </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <label
@@ -223,11 +230,7 @@ export function SubscribeForm() {
             </div>
 
             {status === "error" && errorMsg ? (
-                <p
-                    id={errorId}
-                    role="alert"
-                    className="font-mono text-sm text-down"
-                >
+                <p id={errorId} role="alert" className="text-sm text-down">
                     <span aria-hidden="true">✕ </span>
                     {errorMsg}
                 </p>

@@ -19,9 +19,7 @@ function Counter({
 }) {
     return (
         <div className="flex flex-col border-l border-hairline-strong pl-3">
-            <dd
-                className={`order-1 font-mono text-xl font-semibold sm:text-2xl ${tone}`}
-            >
+            <dd className={`order-1 font-mono text-xl font-semibold ${tone}`}>
                 {value}
             </dd>
             <dt className="order-2 text-xs leading-tight text-ink-soft">
@@ -38,10 +36,7 @@ function headline(totals: Totals, state: Stock) {
         return { lead: "", rest: "Every offered pair is available" };
     return {
         lead: String(totals.soldOut),
-        rest:
-            totals.soldOut === 1
-                ? " pair sold out right now"
-                : " pairs sold out right now",
+        rest: ` of ${totals.tracked - totals.notOffered} offered pairs sold out`,
     };
 }
 
@@ -54,7 +49,6 @@ export function RightNow({
     topLine: { state: Stock; line: string };
     observedAt: string;
 }) {
-    const offered = totals.tracked - totals.notOffered;
     const waiting = topLine.state === "unknown" && totals.soldOut === 0;
     const h = headline(totals, topLine.state);
 
@@ -73,13 +67,12 @@ export function RightNow({
                     ) : null}
                     {h.rest}
                 </h1>
-                <p className="text-sm text-ink-soft">
+                <p className="text-sm text-ink-soft md:hidden">
                     {waiting ? (
                         "Cells read Unknown until the first poll lands. Nothing here is a guess."
                     ) : (
                         <>
-                            Across {offered} offered type and datacentre pairs,
-                            observed{" "}
+                            Observed{" "}
                             <span className="font-mono text-ink">
                                 {observedAt}
                             </span>

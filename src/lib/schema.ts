@@ -108,7 +108,7 @@ export const SUPPLY_SERIES = [
         label: "Limited (flickered)",
         fill: "var(--status-degraded)",
     },
-    { key: "soldOut", stock: "sold-out", fill: "var(--chart-sold-out)" },
+    { key: "soldOut", stock: "sold-out", fill: "var(--status-down)" },
 ] as const satisfies ReadonlyArray<{
     key: keyof Omit<SupplyDay, "date">;
     stock: Stock;

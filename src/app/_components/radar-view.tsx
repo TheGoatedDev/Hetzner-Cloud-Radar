@@ -3,14 +3,13 @@ import { DCS, type Stock } from "@/lib/schema";
 import { AvailabilityMatrix, tallyByDc } from "./availability-matrix";
 import { MatrixControls } from "./matrix-controls";
 import { RecentDispatches } from "./recent-dispatches";
-import { SectionHeader } from "./section-header";
 import { Legend } from "./sections/legend";
 import { Masthead } from "./sections/masthead";
 import { PageFooter } from "./sections/page-footer";
 import { RightNow } from "./sections/right-now";
 import { SnipeBanner } from "./sections/snipe-banner";
-import { SupplyTrend } from "./sections/supply-trend";
 import { SubscribeForm } from "./subscribe-form";
+import { SupplyBox } from "./supply-box";
 
 function tally(allCells: Stock[]) {
     return {
@@ -31,8 +30,8 @@ export function RadarView({ data }: { data: AvailabilityReadModel }) {
     return (
         <div className="flex w-full flex-1 flex-col">
             <Masthead observedAt={data.observedAt} />
-            <div className="page-x mx-auto flex w-full max-w-[1440px] flex-1 flex-col pt-6 pb-6">
-                <main id="main-content" className="flex w-full flex-col gap-6">
+            <div className="page-x mx-auto flex w-full max-w-[1440px] flex-1 flex-col pt-3 pb-6">
+                <main id="main-content" className="flex w-full flex-col gap-3">
                     <RightNow
                         totals={totals}
                         topLine={data.topLine}
@@ -51,23 +50,28 @@ export function RadarView({ data }: { data: AvailabilityReadModel }) {
                                 tally={tallyByDc(data.families)}
                             />
                         </MatrixControls>
-                        <aside className="flex flex-col gap-4 lg:pt-11">
+                        <aside className="flex flex-col gap-4 lg:pt-12">
                             <SnipeBanner />
+                            <SupplyBox days={data.supplyHistory} />
                             <RecentDispatches
                                 events={data.events.slice(0, 6)}
                             />
                         </aside>
                     </div>
-                    <SupplyTrend days={data.supplyHistory} />
                     <section
                         id="subscribe"
-                        className="flex max-w-3xl flex-col gap-6 pt-10"
+                        className="grid grid-cols-1 gap-x-12 gap-y-6 border-t border-hairline-strong pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
                     >
-                        <SectionHeader
-                            kicker="Mailing list"
-                            title="Subscribe to dispatches"
-                            blurb="One short email when a server type goes sold out or returns to stock."
-                        />
+                        <div className="flex flex-col gap-3">
+                            <h2 className="text-xl font-bold tracking-tight text-ink">
+                                Subscribe to dispatches
+                            </h2>
+                            <p className="max-w-[48ch] text-base leading-[1.55] text-ink-soft">
+                                One short email when a server type goes sold out
+                                or returns to stock. Pick the events, families
+                                and datacentres you care about.
+                            </p>
+                        </div>
                         <SubscribeForm />
                     </section>
                 </main>

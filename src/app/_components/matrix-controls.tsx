@@ -19,7 +19,7 @@ function Chip({
             type="button"
             aria-pressed={pressed}
             onClick={onClick}
-            className={`min-h-8 shrink-0 cursor-pointer border px-3 font-mono text-xs transition-colors ${
+            className={`min-h-8 shrink-0 cursor-pointer border px-3 text-xs font-medium transition-colors ${
                 pressed
                     ? "border-ink bg-ink text-paper"
                     : "border-hairline-strong text-ink-soft hover:border-accent hover:text-accent"

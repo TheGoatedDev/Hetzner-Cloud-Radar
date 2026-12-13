@@ -147,7 +147,7 @@ export function SupplyChart({ days }: { days: SupplyDay[] }) {
                 {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative; data in sr-only table */}
                 <svg
                     viewBox={`0 0 ${W} ${H}`}
-                    className="block h-32 w-full touch-none sm:h-40"
+                    className="block h-24 w-full touch-none"
                     preserveAspectRatio="none"
                     aria-hidden
                     focusable="false"

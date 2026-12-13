@@ -86,11 +86,13 @@ export function StockCell({
     dc,
     type,
     familyId,
+    firstInGroup = false,
 }: {
     stock: Stock;
     dc: DcCode;
     type: string;
     familyId: FamilyId;
+    firstInGroup?: boolean;
 }) {
     const popoverId = useId();
     const panelRef = useRef<HTMLDivElement>(null);
@@ -119,7 +121,7 @@ export function StockCell({
     if (stock === "not-offered") {
         return (
             <td
-                className={`dc-col dc-${dc} h-6 border-b border-hairline px-0 py-0 text-center align-middle group-hover:bg-paper-raised`}
+                className={`dc-col dc-${dc} h-6 border-b border-hairline px-0 py-0 text-center align-middle group-hover:bg-paper-raised ${firstInGroup ? "sm:border-t sm:border-t-hairline-strong" : ""}`}
             >
                 <span className="sr-only">{srLabel}</span>
                 <span
@@ -193,7 +195,7 @@ export function StockCell({
                 stock === "sold-out"
                     ? "border-down-edge bg-down-fill"
                     : "border-hairline group-hover:bg-paper-raised"
-            }`}
+            } ${firstInGroup ? "sm:border-t sm:border-t-hairline-strong" : ""}`}
         >
             <button
                 type="button"
@@ -223,7 +225,7 @@ export function StockCell({
                 onToggle={onToggle}
                 onMouseEnter={scheduleOpen}
                 onMouseLeave={scheduleClose}
-                className="z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-plate p-3 text-left shadow-[0_8px_24px_oklch(0_0_0/0.5)] overscroll-contain"
+                className="plate z-50 m-0 w-[min(360px,calc(100vw-16px))] overflow-y-auto border border-hairline-strong bg-plate px-4 pt-4 pb-3 text-left shadow-[0_8px_24px_oklch(0_0_0/0.5)] overscroll-contain"
                 style={
                     {
                         positionAnchor: `--s-${type}-${dc}`,
@@ -237,12 +239,12 @@ export function StockCell({
                     <header className="flex min-w-0 items-baseline justify-between gap-2">
                         <div className="flex min-w-0 flex-wrap items-baseline gap-2">
                             <span
-                                className="font-medium text-ink text-sm tracking-[0.04em]"
+                                className="font-mono text-base font-semibold text-ink"
                                 translate="no"
                             >
                                 {type}
                             </span>
-                            <span className="text-2xs text-ink-faint tracking-wide">
+                            <span className="text-xs text-ink-soft tracking-wide">
                                 <span className="uppercase tracking-[0.1em]">
                                     {dc}
                                 </span>
@@ -258,12 +260,12 @@ export function StockCell({
                         </span>
                     </header>
                     {status === "loading" && (
-                        <p className="text-2xs text-ink-faint">
+                        <p className="text-xs text-ink-soft">
                             Loading 24-hour history…
                         </p>
                     )}
                     {status === "error" && (
-                        <p className="text-2xs text-down">
+                        <p className="text-xs text-down">
                             Could not load history. Close and try again.
                         </p>
                     )}
@@ -297,18 +299,18 @@ export function StockCell({
                             </div>
                             <div
                                 aria-hidden
-                                className="flex justify-between text-2xs text-ink-faint tracking-[0.08em]"
+                                className="flex justify-between text-xs text-ink-soft tracking-[0.08em]"
                             >
                                 <span>24h ago</span>
                                 <span>now</span>
                             </div>
-                            <p className="break-words text-2xs text-ink-soft leading-relaxed">
+                            <p className="break-words text-xs text-ink-soft leading-relaxed">
                                 {summaryLine(history)}
                             </p>
                         </>
                     )}
                     {stock === "sold-out" ? (
-                        <p className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2 text-2xs text-ink-faint leading-relaxed">
+                        <p className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2 text-xs text-ink-soft leading-relaxed">
                             <span>Create it the moment it is back.</span>
                             <SnipeThisLink
                                 type={type}
@@ -324,16 +326,16 @@ export function StockCell({
                             disabled={locked}
                             className="flex flex-col gap-1.5 border-t border-hairline pt-2"
                         >
-                            <legend className="float-left mb-1 w-full p-0 text-2xs tracking-wide text-ink-faint">
-                                Mail alerts (subscribe form)
+                            <legend className="float-left mb-1 w-full p-0 text-xs tracking-wide text-ink-soft">
+                                Email alerts
                             </legend>
-                            <p className="text-2xs text-ink-faint leading-relaxed">
-                                Whole {familyLabel} line @ selected DCs, not{" "}
-                                {type} alone.
+                            <p className="text-xs text-ink-soft leading-relaxed">
+                                Alerts cover the whole {familyLabel} family in
+                                the datacentres you pick, not {type} alone.
                             </p>
                             <div className="flex items-center justify-between gap-4 px-6">
                                 <div className="flex min-w-0 items-center gap-4">
-                                    <label className="flex cursor-pointer items-baseline gap-2 text-2xs text-ink hover:text-ink">
+                                    <label className="flex cursor-pointer items-baseline gap-2 text-xs text-ink hover:text-ink">
                                         <input
                                             type="checkbox"
                                             checked={familyOn}
@@ -355,7 +357,7 @@ export function StockCell({
                                             {familyLabel} family
                                         </span>
                                     </label>
-                                    <label className="flex cursor-pointer items-baseline gap-2 text-2xs text-ink hover:text-ink">
+                                    <label className="flex cursor-pointer items-baseline gap-2 text-xs text-ink hover:text-ink">
                                         <input
                                             type="checkbox"
                                             checked={dcOn}
@@ -393,7 +395,7 @@ export function StockCell({
                                                     block: "start",
                                                 });
                                         }}
-                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 font-mono text-2xs tracking-wide text-ink hover:border-accent hover:text-accent"
+                                        className="min-h-7 shrink-0 cursor-pointer border border-hairline-strong px-3 font-mono text-xs tracking-wide text-ink hover:border-accent hover:text-accent"
                                     >
                                         Subscribe
                                     </button>

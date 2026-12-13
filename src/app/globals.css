@@ -23,7 +23,6 @@
     --status-down-fill: oklch(0.215 0.04 30);
     --status-down-edge: oklch(0.29 0.06 30);
     --chart-available: oklch(0.46 0.004 250);
-    --chart-sold-out: oklch(0.52 0.12 30);
     --status-absent: oklch(0.52 0.004 250);
     --status-unknown: oklch(0.6 0.005 60);
 

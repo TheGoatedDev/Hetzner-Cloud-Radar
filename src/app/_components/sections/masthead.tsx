@@ -48,6 +48,12 @@ export function Masthead({ observedAt }: { observedAt: string }) {
                         <GithubIcon className="size-4" />
                     </a>
                     <a
+                        href="/account"
+                        className="hidden min-h-10 items-center border border-hairline-strong px-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent sm:inline-flex"
+                    >
+                        Account
+                    </a>
+                    <a
                         href="/#subscribe"
                         className="inline-flex min-h-10 items-center bg-accent px-3 text-sm font-bold sm:px-4 text-on-accent transition-colors hover:bg-accent-deep"
                     >

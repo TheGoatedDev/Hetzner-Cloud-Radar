@@ -17,7 +17,7 @@ export function SectionHeader({
                 <TitleTag className="text-xl font-bold tracking-tight text-pretty text-ink">
                     {title}
                 </TitleTag>
-                <span className="shrink-0 font-mono text-xs text-ink-faint">
+                <span className="shrink-0 text-xs text-ink-faint">
                     {kicker}
                 </span>
             </div>
