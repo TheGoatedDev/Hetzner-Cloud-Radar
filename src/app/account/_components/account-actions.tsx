@@ -10,27 +10,41 @@ export function AccountActions() {
     const [error, setError] = useState<string | null>(null);
 
     async function signOut() {
-        await authClient.signOut();
+        setError(null);
+        // Leave the page only once the session is really gone.
+        const result = await authClient.signOut().catch(() => null);
+        if (!result || result.error) {
+            setError("Could not sign out. Try again.");
+            return;
+        }
         window.location.assign("/");
     }
 
     async function deleteAccount() {
         setError(null);
-        const { data, error } = await authClient.deleteUser({
-            callbackURL: "/",
-        });
+        const result = await authClient
+            .deleteUser({ callbackURL: "/" })
+            .catch(() => null);
+        if (!result) {
+            setError(
+                "Could not reach Radar. Check your connection and try again.",
+            );
+            return;
+        }
+        const { data, error } = result;
         if (error) {
             setError(
                 error.message ?? "Could not delete the account. Try again.",
             );
             return;
         }
-        posthog.capture("account_deleted");
         // Fresh sessions delete at once; older ones get a confirmation email first.
         if ((data as { message?: string } | null)?.message === "User deleted") {
+            posthog.capture("account_deleted");
             window.location.assign("/");
             return;
         }
+        posthog.capture("account_deletion_requested");
         setMessage("Check your email to confirm deleting the account.");
     }
 

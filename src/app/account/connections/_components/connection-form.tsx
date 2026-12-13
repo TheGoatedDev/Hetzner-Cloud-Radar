@@ -23,7 +23,14 @@ export function ConnectionForm({ next }: { next: string | null }) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, token }),
-        });
+        }).catch(() => null);
+        if (!res) {
+            setSaving(false);
+            setError(
+                "Could not reach Radar. Check your connection and try again.",
+            );
+            return;
+        }
         const body = (await res.json().catch(() => null)) as {
             error?: string;
         } | null;

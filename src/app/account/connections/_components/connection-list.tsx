@@ -16,14 +16,32 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
     const [error, setError] = useState<string | null>(null);
     const [reconnecting, setReconnecting] = useState<string | null>(null);
     const [token, setToken] = useState("");
+    const [busy, setBusy] = useState(false);
+    const offline =
+        "Could not reach Radar. Check your connection and try again.";
+
+    // One token field is shared, so switching connections must clear it:
+    // otherwise connection A's token could be saved to connection B.
+    function edit(id: string | null) {
+        setReconnecting(id);
+        setToken("");
+        setError(null);
+    }
 
     async function reconnect(id: string) {
+        if (busy) return;
+        setBusy(true);
         setError(null);
         const res = await fetch(`/api/connections/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token }),
-        });
+        }).catch(() => null);
+        setBusy(false);
+        if (!res) {
+            setError(offline);
+            return;
+        }
         if (!res.ok) {
             const body = (await res.json().catch(() => null)) as {
                 error?: string;
@@ -37,8 +55,17 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
     }
 
     async function remove(id: string) {
+        if (busy) return;
+        setBusy(true);
         setError(null);
-        const res = await fetch(`/api/connections/${id}`, { method: "DELETE" });
+        const res = await fetch(`/api/connections/${id}`, {
+            method: "DELETE",
+        }).catch(() => null);
+        setBusy(false);
+        if (!res) {
+            setError(offline);
+            return;
+        }
         if (!res.ok) {
             setError("Could not delete the connection. Try again.");
             return;
@@ -78,9 +105,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                         <button
                             type="button"
                             onClick={() =>
-                                setReconnecting(
-                                    reconnecting === c.id ? null : c.id,
-                                )
+                                edit(reconnecting === c.id ? null : c.id)
                             }
                             aria-expanded={reconnecting === c.id}
                             className="min-h-11 font-mono text-xs text-ink-soft underline underline-offset-4 hover:text-accent"
@@ -90,6 +115,7 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                         <button
                             type="button"
                             onClick={() => remove(c.id)}
+                            disabled={busy}
                             aria-label={`Delete connection ${c.name}`}
                             className="ml-auto min-h-11 font-mono text-xs text-ink-soft underline underline-offset-4 hover:text-accent"
                         >
@@ -115,14 +141,16 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                                         }
                                         autoComplete="off"
                                         spellCheck={false}
-                                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink focus:border-accent"
+                                        disabled={busy}
+                                        className="border-0 border-b-2 border-control-border bg-transparent pb-2 font-mono text-sm text-ink focus:border-accent disabled:opacity-50"
                                     />
                                 </label>
                                 <button
                                     type="submit"
-                                    className="min-h-11 rounded-edge bg-accent px-4 py-2 font-mono text-xs font-medium text-paper hover:bg-accent-deep"
+                                    disabled={busy}
+                                    className="min-h-11 rounded-edge bg-accent px-4 py-2 font-mono text-xs font-medium text-paper hover:bg-accent-deep disabled:opacity-50"
                                 >
-                                    Save token
+                                    {busy ? "Checking token…" : "Save token"}
                                 </button>
                             </form>
                         ) : null}

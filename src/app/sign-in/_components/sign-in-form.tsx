@@ -38,20 +38,27 @@ export function SignInForm({
             return;
         }
         setStatus("sending");
-        const { error } = await authClient.signIn.magicLink(
-            {
-                email: address,
-                callbackURL: returnTo,
-                newUserCallbackURL: returnTo,
-                errorCallbackURL: `/sign-in?error=link&next=${encodeURIComponent(returnTo)}`,
-            },
-            turnstileToken
-                ? { headers: { "x-captcha-response": turnstileToken } }
-                : undefined,
-        );
+        const result = await authClient.signIn
+            .magicLink(
+                {
+                    email: address,
+                    callbackURL: returnTo,
+                    newUserCallbackURL: returnTo,
+                    errorCallbackURL: `/sign-in?error=link&next=${encodeURIComponent(returnTo)}`,
+                },
+                turnstileToken
+                    ? { headers: { "x-captcha-response": turnstileToken } }
+                    : undefined,
+            )
+            .catch(() => null);
+        const error = result ? result.error : { message: undefined };
         if (error) {
             setStatus("error");
-            setError(error.message ?? "Could not send the link. Try again.");
+            setError(
+                result
+                    ? (error.message ?? "Could not send the link. Try again.")
+                    : "Could not reach Radar. Check your connection and try again.",
+            );
             setTurnstileToken(null);
             setTurnstileReset((n) => n + 1);
             return;

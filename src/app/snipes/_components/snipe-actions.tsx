@@ -44,9 +44,15 @@ export function SnipeActions({
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
-        });
+        }).catch(() => null);
         setBusy(false);
         dialog.current?.close();
+        if (!res) {
+            setError(
+                "Could not reach Radar. Check your connection and try again.",
+            );
+            return;
+        }
         if (!res.ok) {
             const data = (await res.json().catch(() => null)) as {
                 error?: string;

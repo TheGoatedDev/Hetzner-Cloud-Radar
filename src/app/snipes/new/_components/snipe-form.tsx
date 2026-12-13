@@ -125,7 +125,14 @@ export function SnipeForm({
                     user_data: userData || undefined,
                 },
             }),
-        });
+        }).catch(() => null);
+        if (!res) {
+            setSaving(false);
+            setError(
+                "Could not reach Radar. Check your connection and try again.",
+            );
+            return;
+        }
         const body = (await res.json().catch(() => null)) as {
             id?: string;
             error?: string;
