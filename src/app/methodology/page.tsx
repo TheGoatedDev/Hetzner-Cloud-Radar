@@ -189,7 +189,7 @@ export default async function MethodologyPage() {
                                     {STOCK[row.state].label}
                                 </dt>
                                 <dd className="col-start-2 flex flex-col gap-1 sm:col-start-3">
-                                    <p className="text-[0.9375rem] leading-[1.55] text-ink">
+                                    <p className="text-base leading-[1.55] text-ink">
                                         {row.meaning}
                                     </p>
                                     <p className="font-mono text-xs leading-normal text-ink-faint">
