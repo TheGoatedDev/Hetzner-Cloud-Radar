@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HostedSnipeStatus } from "@/lib/db/schema";
 
 const button =
@@ -10,10 +10,12 @@ const button =
 
 export function SnipeActions({
     id,
+    name,
     status,
     dryRun,
 }: {
     id: string;
+    name: string;
     status: HostedSnipeStatus;
     dryRun: boolean;
 }) {
@@ -21,6 +23,17 @@ export function SnipeActions({
     const [busy, setBusy] = useState(false);
     const [confirmLive, setConfirmLive] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const warning = useRef<HTMLSpanElement>(null);
+    // Move focus to the billing warning so it is read before the confirm button.
+    useEffect(() => {
+        if (confirmLive) warning.current?.focus();
+    }, [confirmLive]);
+    const forSnipe = (prefix: string) => (
+        <span className="sr-only">
+            {prefix}
+            {name}
+        </span>
+    );
 
     if (status === "cancelled" || status === "fulfilled") return null;
     // Dry run and live only matter while the worker runs the snipe.
@@ -48,7 +61,7 @@ export function SnipeActions({
     }
 
     return (
-        <div className="flex flex-col gap-2 border-t border-hairline pt-3">
+        <div className="flex flex-col gap-2 pt-1">
             <div className="flex flex-wrap gap-3">
                 {status === "paused" || status === "invalid" ? (
                     <button
@@ -57,7 +70,7 @@ export function SnipeActions({
                         className={button}
                         onClick={() => send({ action: "resume" })}
                     >
-                        Check again
+                        Check again{forSnipe(" for ")}
                     </button>
                 ) : null}
                 {!running ? null : dryRun ? (
@@ -67,7 +80,7 @@ export function SnipeActions({
                         className={button}
                         onClick={() => setConfirmLive(true)}
                     >
-                        Go live…
+                        Go live{forSnipe(" for ")}…
                     </button>
                 ) : (
                     <button
@@ -78,7 +91,7 @@ export function SnipeActions({
                             send({ action: "dry-run", dryRun: true })
                         }
                     >
-                        Switch to dry run
+                        Switch to dry run{forSnipe(" for ")}
                     </button>
                 )}
                 <button
@@ -87,12 +100,12 @@ export function SnipeActions({
                     className={button}
                     onClick={() => send({ action: "cancel" })}
                 >
-                    Cancel snipe
+                    Cancel snipe{forSnipe(" ")}
                 </button>
             </div>
             {confirmLive ? (
                 <div className="flex flex-wrap items-center gap-3 font-sans text-sm text-ink">
-                    <span>
+                    <span ref={warning} tabIndex={-1}>
                         Radar will create billed servers in your Hetzner project
                         as soon as a target is in stock.
                     </span>

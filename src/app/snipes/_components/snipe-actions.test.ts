@@ -7,7 +7,7 @@ const { SnipeActions } = await import("./snipe-actions");
 
 const render = (status: "watching" | "invalid" | "paused", dryRun: boolean) =>
     renderToStaticMarkup(
-        createElement(SnipeActions, { id: "s1", status, dryRun }),
+        createElement(SnipeActions, { id: "s1", name: "web", status, dryRun }),
     );
 
 describe("SnipeActions", () => {
@@ -16,5 +16,13 @@ describe("SnipeActions", () => {
         expect(render("invalid", true)).not.toContain("Go live");
         expect(render("paused", true)).not.toContain("Go live");
         expect(render("invalid", true)).toContain("Check again");
+    });
+
+    it("names the snipe in each button so a list of buttons stays unambiguous", () => {
+        const html = render("watching", false);
+        expect(html).toContain('Cancel snipe<span class="sr-only"> web</span>');
+        expect(html).toContain(
+            'Switch to dry run<span class="sr-only"> for web</span>',
+        );
     });
 });
