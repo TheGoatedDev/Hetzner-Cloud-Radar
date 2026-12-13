@@ -71,7 +71,7 @@ while (!stopping) {
                 );
             }
         } catch (error) {
-            console.error(`purge failed: ${(error as Error).message}`);
+            console.error(`purge failed: ${describe(error)}`);
         }
     }
     try {
@@ -116,11 +116,17 @@ while (!stopping) {
                 `rate limited, next tick in ${Math.round(delay / 1000)}s`,
             );
         } else {
-            console.error(
-                `tick failed: ${error instanceof Error ? error.message : String(error)}`,
-            );
+            // Drizzle wraps driver errors; the real reason lives in `cause`.
+            console.error(`tick failed: ${describe(error)}`);
         }
     }
     await Bun.sleep(Math.max(0, delay - (Date.now() - started)));
 }
 process.exit(0);
+
+function describe(error: unknown): string {
+    if (!(error instanceof Error)) return String(error);
+    return error.cause
+        ? `${error.message}\ncause: ${describe(error.cause)}`
+        : error.message;
+}
