@@ -67,7 +67,9 @@ export function RightNow({
                     ) : null}
                     {h.rest}
                 </h1>
-                <p className="text-sm text-ink-soft md:hidden">
+                <p
+                    className={`text-sm text-ink-soft ${waiting ? "" : "md:hidden"}`}
+                >
                     {waiting ? (
                         "Cells read Unknown until the first poll lands. Nothing here is a guess."
                     ) : (
