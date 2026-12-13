@@ -9,6 +9,11 @@ export async function sendAuthEmail(input: {
     url: string;
 }) {
     if (!hasResendEmailConfig()) {
+        // A sign-in link in production logs would let anyone with log access sign in.
+        if (process.env.NODE_ENV === "production")
+            throw new Error(
+                "RESEND_API_KEY is not set; cannot send auth email",
+            );
         // Local dev without Resend: the link is the whole point, so print it.
         console.info(`[auth] ${input.subject} for ${input.to}: ${input.url}`);
         return;
