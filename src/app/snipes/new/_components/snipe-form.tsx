@@ -20,12 +20,10 @@ const labelText = "text-xs tracking-wide text-ink-faint";
 function Field({
     label,
     hint,
-    after,
     children,
 }: {
     label: string;
     hint?: string;
-    after?: React.ReactNode;
     children: (props: { id: string; describedBy?: string }) => React.ReactNode;
 }) {
     const id = useId();
@@ -41,7 +39,6 @@ function Field({
                     {hint}
                 </p>
             ) : null}
-            {after}
         </div>
     );
 }
@@ -77,11 +74,11 @@ export function SnipeForm({
     const [ipv4, setIpv4] = useState(true);
     const [ipv6, setIpv6] = useState(true);
     const [userData, setUserData] = useState("");
-    const [dryRun, setDryRun] = useState(false);
     const [confirmBilling, setConfirmBilling] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const errorId = useId();
+    const dryRunHint = useId();
 
     const candidates = parseList(target.toLowerCase());
     const hourly = worstCaseHourly(prices, candidates, count);
@@ -89,6 +86,9 @@ export function SnipeForm({
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setError(null);
+        // Two submit buttons: "Start snipe" and "Start dry run instead".
+        const submitter = (e.nativeEvent as SubmitEvent).submitter;
+        const dryRun = submitter?.getAttribute("value") === "dry-run";
         const parsedLabels = parseLabels(labels);
         if (typeof parsedLabels === "string") {
             setError(parsedLabels);
@@ -143,39 +143,36 @@ export function SnipeForm({
         router.push("/snipes");
     }
 
+    const field = (
+        label: string,
+        value: string,
+        set: (v: string) => void,
+        hint?: string,
+        placeholder?: string,
+    ) => (
+        <Field label={label} hint={hint}>
+            {({ id, describedBy }) => (
+                <input
+                    id={id}
+                    value={value}
+                    onChange={(e) => set(e.target.value)}
+                    aria-describedby={describedBy}
+                    autoComplete="off"
+                    spellCheck={false}
+                    className={input}
+                    placeholder={placeholder}
+                />
+            )}
+        </Field>
+    );
+    const network = [ipv4 && "IPv4", ipv6 && "IPv6"].filter(Boolean).join("+");
+
     return (
         <form onSubmit={onSubmit} className="flex flex-col gap-8" noValidate>
             <div className="flex flex-col gap-4">
-                <Field label="Hetzner connection">
-                    {({ id }) => (
-                        <select
-                            id={id}
-                            value={connectionId}
-                            onChange={(e) => setConnectionId(e.target.value)}
-                            className={`${input} min-h-11`}
-                        >
-                            {connections.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
-                    )}
-                </Field>
                 <Field
                     label="Targets, best first"
                     hint="One type@datacentre per line or comma, e.g. cx23@fsn1. Radar takes the best one in stock."
-                    after={
-                        candidates.length > 0 ? (
-                            <ol className="flex flex-wrap gap-x-4 gap-y-1 pt-1 font-mono text-xs text-ink-soft">
-                                {candidates.map((c, i) => (
-                                    <li key={c}>
-                                        {i + 1}. {formatCandidate(c)}
-                                    </li>
-                                ))}
-                            </ol>
-                        ) : null
-                    }
                 >
                     {({ id, describedBy }) => (
                         <textarea
@@ -190,20 +187,22 @@ export function SnipeForm({
                     )}
                 </Field>
                 <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                    <Field
-                        label="Snipe name"
-                        hint="Lowercase letters, digits and -."
-                    >
-                        {({ id, describedBy }) => (
-                            <input
+                    <Field label="Hetzner connection">
+                        {({ id }) => (
+                            <select
                                 id={id}
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                aria-describedby={describedBy}
-                                autoComplete="off"
-                                spellCheck={false}
-                                className={input}
-                            />
+                                value={connectionId}
+                                onChange={(e) =>
+                                    setConnectionId(e.target.value)
+                                }
+                                className={`${input} min-h-11`}
+                            >
+                                {connections.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                            </select>
                         )}
                     </Field>
                     <Field label={`Servers to create (max ${maxCount})`}>
@@ -221,116 +220,46 @@ export function SnipeForm({
                             />
                         )}
                     </Field>
-                </div>
-            </div>
-
-            <div className="flex flex-col gap-4 border-t border-hairline pt-6">
-                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                    <Field label="Image" hint="Name or ID.">
-                        {({ id, describedBy }) => (
-                            <input
-                                id={id}
-                                value={image}
-                                onChange={(e) => setImage(e.target.value)}
-                                aria-describedby={describedBy}
-                                spellCheck={false}
-                                className={input}
-                            />
-                        )}
-                    </Field>
-                    <Field
-                        label="SSH keys"
-                        hint="Names or IDs in that project, comma-separated."
-                    >
-                        {({ id, describedBy }) => (
-                            <input
-                                id={id}
-                                value={sshKeys}
-                                onChange={(e) => setSshKeys(e.target.value)}
-                                aria-describedby={describedBy}
-                                spellCheck={false}
-                                className={input}
-                                placeholder="laptop…"
-                            />
-                        )}
-                    </Field>
+                    {field("Image", image, setImage, "Name or ID.")}
+                    {field(
+                        "SSH keys",
+                        sshKeys,
+                        setSshKeys,
+                        "Names or IDs in that project, comma-separated.",
+                        "laptop…",
+                    )}
                 </div>
 
                 <details>
                     <summary className="min-h-11 cursor-pointer py-3 font-mono text-sm text-ink hover:text-accent">
-                        Server options
+                        Server options{" "}
+                        <span className="text-ink-faint">
+                            (name {name || "unset"}, {network || "no public IP"}
+                            )
+                        </span>
                     </summary>
                     <div className="mt-2 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                        <Field
-                            label="Server name template"
-                            hint="Must contain {n}; {snipe} is the snipe name."
-                        >
-                            {({ id, describedBy }) => (
-                                <input
-                                    id={id}
-                                    value={serverName}
-                                    onChange={(e) =>
-                                        setServerName(e.target.value)
-                                    }
-                                    aria-describedby={describedBy}
-                                    spellCheck={false}
-                                    className={input}
-                                />
-                            )}
-                        </Field>
-                        <Field label="Placement group">
-                            {({ id }) => (
-                                <input
-                                    id={id}
-                                    value={placementGroup}
-                                    onChange={(e) =>
-                                        setPlacementGroup(e.target.value)
-                                    }
-                                    spellCheck={false}
-                                    className={input}
-                                />
-                            )}
-                        </Field>
-                        <Field label="Firewalls">
-                            {({ id }) => (
-                                <input
-                                    id={id}
-                                    value={firewalls}
-                                    onChange={(e) =>
-                                        setFirewalls(e.target.value)
-                                    }
-                                    spellCheck={false}
-                                    className={input}
-                                />
-                            )}
-                        </Field>
-                        <Field label="Networks">
-                            {({ id }) => (
-                                <input
-                                    id={id}
-                                    value={networks}
-                                    onChange={(e) =>
-                                        setNetworks(e.target.value)
-                                    }
-                                    spellCheck={false}
-                                    className={input}
-                                />
-                            )}
-                        </Field>
-                        <Field label="Labels" hint="key=value, one per line.">
-                            {({ id, describedBy }) => (
-                                <textarea
-                                    id={id}
-                                    value={labels}
-                                    onChange={(e) => setLabels(e.target.value)}
-                                    aria-describedby={describedBy}
-                                    spellCheck={false}
-                                    className={area}
-                                />
-                            )}
-                        </Field>
-                        <fieldset className="flex flex-col gap-2">
-                            <legend className={labelText}>
+                        {field(
+                            "Snipe name",
+                            name,
+                            setName,
+                            "Lowercase letters, digits and -.",
+                        )}
+                        {field(
+                            "Server name template",
+                            serverName,
+                            setServerName,
+                            "Must contain {n}; {snipe} is the snipe name.",
+                        )}
+                        {field("Firewalls", firewalls, setFirewalls)}
+                        {field("Networks", networks, setNetworks)}
+                        {field(
+                            "Placement group",
+                            placementGroup,
+                            setPlacementGroup,
+                        )}
+                        <fieldset className="flex flex-col gap-0.5">
+                            <legend className={`${labelText} pb-1.5`}>
                                 Public network
                             </legend>
                             <label className="flex min-h-11 items-center gap-2 font-mono text-sm text-ink">
@@ -350,6 +279,18 @@ export function SnipeForm({
                                 IPv6
                             </label>
                         </fieldset>
+                        <Field label="Labels" hint="key=value, one per line.">
+                            {({ id, describedBy }) => (
+                                <textarea
+                                    id={id}
+                                    value={labels}
+                                    onChange={(e) => setLabels(e.target.value)}
+                                    aria-describedby={describedBy}
+                                    spellCheck={false}
+                                    className={area}
+                                />
+                            )}
+                        </Field>
                     </div>
                     <div className="mt-4">
                         <Field
@@ -374,57 +315,74 @@ export function SnipeForm({
                 </details>
             </div>
 
-            <div className="flex flex-col gap-4 border-t border-hairline pt-6">
-                <div className="flex flex-col gap-2">
-                    <label className="flex min-h-11 items-start gap-3 font-sans text-base text-ink">
-                        <input
-                            type="checkbox"
-                            className="mt-1.5"
-                            checked={dryRun}
-                            onChange={(e) => setDryRun(e.target.checked)}
-                        />
-                        <span>
-                            Dry run: record when a target comes in stock, but
-                            create nothing.
-                        </span>
-                    </label>
-                    {dryRun ? null : (
-                        <label className="flex min-h-11 items-start gap-3 font-sans text-base text-ink">
-                            <input
-                                type="checkbox"
-                                className="mt-1.5"
-                                checked={confirmBilling}
-                                onChange={(e) =>
-                                    setConfirmBilling(e.target.checked)
-                                }
-                            />
-                            <span>
-                                I understand Radar will create up to {count}{" "}
-                                server
-                                {count === 1 ? "" : "s"} in my Hetzner project,
-                                and Hetzner bills each one for at least an hour
-                                {hourly === null
-                                    ? " (price unknown for these targets)"
-                                    : `: up to ${formatEuro(hourly)} per hour in total`}
-                                .
-                            </span>
-                        </label>
+            <div className="flex flex-col gap-4 rounded-edge bg-paper-recessed p-4">
+                <div className="flex flex-col gap-1.5">
+                    <h2 className={labelText}>Radar will try, in order</h2>
+                    {candidates.length > 0 ? (
+                        <ol className="flex flex-col gap-1 font-mono text-sm text-ink">
+                            {candidates.map((c, i) => (
+                                <li key={c} className="flex flex-wrap gap-x-3">
+                                    <span>
+                                        {i + 1}. {formatCandidate(c)}
+                                    </span>
+                                    <span className="tabular-nums text-ink-faint">
+                                        {prices[c] === undefined
+                                            ? "price unknown"
+                                            : `${formatEuro(prices[c])}/h`}
+                                    </span>
+                                </li>
+                            ))}
+                        </ol>
+                    ) : (
+                        <p className="font-sans text-sm text-ink-soft">
+                            Add a target above.
+                        </p>
                     )}
+                    <p className="font-sans text-sm text-ink-soft">
+                        Worst case: {count} server{count === 1 ? "" : "s"},{" "}
+                        {hourly === null
+                            ? "price unknown"
+                            : `${formatEuro(hourly)} per hour`}
+                        .
+                    </p>
                 </div>
-                <div>
+                <label className="flex min-h-11 items-start gap-3 font-sans text-base text-ink">
+                    <input
+                        type="checkbox"
+                        className="mt-1.5"
+                        checked={confirmBilling}
+                        onChange={(e) => setConfirmBilling(e.target.checked)}
+                    />
+                    <span>
+                        I understand Radar will create up to {count} server
+                        {count === 1 ? "" : "s"} in my Hetzner project, and
+                        Hetzner bills each one for at least an hour.
+                    </span>
+                </label>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <button
                         type="submit"
+                        value="live"
                         disabled={saving}
                         aria-describedby={error ? errorId : undefined}
                         className="min-h-11 rounded-edge bg-accent px-5 py-2 font-mono text-sm font-medium text-paper transition-colors hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        {saving
-                            ? "Saving…"
-                            : dryRun
-                              ? "Start dry run"
-                              : "Start snipe"}
+                        {saving ? "Saving…" : "Start snipe"}
+                    </button>
+                    <button
+                        type="submit"
+                        value="dry-run"
+                        disabled={saving}
+                        aria-describedby={dryRunHint}
+                        className="min-h-11 font-mono text-sm text-ink-soft underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                    >
+                        Start dry run instead
                     </button>
                 </div>
+                <p id={dryRunHint} className="font-sans text-sm text-ink-soft">
+                    A dry run records when a target comes in stock and creates
+                    nothing. You can go live later.
+                </p>
                 {error ? (
                     <p
                         id={errorId}

@@ -11,3 +11,22 @@ export const STATUS_LABEL: Record<HostedSnipeStatus, string> = {
 
 /** Statuses the worker still acts on; the dashboard refreshes while any are shown. */
 export const LIVE_STATUSES: HostedSnipeStatus[] = ["checking", "watching"];
+
+export type SnipeGroup = "attention" | "running" | "done";
+
+/** Dashboard order: snipes that need the user, then running, then finished. */
+export const snipeGroup = (status: HostedSnipeStatus): SnipeGroup =>
+    status === "invalid" || status === "paused"
+        ? "attention"
+        : LIVE_STATUSES.includes(status)
+          ? "running"
+          : "done";
+
+export const STATUS_GLYPH: Record<HostedSnipeStatus, string> = {
+    checking: "○",
+    watching: "●",
+    invalid: "■",
+    paused: "■",
+    fulfilled: "·",
+    cancelled: "·",
+};
