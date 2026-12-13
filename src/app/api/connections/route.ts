@@ -1,3 +1,4 @@
+import { analyticsId } from "@/lib/analytics-consent";
 import { sessionUserId, unauthorized } from "@/lib/auth/session";
 import { addConnection, connectionInput } from "@/lib/connections/connections";
 import { captureServer } from "@/lib/posthog-server";
@@ -21,10 +22,14 @@ export async function POST(request: Request) {
             {
                 reason: result.error,
             },
-            userId,
+            analyticsId(request.headers, userId),
         );
         return Response.json({ error: result.error }, { status: 422 });
     }
-    await captureServer("hetzner_connection_added", {}, userId);
+    await captureServer(
+        "hetzner_connection_added",
+        {},
+        analyticsId(request.headers, userId),
+    );
     return Response.json({ id: result.id }, { status: 201 });
 }

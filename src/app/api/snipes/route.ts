@@ -1,3 +1,4 @@
+import { analyticsId } from "@/lib/analytics-consent";
 import { sessionUserId, unauthorized } from "@/lib/auth/session";
 import { captureServer } from "@/lib/posthog-server";
 import { createSnipe } from "@/lib/snipes/snipes";
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
             count: body?.count,
             dry_run: Boolean(body?.dryRun),
         },
-        userId,
+        analyticsId(request.headers, userId),
     );
     return Response.json({ id: result.id }, { status: 201 });
 }

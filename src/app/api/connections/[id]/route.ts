@@ -1,3 +1,4 @@
+import { analyticsId } from "@/lib/analytics-consent";
 import { sessionUserId, unauthorized } from "@/lib/auth/session";
 import {
     connectionInput,
@@ -14,7 +15,11 @@ export async function DELETE(
     if (!userId) return unauthorized();
     const deleted = await deleteConnection(userId, (await params).id);
     if (!deleted) return Response.json({ error: "Not found" }, { status: 404 });
-    await captureServer("hetzner_connection_deleted", {}, userId);
+    await captureServer(
+        "hetzner_connection_deleted",
+        {},
+        analyticsId(request.headers, userId),
+    );
     return new Response(null, { status: 204 });
 }
 

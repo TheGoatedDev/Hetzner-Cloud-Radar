@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, magicLink } from "better-auth/plugins";
+import { analyticsId } from "@/lib/analytics-consent";
 import { getDb } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { captureServer } from "@/lib/posthog-server";
@@ -20,8 +21,12 @@ async function createAuth() {
             deleteUser: {
                 enabled: true,
                 beforeDelete: async (user) => deleteUserData(user.id),
-                afterDelete: async (user) =>
-                    captureServer("account_deleted", {}, user.id),
+                afterDelete: async (user, request) =>
+                    captureServer(
+                        "account_deleted",
+                        {},
+                        analyticsId(request?.headers, user.id),
+                    ),
                 sendDeleteAccountVerification: async ({ user, url }) =>
                     sendAuthEmail({
                         to: user.email,
@@ -36,14 +41,22 @@ async function createAuth() {
         databaseHooks: {
             user: {
                 create: {
-                    after: async (user) =>
-                        captureServer("auth_signed_up", {}, user.id),
+                    after: async (user, ctx) =>
+                        captureServer(
+                            "auth_signed_up",
+                            {},
+                            analyticsId(ctx?.headers, user.id),
+                        ),
                 },
             },
             session: {
                 create: {
-                    after: async (session) =>
-                        captureServer("auth_signed_in", {}, session.userId),
+                    after: async (session, ctx) =>
+                        captureServer(
+                            "auth_signed_in",
+                            {},
+                            analyticsId(ctx?.headers, session.userId),
+                        ),
                 },
             },
         },

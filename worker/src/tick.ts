@@ -38,7 +38,6 @@ export const newWorkerState = (): WorkerState => ({
 export type SnipeNotice = {
     kind: "sighting" | "invalid" | "claim" | "fulfilled" | "fatal";
     to: string;
-    userId: string;
     snipeId: string;
     snipeName: string;
     candidate?: string;
@@ -196,12 +195,7 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
             .set({ lastActiveAt: at() })
             .where(eq(hetznerConnections.id, connection.id));
         const to = owners.get(row.userId) ?? "";
-        const base = {
-            to,
-            userId: row.userId,
-            snipeId: row.id,
-            snipeName: row.name,
-        };
+        const base = { to, snipeId: row.id, snipeName: row.name };
 
         let token: string;
         let userData: string | undefined;

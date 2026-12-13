@@ -144,7 +144,6 @@ test("claim email names the server and its addresses", () => {
     const email = noticeEmail({
         kind: "claim",
         to: "a@b.c",
-        userId: "u",
         snipeId: "s",
         snipeName: "web",
         candidate: "cx23@fsn1",

@@ -2,6 +2,7 @@
 
 import posthog from "posthog-js";
 import { useEffect, useState } from "react";
+import { syncConsentCookie } from "@/lib/analytics-consent";
 
 type ConsentStatus = "granted" | "denied" | "pending" | "";
 
@@ -32,6 +33,7 @@ export function CookieBanner() {
                         className="min-h-11 border border-control-border bg-transparent px-4 py-2 text-sm text-ink hover:bg-paper-recessed"
                         onClick={() => {
                             posthog.opt_out_capturing();
+                            syncConsentCookie(false);
                             posthog.capture("cookie_consent", {
                                 choice: "declined",
                             });
@@ -45,6 +47,7 @@ export function CookieBanner() {
                         className="min-h-11 bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-deep"
                         onClick={() => {
                             posthog.opt_in_capturing();
+                            syncConsentCookie(true);
                             posthog.capture("cookie_consent", {
                                 choice: "accepted",
                             });

@@ -24,7 +24,7 @@ export function AccountActions() {
     async function deleteAccount() {
         setError(null);
         const result = await authClient
-            .deleteUser({ callbackURL: "/" })
+            .deleteUser({ callbackURL: "/?account=deleted" })
             .catch(() => null);
         if (!result) {
             setError(
