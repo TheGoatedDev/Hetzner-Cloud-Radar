@@ -1,5 +1,9 @@
 import { getHetznerEnv } from "@/env";
 
+/** Hetzner Cloud API root; HCLOUD_API_BASE points dev at a fake API. */
+export const hcloudApiBase = () =>
+    process.env.HCLOUD_API_BASE ?? "https://api.hetzner.cloud/v1";
+
 type HetznerLocation = {
     name?: unknown;
     city?: unknown;
@@ -44,7 +48,7 @@ export async function fetchHetznerServerTypes(
     // API defaults to 25 per page (max 50); follow next_page until null.
     while (page !== null) {
         const response: Response = await fetch(
-            `https://api.hetzner.cloud/v1/server_types?per_page=50&page=${page}`,
+            `${hcloudApiBase()}/server_types?per_page=50&page=${page}`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,

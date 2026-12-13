@@ -72,10 +72,21 @@ export function ConnectionList({ connections }: { connections: Connection[] }) {
                         </span>
                         {c.purgedAt ? (
                             <span className="font-mono text-xs text-down">
-                                Purged after 7 idle days. Add it again to
-                                reconnect.
+                                Token deleted after 7 idle days.
                             </span>
                         ) : null}
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setReconnecting(
+                                    reconnecting === c.id ? null : c.id,
+                                )
+                            }
+                            aria-expanded={reconnecting === c.id}
+                            className="min-h-11 font-mono text-xs text-ink-soft underline underline-offset-4 hover:text-accent"
+                        >
+                            {c.purgedAt ? "Reconnect" : "Replace token"}
+                        </button>
                         <button
                             type="button"
                             onClick={() => remove(c.id)}

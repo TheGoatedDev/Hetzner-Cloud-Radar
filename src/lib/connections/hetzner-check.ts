@@ -1,5 +1,4 @@
-export const hcloudApiBase = () =>
-    process.env.HCLOUD_API_BASE ?? "https://api.hetzner.cloud/v1";
+import { hcloudApiBase } from "@/lib/availability/hetzner";
 
 /** Null when the token can read the project; otherwise a reason to show the user. */
 export async function checkHetznerToken(token: string): Promise<string | null> {
