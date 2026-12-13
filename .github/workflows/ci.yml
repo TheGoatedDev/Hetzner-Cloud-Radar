@@ -24,7 +24,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: corepack enable && pnpm install --frozen-lockfile
-      - run: pnpm exec tsc --noEmit
+      - run: pnpm typecheck
 
   test:
     runs-on: ubuntu-latest
@@ -33,5 +33,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      # Worker tests run under Bun (`bun test worker`).
+      - uses: oven-sh/setup-bun@v2
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm test
