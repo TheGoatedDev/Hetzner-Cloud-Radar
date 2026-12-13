@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Public, unauthenticated visitors. Three overlapping audiences; **primary job** is the deploy-now availability check.
+Mostly public, unauthenticated visitors; signed-in users manage hosted snipes and Hetzner connections. Three overlapping audiences; **primary job** is the deploy-now availability check.
 
 - **Primary: current Hetzner customers planning a deploy**, deciding which datacentre can take a given server type right now (especially CCX / CAX in FSN1 and NBG1).
 - **Customers waiting for restock**, watching sold-out types and optional email dispatches so they can scale or migrate.
@@ -37,7 +37,8 @@ Independent observation of the public Hetzner Cloud API, not Hetzner status or m
 - `/feed.atom` and `/md` variants for machine-readable / plain consumption.
 - `/unsubscribe`: preference edit or full leave, plus optional feedback.
 - Email: Resend-backed dispatches on sold-out / restock for selected families and DCs.
-- Deploy: Vercel + Turso. Public site: `https://hetzner.thegoated.dev`.
+- Accounts: email sign-in (Better Auth); `/account`, `/account/connections` (Hetzner API tokens), `/snipes` (hosted snipes run by a separate worker).
+- Deploy: Coolify + Turso. Public site: `https://hetzner.thegoated.dev`.
 
 ## Capabilities and Constraints
 
@@ -50,7 +51,7 @@ Independent observation of the public Hetzner Cloud API, not Hetzner status or m
 - Atom feed; markdown page mirrors; PostHog product analytics (consent banner; also disclosed on subscribe surfaces).
 
 **Constraints**
-- Unauthenticated public product; no user accounts.
+- Public reading needs no account; accounts exist only for hosted snipes and connections.
 - Read-only observation of the public API; no Hetzner affiliation or official incident voice.
 - "Limited" is derived from poll history; the API purchase signal is effectively binary.
 - Failed polls must not rewrite cell state as a false stock-out.
@@ -73,7 +74,7 @@ Independent observation of the public Hetzner Cloud API, not Hetzner status or m
 **Anti-references (binding)**
 - Generic SaaS status pages (Statuspage / Instatus clichés).
 - Downdetector-style outage panic and engagement bait.
-- Mimicry of Hetzner's corporate brand or official status voice.
+- Mimicry of Hetzner's corporate brand or official status voice. (2026-12-13: a "Hetzner feel" was considered in the redesign and dropped in favour of the site's own copper palette.)
 
 ## Evidence on Hand
 

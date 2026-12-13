@@ -108,5 +108,7 @@ export function TurnstileWidget({ onToken, resetSignal = 0 }: Props) {
         }
     }, [resetSignal]);
 
+    // No site key (local dev): reserve nothing, so the form has no dead gap.
+    if (!siteKey) return null;
     return <div ref={hostRef} className="min-h-[65px]" />;
 }

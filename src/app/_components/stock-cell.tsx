@@ -353,9 +353,7 @@ export function StockCell({
                                             }}
                                             className="size-3.5 shrink-0 translate-y-0.5 accent-accent"
                                         />
-                                        <span className="font-mono">
-                                            {familyLabel} family
-                                        </span>
+                                        <span>{familyLabel} family</span>
                                     </label>
                                     <label className="flex cursor-pointer items-baseline gap-2 text-xs text-ink hover:text-ink">
                                         <input
