@@ -464,10 +464,7 @@ export default async function ServerPage({
                 ) : null}
                 <div className="flex flex-col gap-12">
                     <section className="flex flex-col gap-3">
-                        <SectionHeader
-                            title="Datacentres"
-                            meta="Right now · last 60 days"
-                        />
+                        <SectionHeader title="Datacentres" />
                         <DcMatrix detail={detail} />
                         {/* phones: the snipe call sits right under the table, not after the whole page */}
                         <div className="mt-4 lg:hidden">{snipePlate}</div>
@@ -475,7 +472,6 @@ export default async function ServerPage({
                     <section className="flex flex-col gap-4">
                         <SectionHeader
                             title="Daily availability"
-                            meta="UTC days"
                             blurb="One cell per UTC day in each datacentre, from every poll that day."
                         />
                         <AvailabilityCalendar rows={detail.calendar} />
@@ -483,7 +479,6 @@ export default async function ServerPage({
                     <section className="flex flex-col gap-3">
                         <SectionHeader
                             title="Stock changes"
-                            meta={`Last 60 days · ${detail.events.length}`}
                             blurb={`Sold-out, restock and rollout dispatches for ${detail.code}.`}
                         />
                         <DispatchList

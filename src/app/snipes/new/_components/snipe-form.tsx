@@ -280,8 +280,20 @@ export function SnipeForm({
                         "Names or IDs in that project, comma-separated.",
                         "laptop…",
                     )}
-                    <details>
-                        <summary className="min-h-11 cursor-pointer border-b border-hairline py-3.5 text-sm text-ink-soft hover:text-accent">
+                    <details className="group">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border-b border-hairline py-3.5 text-sm text-ink-soft hover:text-accent [&::-webkit-details-marker]:hidden">
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 8 8"
+                                className="size-2 shrink-0 transition-transform group-open:rotate-90"
+                            >
+                                <path
+                                    d="M2 1l4 3-4 3"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.5"
+                                />
+                            </svg>
                             Server options: name template, firewalls, networks,
                             labels, cloud-init
                         </summary>
