@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import { getAuth } from "./server";
 
 export async function getSession() {
+    // headers() first: it marks the page dynamic before the DB is touched at build time.
+    const requestHeaders = await headers();
     const auth = await getAuth();
-    return auth.api.getSession({ headers: await headers() });
+    return auth.api.getSession({ headers: requestHeaders });
 }
 
 /** Session for a page that needs a signed-in user; sends others to sign in and back. */

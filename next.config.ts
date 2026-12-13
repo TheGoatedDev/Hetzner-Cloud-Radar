@@ -7,6 +7,8 @@ const PUBLIC_READ_CACHE = `public, max-age=${POLL_INTERVAL_SECONDS}, stale-while
 const nextConfig: NextConfig = {
     turbopack: { root: process.cwd() },
     reactCompiler: false,
+    // hcloud-snipe ships TypeScript source (its library entry is src/index.ts).
+    transpilePackages: ["hcloud-snipe"],
     // sharp is unused at runtime (Vercel optimises images; next/og uses resvg)
     outputFileTracingExcludes: {
         "/*": ["node_modules/@img/**", "node_modules/sharp/**"],
