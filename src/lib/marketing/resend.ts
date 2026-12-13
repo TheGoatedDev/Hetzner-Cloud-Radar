@@ -173,38 +173,17 @@ export async function syncMarketingContact(input: {
     }
 }
 
+// Delete rather than flag unsubscribed: deleted contacts free up the Resend contact limit.
 export async function unsubscribeMarketingContact(input: { email: string }) {
-    const topics: TopicSubscription[] = (await ensureAllCurrentTopicIds()).map(
-        (topic) => ({
-            id: topic.id,
-            subscription: "opt_out",
-        }),
-    );
-
-    const topicUpdate = await resendJson(
-        `/contacts/${encodeURIComponent(input.email)}/topics`,
-        {
-            method: "PATCH",
-            body: JSON.stringify(topics),
-        },
-    );
-
-    if (!topicUpdate.data && topicUpdate.error?.statusCode !== 404) {
-        throw new Error(
-            topicUpdate.error?.message ?? "Resend topic opt-out failed",
-        );
-    }
-
-    const updated = await resendJson(
+    const deleted = await resendJson(
         `/contacts/${encodeURIComponent(input.email)}`,
-        {
-            method: "PATCH",
-            body: JSON.stringify({ unsubscribed: true }),
-        },
+        { method: "DELETE" },
     );
 
-    if (!updated.data && updated.error?.statusCode !== 404) {
-        throw new Error(updated.error?.message ?? "Resend unsubscribe failed");
+    if (!deleted.data && deleted.error?.statusCode !== 404) {
+        throw new Error(
+            deleted.error?.message ?? "Resend contact delete failed",
+        );
     }
 }
 
@@ -214,6 +193,9 @@ export async function getMarketingContactPreferences(input: {
     const listed = await resendJson<ResendListResponse<ContactTopic>>(
         `/contacts/${encodeURIComponent(input.email)}/topics`,
     );
+
+    // Unsubscribed contacts are deleted, so a missing contact has no preferences.
+    if (listed.error?.statusCode === 404) return preferencesFromTopicParts([]);
 
     if (!listed.data) {
         throw new Error(
