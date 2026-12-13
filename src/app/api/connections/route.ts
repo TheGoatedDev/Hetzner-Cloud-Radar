@@ -16,11 +16,15 @@ export async function POST(request: Request) {
     }
     const result = await addConnection(userId, parsed.data);
     if (!result.ok) {
-        await captureServer("hetzner_connection_rejected", {
-            reason: result.error,
-        });
+        await captureServer(
+            "hetzner_connection_rejected",
+            {
+                reason: result.error,
+            },
+            userId,
+        );
         return Response.json({ error: result.error }, { status: 422 });
     }
-    await captureServer("hetzner_connection_added");
+    await captureServer("hetzner_connection_added", {}, userId);
     return Response.json({ id: result.id }, { status: 201 });
 }

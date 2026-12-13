@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
 import { PageGrid, RailPlate } from "@/app/_components/page-layout";
 import {
@@ -144,11 +143,6 @@ export function SnipeForm({
             setError(body?.error ?? "Could not create the snipe. Try again.");
             return;
         }
-        posthog.capture("snipe_created", {
-            candidates: candidates.length,
-            count,
-            dry_run: dryRun,
-        });
         router.push("/snipes");
     }
 

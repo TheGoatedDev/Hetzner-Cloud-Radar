@@ -8,6 +8,7 @@ import {
     RailPanel,
     RailPlate,
 } from "@/app/_components/page-layout";
+import { PostHogIdentify } from "@/app/_components/posthog-identify";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
 import { listConnections } from "@/lib/connections/connections";
@@ -217,6 +218,7 @@ export default async function SnipesPage() {
 
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
+            <PostHogIdentify id={user.id} email={user.email} />
             {live ? <AutoRefresh seconds={5} /> : null}
             <PageHead
                 title="Your snipes"

@@ -17,6 +17,7 @@ export function AccountActions() {
             setError("Could not sign out. Try again.");
             return;
         }
+        posthog.reset();
         window.location.assign("/");
     }
 
@@ -40,7 +41,7 @@ export function AccountActions() {
         }
         // Fresh sessions delete at once; older ones get a confirmation email first.
         if ((data as { message?: string } | null)?.message === "User deleted") {
-            posthog.capture("account_deleted");
+            posthog.reset();
             window.location.assign("/");
             return;
         }

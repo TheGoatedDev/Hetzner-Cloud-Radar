@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PostHogIdentify } from "@/app/_components/posthog-identify";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
 import { listConnections } from "@/lib/connections/connections";
@@ -27,6 +28,7 @@ export default async function AccountPage() {
     ).length;
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
+            <PostHogIdentify id={user.id} email={user.email} />
             <PageHead
                 title="Your account"
                 facts={[

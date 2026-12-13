@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/app/_components/page-frame";
 import { PageGrid, PageHead, RailPanel } from "@/app/_components/page-layout";
+import { PostHogIdentify } from "@/app/_components/posthog-identify";
 import { safeNext } from "@/app/sign-in/safe-next";
 import { requireSession } from "@/lib/auth/session";
 import { getObservedAtLabel } from "@/lib/availability/read-model";
@@ -23,6 +24,7 @@ export default async function ConnectionsPage({
     const connections = await listConnections(user.id);
     return (
         <PageFrame observedAt={await getObservedAtLabel()}>
+            <PostHogIdentify id={user.id} email={user.email} />
             <PageHead title="Hetzner connections">
                 A connection is an API token for one Hetzner project. Radar
                 encrypts it so only the snipe worker can read it, and never

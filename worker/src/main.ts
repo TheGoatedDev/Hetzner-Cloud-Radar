@@ -83,7 +83,15 @@ while (!stopping) {
             radar,
             hcloudFor,
             state,
-            notify: sendNotice,
+            notify: async (notice) => {
+                // Per-user snipe outcomes; the tick event below stays the fleet view.
+                await captureServer(
+                    `snipe_${notice.kind}`,
+                    { snipe_id: notice.snipeId, candidate: notice.candidate },
+                    notice.userId,
+                );
+                await sendNotice(notice);
+            },
         });
         const rateLimit = radar.rateLimit();
         delay = nextDelay(INTERVAL_MS, rateLimit);

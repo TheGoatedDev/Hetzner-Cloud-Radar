@@ -3,6 +3,8 @@ import { PostHog } from "posthog-node";
 export async function captureServer(
     event: string,
     properties?: Record<string, unknown>,
+    // Signed-in user id ties server events to the same person posthog-js identifies.
+    distinctId = "server",
 ) {
     const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
     if (!token) return;
@@ -16,7 +18,7 @@ export async function captureServer(
 
     try {
         ph.capture({
-            distinctId: "server",
+            distinctId,
             event,
             properties: { ...properties, $lib: "posthog-node" },
         });
