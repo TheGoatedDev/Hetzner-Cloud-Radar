@@ -25,4 +25,12 @@ describe("SnipeActions", () => {
             'Switch to dry run<span class="sr-only"> for web</span>',
         );
     });
+
+    it("confirms going live in a modal dialog named for the snipe", () => {
+        const html = render("watching", true);
+        expect(html).toContain('aria-haspopup="dialog"');
+        expect(html).toMatch(/<dialog[^>]*aria-labelledby="[^"]+"/);
+        expect(html).toContain("Go live with web?");
+        expect(render("watching", false)).not.toContain("<dialog");
+    });
 });
