@@ -51,3 +51,7 @@ export function worstCaseHourly(
     if (known.length === 0) return null;
     return Math.max(...known) * count;
 }
+
+/** Prefilled new-snipe URL for one type in one datacentre. */
+export const snipeHref = (type: string, dc: string) =>
+    `/snipes/new?target=${encodeURIComponent(`${type.toLowerCase()}@${dc.toLowerCase()}`)}`;

@@ -14,6 +14,7 @@ import { DC_META, DCS, STOCK } from "@/lib/schema";
 import { DispatchList } from "../../_components/dispatch-list";
 import { PageFrame } from "../../_components/page-frame";
 import { SectionHeader } from "../../_components/section-header";
+import { SnipeThisLink } from "../../_components/snipe-this-link";
 import { StockGlyph } from "../../_components/stock-glyph";
 import { AvailabilityCalendar } from "./_components/availability-calendar";
 
@@ -192,6 +193,15 @@ function Datacentres({ detail }: { detail: ServerDetail }) {
                                         >
                                             {STOCK[stock].label}
                                         </span>
+                                    </span>
+                                    <span className="block">
+                                        <SnipeThisLink
+                                            type={detail.code}
+                                            dc={dc}
+                                            stock={stock}
+                                            source="server_page"
+                                            className="inline-flex min-h-11 items-center font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
+                                        />
                                     </span>
                                 </td>
                                 <td className="px-2 py-2 text-right text-ink">
