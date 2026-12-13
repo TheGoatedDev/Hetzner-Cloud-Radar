@@ -23,6 +23,8 @@ export function SnipeActions({
     const [error, setError] = useState<string | null>(null);
 
     if (status === "cancelled" || status === "fulfilled") return null;
+    // Dry run and live only matter while the worker runs the snipe.
+    const running = status === "checking" || status === "watching";
 
     async function send(body: Record<string, unknown>) {
         setBusy(true);
@@ -58,7 +60,7 @@ export function SnipeActions({
                         Check again
                     </button>
                 ) : null}
-                {dryRun ? (
+                {!running ? null : dryRun ? (
                     <button
                         type="button"
                         disabled={busy}

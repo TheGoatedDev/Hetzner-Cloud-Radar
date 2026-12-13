@@ -131,7 +131,7 @@ export async function listEvents(snipeIds: string[], db?: Db) {
         .select()
         .from(hostedSnipeEvents)
         .where(inArray(hostedSnipeEvents.snipeId, snipeIds))
-        .orderBy(desc(hostedSnipeEvents.at))
+        .orderBy(desc(hostedSnipeEvents.at), desc(hostedSnipeEvents.id))
         .limit(200);
 }
 

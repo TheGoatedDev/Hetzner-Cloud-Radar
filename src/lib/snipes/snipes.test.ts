@@ -149,3 +149,23 @@ describe("form helpers", () => {
         expect(worstCaseHourly({}, ["cx23@fsn1"], 1)).toBeNull();
     });
 });
+
+describe("listEvents", () => {
+    it("lists events from the same instant newest first", async () => {
+        const { hostedSnipeEvents } = await import("../db/schema");
+        const { listEvents } = await import("./snipes");
+        const r = await createSnipe("u1", input(), db);
+        if (!r.ok) throw new Error(r.error);
+        const at = "2026-12-13T17:23:57.000Z";
+        for (const kind of ["sighting", "claim", "fulfilled"] as const) {
+            await db
+                .insert(hostedSnipeEvents)
+                .values({ snipeId: r.id, kind, at });
+        }
+        expect((await listEvents([r.id], db)).map((e) => e.kind)).toEqual([
+            "fulfilled",
+            "claim",
+            "sighting",
+        ]);
+    });
+});
