@@ -10,9 +10,17 @@ import {
     getServerDetail,
     type ServerDetail,
 } from "@/lib/availability/server-detail";
-import { DC_META, DCS, STOCK } from "@/lib/schema";
+import { DC_META, DCS, type DcCode, STOCK } from "@/lib/schema";
+import { snipeHref } from "@/lib/snipes/form";
 import { DispatchList } from "../../_components/dispatch-list";
 import { PageFrame } from "../../_components/page-frame";
+import {
+    type Fact,
+    PageGrid,
+    PageHead,
+    RailPanel,
+    RailPlate,
+} from "../../_components/page-layout";
 import { SectionHeader } from "../../_components/section-header";
 import { SnipeThisLink } from "../../_components/snipe-this-link";
 import { StockGlyph } from "../../_components/stock-glyph";
@@ -79,241 +87,261 @@ function formatDay(iso: string | null) {
     return iso ? iso.slice(0, 10) : "—";
 }
 
-function Section({
-    title,
-    kicker,
-    blurb,
-    children,
-}: {
-    title: string;
-    kicker: string;
-    blurb?: string;
-    children: ReactNode;
-}) {
-    return (
-        <section className="flex flex-col gap-4 pt-12">
-            <SectionHeader kicker={kicker} title={title} blurb={blurb} />
-            {children}
-        </section>
-    );
+function duration(ms: number) {
+    return ms > 0 ? formatDuration(new Date(0), new Date(ms)) : "—";
 }
 
 function Specs({ detail }: { detail: ServerDetail }) {
-    const rows: [string, ReactNode][] = [
-        ["vCPU", detail.cores],
-        ["Memory", `${detail.memoryGb} GB`],
-        ["Disk", `${detail.diskGb} GB`],
-        ["Architecture", detail.architecture],
-        ["CPU", titleCase(detail.details.cpuType)],
-        ["Storage", titleCase(detail.details.storageType)],
-        ["Family", `${detail.family.label} · ${detail.family.kicker}`],
+    const rows: [string, ReactNode, boolean][] = [
+        ["vCPU", detail.cores, true],
+        ["Memory", `${detail.memoryGb} GB`, true],
+        ["Disk", `${detail.diskGb} GB`, true],
+        ["Architecture", detail.architecture, true],
+        ["CPU", titleCase(detail.details.cpuType), false],
+        ["Storage", titleCase(detail.details.storageType), false],
+        [
+            "Family",
+            <>
+                <span className="font-mono font-semibold">
+                    {detail.family.label}
+                </span>{" "}
+                {detail.family.kicker}
+            </>,
+            false,
+        ],
     ];
-
     return (
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
-            {rows.map(([label, value]) => (
-                <div key={label} className="flex flex-col gap-1">
-                    <dt className="text-xs text-ink-faint">{label}</dt>
-                    <dd className="text-sm text-ink tabular-nums">{value}</dd>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+            {rows.map(([label, value, mono]) => (
+                <div key={label} className="contents">
+                    <dt className="self-baseline text-xs text-ink-soft">
+                        {label}
+                    </dt>
+                    <dd
+                        className={`text-sm text-ink ${mono ? "font-mono font-semibold" : ""}`}
+                    >
+                        {value}
+                    </dd>
                 </div>
             ))}
         </dl>
     );
 }
 
-function Datacentres({ detail }: { detail: ServerDetail }) {
+function Plate({ dc, soldPct }: { dc: DcCode; soldPct: number | null }) {
     return (
-        <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm tabular-nums">
-                <caption className="sr-only">
-                    {detail.code} status and price per datacentre
-                </caption>
-                <thead>
-                    <tr className="text-xs text-ink-faint">
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-left font-medium"
-                        >
-                            Datacentre
-                        </th>
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-left font-medium"
-                        >
-                            Status
-                        </th>
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-right font-medium"
-                        >
-                            €/month
-                        </th>
-                        <th
-                            scope="col"
-                            className="hidden px-2 py-2 text-right font-medium sm:table-cell"
-                        >
-                            €/hour
-                        </th>
-                        <th
-                            scope="col"
-                            className="hidden px-2 py-2 text-right font-medium sm:table-cell"
-                        >
-                            Traffic
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {detail.dcs.map((dc, i) => {
-                        const { stock } = detail.current[dc];
-                        const price = detail.details.prices[dc];
-                        return (
-                            <tr
-                                key={dc}
-                                className={
-                                    i > 0 ? "border-t border-hairline" : ""
-                                }
-                            >
-                                <th
-                                    scope="row"
-                                    className="px-2 py-2 text-left font-medium text-ink"
-                                >
-                                    <span className="tracking-[0.08em]">
-                                        {dc}
-                                    </span>
-                                    <span className="block text-xs font-normal text-ink-faint">
-                                        {DC_META[dc].city},{" "}
-                                        {DC_META[dc].country}
-                                    </span>
-                                </th>
-                                <td className="px-2 py-2">
-                                    <span className="inline-flex items-baseline gap-2">
-                                        <StockGlyph stock={stock} />
+        <div
+            className="plate relative flex flex-col gap-1 border border-hairline-strong bg-plate px-2 pt-1.5 pb-1"
+            title={`${DC_META[dc].city}, ${DC_META[dc].country}`}
+        >
+            <span className="text-center font-mono text-sm font-semibold tracking-[0.08em] text-ink">
+                {dc}
+            </span>
+            <span aria-hidden className="block h-1 w-full bg-hairline-strong">
+                <span
+                    className="block h-1 bg-down"
+                    style={{ width: `${soldPct ?? 0}%` }}
+                />
+            </span>
+            <span className="truncate text-center text-xs font-normal text-ink-faint">
+                {DC_META[dc].city}
+            </span>
+            <span className="sr-only">
+                , {DC_META[dc].country}.{" "}
+                {soldPct === null
+                    ? "No offered time in the last 60 days."
+                    : `Sold out ${soldPct}% of the last 60 days.`}
+            </span>
+        </div>
+    );
+}
+
+const CELL = "h-8 border-b border-hairline px-1 text-center";
+const ROW_HEAD =
+    "whitespace-nowrap border-b border-hairline pr-3 text-left text-xs font-normal text-ink-soft";
+const GROUP = "border-t border-t-hairline-strong";
+
+/** One table: datacentre plates as column heads; current state, price and 60-day stats as rows. */
+function DcMatrix({ detail }: { detail: ServerDetail }) {
+    const stats = new Map(detail.stats.map((row) => [row.dc, row]));
+    const availablePct = (dc: DcCode) => stats.get(dc)?.availablePct ?? null;
+    const anySoldOut = detail.dcs.some(
+        (dc) => detail.current[dc].stock === "sold-out",
+    );
+    const rows: [string, (dc: DcCode) => ReactNode, boolean?][] = [
+        ["€ / month", (dc) => detail.details.prices[dc]?.monthly ?? "—", true],
+        ["€ / hour", (dc) => detail.details.prices[dc]?.hourly ?? "—"],
+        [
+            "Traffic",
+            (dc) => {
+                const tb = detail.details.prices[dc]?.includedTrafficTb;
+                return tb ? `${tb} TB` : "—";
+            },
+        ],
+        [
+            "Available, 60 d",
+            (dc) => {
+                const pct = availablePct(dc);
+                return pct === null ? "—" : `${pct}%`;
+            },
+            true,
+        ],
+        [
+            "Sell-outs",
+            (dc) => {
+                const row = stats.get(dc);
+                if (!row) return "—";
+                return (
+                    <>
+                        {row.soldOutRuns}
+                        {row.soldOutNow ? (
+                            <span className="font-sans font-normal text-down">
+                                {" "}
+                                · now
+                            </span>
+                        ) : null}
+                    </>
+                );
+            },
+        ],
+        ["Longest", (dc) => duration(stats.get(dc)?.longestSoldOutMs ?? 0)],
+        ["Average", (dc) => duration(stats.get(dc)?.avgSoldOutMs ?? 0)],
+        ["Last change", (dc) => formatDay(stats.get(dc)?.lastChangeAt ?? null)],
+    ];
+
+    return (
+        <div className="flex flex-col gap-2">
+            <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                <table
+                    className="w-full table-fixed border-collapse text-sm tabular-nums"
+                    style={{ minWidth: `${120 + detail.dcs.length * 84}px` }}
+                >
+                    <caption className="sr-only">
+                        {detail.code} status, price and 60-day statistics per
+                        datacentre
+                    </caption>
+                    <colgroup>
+                        <col className="w-[120px] sm:w-[132px]" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td />
+                            {detail.dcs.map((dc) => {
+                                const pct = availablePct(dc);
+                                return (
+                                    <th
+                                        key={dc}
+                                        scope="col"
+                                        className="px-0.5 pb-2 align-bottom"
+                                    >
+                                        <Plate
+                                            dc={dc}
+                                            soldPct={
+                                                pct === null ? null : 100 - pct
+                                            }
+                                        />
+                                    </th>
+                                );
+                            })}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row" className={ROW_HEAD}>
+                                Status
+                            </th>
+                            {detail.dcs.map((dc) => {
+                                const { stock } = detail.current[dc];
+                                return (
+                                    <td
+                                        key={dc}
+                                        className={`${CELL} text-xs font-medium ${
+                                            stock === "sold-out"
+                                                ? "border-b-down-edge bg-down-fill"
+                                                : ""
+                                        }`}
+                                    >
                                         <span
-                                            className={STOCK[stock].textClass}
+                                            className={`inline-flex items-baseline gap-1.5 whitespace-nowrap ${STOCK[stock].textClass}`}
                                         >
+                                            <StockGlyph
+                                                stock={stock}
+                                                className="glyph"
+                                            />
                                             {STOCK[stock].label}
                                         </span>
-                                    </span>
-                                    <span className="block">
+                                    </td>
+                                );
+                            })}
+                        </tr>
+                        {anySoldOut ? (
+                            <tr>
+                                <td className="h-11 border-b border-hairline" />
+                                {detail.dcs.map((dc) => (
+                                    <td
+                                        key={dc}
+                                        className="h-11 border-b border-hairline px-1 text-center"
+                                    >
                                         <SnipeThisLink
                                             type={detail.code}
                                             dc={dc}
-                                            stock={stock}
+                                            stock={detail.current[dc].stock}
                                             source="server_page"
-                                            className="inline-flex min-h-11 items-center font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
+                                            className="inline-flex min-h-8 items-center bg-accent px-3 text-xs font-bold whitespace-nowrap text-on-accent transition-colors hover:bg-accent-deep"
                                         />
-                                    </span>
-                                </td>
-                                <td className="px-2 py-2 text-right text-ink">
-                                    {price?.monthly ?? "—"}
-                                </td>
-                                <td className="hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
-                                    {price?.hourly ?? "—"}
-                                </td>
-                                <td className="hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
-                                    {price?.includedTrafficTb
-                                        ? `${price.includedTrafficTb} TB`
-                                        : "—"}
-                                </td>
+                                    </td>
+                                ))}
                             </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                        ) : null}
+                        {rows.map(([label, value, groupStart]) => (
+                            <tr key={label}>
+                                <th
+                                    scope="row"
+                                    className={`${ROW_HEAD} ${groupStart ? GROUP : ""}`}
+                                >
+                                    {label}
+                                </th>
+                                {detail.dcs.map((dc) => (
+                                    <td
+                                        key={dc}
+                                        className={`${CELL} font-mono font-semibold text-ink ${groupStart ? GROUP : ""}`}
+                                    >
+                                        {value(dc)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p className="text-xs text-ink-faint">
+                Gauge on each plate: share of the last 60 days sold out while
+                offered. Prices are gross list prices from the Hetzner Cloud
+                API. Dates are UTC.
+                {detail.dcs.length < DCS.length
+                    ? ` Datacentres where ${detail.code} has not been offered in the last 60 days are hidden.`
+                    : ""}
+            </p>
         </div>
     );
 }
 
-function duration(ms: number) {
-    return ms > 0 ? formatDuration(new Date(0), new Date(ms)) : "—";
+function lowestMonthly(detail: ServerDetail) {
+    const prices = detail.dcs
+        .map((dc) =>
+            Number.parseFloat(detail.details.prices[dc]?.monthly ?? ""),
+        )
+        .filter((n) => Number.isFinite(n));
+    return prices.length ? `€${Math.min(...prices).toFixed(2)}` : null;
 }
 
-function Stats({ detail }: { detail: ServerDetail }) {
-    return (
-        <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm tabular-nums">
-                <caption className="sr-only">
-                    {detail.code} availability statistics per datacentre, last
-                    60 days
-                </caption>
-                <thead>
-                    <tr className="text-xs text-ink-faint">
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-left font-medium"
-                        >
-                            Datacentre
-                        </th>
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-right font-medium"
-                        >
-                            Available
-                        </th>
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-right font-medium"
-                        >
-                            Sell-outs
-                        </th>
-                        <th
-                            scope="col"
-                            className="hidden px-2 py-2 text-right font-medium sm:table-cell"
-                        >
-                            Longest
-                        </th>
-                        <th
-                            scope="col"
-                            className="hidden px-2 py-2 text-right font-medium sm:table-cell"
-                        >
-                            Average
-                        </th>
-                        <th
-                            scope="col"
-                            className="px-2 py-2 text-right font-medium"
-                        >
-                            Last change
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {detail.stats.map((row, i) => (
-                        <tr
-                            key={row.dc}
-                            className={i > 0 ? "border-t border-hairline" : ""}
-                        >
-                            <th
-                                scope="row"
-                                className="px-2 py-2 text-left font-medium tracking-[0.08em] text-ink"
-                            >
-                                {row.dc}
-                            </th>
-                            <td className="px-2 py-2 text-right text-ink">
-                                {row.availablePct === null
-                                    ? "—"
-                                    : `${row.availablePct}%`}
-                            </td>
-                            <td className="px-2 py-2 text-right text-ink">
-                                {row.soldOutRuns}
-                                {row.soldOutNow ? (
-                                    <span className="text-down"> · now</span>
-                                ) : null}
-                            </td>
-                            <td className="hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
-                                {duration(row.longestSoldOutMs)}
-                            </td>
-                            <td className="hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
-                                {duration(row.avgSoldOutMs)}
-                            </td>
-                            <td className="px-2 py-2 text-right text-ink-soft">
-                                {formatDay(row.lastChangeAt)}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
+function meanAvailable(detail: ServerDetail) {
+    const pcts = detail.stats
+        .map((row) => row.availablePct)
+        .filter((n): n is number => n !== null);
+    return pcts.length
+        ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%`
+        : null;
 }
 
 export default async function ServerPage({
@@ -326,6 +354,28 @@ export default async function ServerPage({
     if (!detail) notFound();
 
     const { deprecation } = detail.details;
+    const soldOutDcs = detail.dcs.filter(
+        (dc) => detail.current[dc].stock === "sold-out",
+    );
+    const lowest = lowestMonthly(detail);
+    const mean = meanAvailable(detail);
+    const facts: Fact[] = [
+        {
+            label: "Sold out now",
+            value: (
+                <>
+                    {soldOutDcs.length}
+                    <span className="text-sm font-normal text-ink-soft">
+                        {" "}
+                        / {detail.dcs.length}
+                    </span>
+                </>
+            ),
+            tone: soldOutDcs.length > 0 ? "text-down" : "text-ink",
+        },
+        ...(lowest ? [{ label: "Lowest per month", value: lowest }] : []),
+        ...(mean ? [{ label: "Available, 60 days", value: mean }] : []),
+    ];
 
     return (
         <PageFrame
@@ -335,17 +385,60 @@ export default async function ServerPage({
                     : "awaiting first poll"
             }
         >
-            <section className="flex flex-col gap-6 pt-10">
-                <SectionHeader
-                    as="h1"
-                    kicker={`${detail.family.label} · ${detail.family.kicker}`}
-                    title={detail.code}
-                    blurb={`${specLine(detail)}. Stock and price per Hetzner Cloud datacentre, with 60 days of observed history.`}
-                />
+            <PageHead title={detail.code} code facts={facts}>
+                <p>
+                    {specLine(detail)}, in the{" "}
+                    <span className="font-mono text-ink">
+                        {detail.family.label}
+                    </span>{" "}
+                    {detail.family.kicker} family. Stock and price in every
+                    datacentre that has offered it in the last 60 days.
+                </p>
+            </PageHead>
+            <PageGrid
+                rail={
+                    <>
+                        {soldOutDcs.length > 0 ? (
+                            <RailPlate title={`Snipe ${detail.code}`}>
+                                <p>
+                                    Sold out in{" "}
+                                    {new Intl.ListFormat("en-GB").format(
+                                        soldOutDcs,
+                                    )}
+                                    . Radar checks every 5 seconds and creates
+                                    it in your Hetzner project when one comes
+                                    back.
+                                </p>
+                                <a
+                                    href={snipeHref(detail.code, soldOutDcs[0])}
+                                    className="inline-flex min-h-10 items-center self-start bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep"
+                                >
+                                    Snipe it on Radar
+                                </a>
+                            </RailPlate>
+                        ) : null}
+                        <RailPanel title="Specification">
+                            <Specs detail={detail} />
+                        </RailPanel>
+                        <RailPanel title="Email dispatches">
+                            <p>
+                                Get a dispatch when {detail.family.label} types
+                                sell out or restock in the datacentres you pick.
+                            </p>
+                            <a
+                                href="/#subscribe"
+                                className="mt-1 inline-flex min-h-8 items-center self-start border border-hairline-strong px-3 text-xs text-ink transition-colors hover:border-accent hover:text-accent"
+                            >
+                                Choose alerts
+                            </a>
+                        </RailPanel>
+                    </>
+                }
+            >
                 {deprecation ? (
                     <p
                         role="note"
-                        className="border-l-2 border-accent pl-3 font-sans text-base text-ink"
+                        className="mb-8 border border-hairline-strong bg-paper-raised px-4 py-3 text-sm text-ink"
                     >
                         Hetzner has deprecated {detail.code}
                         {deprecation.announced
@@ -357,47 +450,35 @@ export default async function ServerPage({
                             : ""}
                     </p>
                 ) : null}
-                <Specs detail={detail} />
-            </section>
-
-            <Section
-                kicker="Right now"
-                title="Datacentres"
-                blurb={`Current stock and gross list price, as returned by the Hetzner Cloud API.${
-                    detail.dcs.length < DCS.length
-                        ? ` Datacentres where ${detail.code} has not been offered in the last 60 days are hidden.`
-                        : ""
-                }`}
-            >
-                <Datacentres detail={detail} />
-            </Section>
-
-            <Section
-                kicker="Last 60 days"
-                title="Daily availability"
-                blurb="One cell per UTC day in each datacentre, from every poll that day."
-            >
-                <AvailabilityCalendar rows={detail.calendar} />
-            </Section>
-
-            <Section
-                kicker="Last 60 days"
-                title="Stock statistics"
-                blurb="Available is the share of time the server could be ordered while Hetzner offered it there. Sell-outs counts separate sold-out runs; longest and average are their lengths."
-            >
-                <Stats detail={detail} />
-            </Section>
-
-            <Section
-                kicker="Last 60 days"
-                title="Stock changes"
-                blurb={`Sold-out, restock and rollout dispatches for ${detail.code}.`}
-            >
-                <DispatchList
-                    events={detail.events}
-                    emptyMessage={`No stock changes for ${detail.code} in the last 60 days.`}
-                />
-            </Section>
+                <div className="flex flex-col gap-12">
+                    <section className="flex flex-col gap-3">
+                        <SectionHeader
+                            title="Datacentres"
+                            meta="Right now · last 60 days"
+                        />
+                        <DcMatrix detail={detail} />
+                    </section>
+                    <section className="flex flex-col gap-4">
+                        <SectionHeader
+                            title="Daily availability"
+                            meta="UTC days"
+                            blurb="One cell per UTC day in each datacentre, from every poll that day."
+                        />
+                        <AvailabilityCalendar rows={detail.calendar} />
+                    </section>
+                    <section className="flex flex-col gap-3">
+                        <SectionHeader
+                            title="Stock changes"
+                            meta={`Last 60 days · ${detail.events.length}`}
+                            blurb={`Sold-out, restock and rollout dispatches for ${detail.code}.`}
+                        />
+                        <DispatchList
+                            events={detail.events}
+                            emptyMessage={`No stock changes for ${detail.code} in the last 60 days.`}
+                        />
+                    </section>
+                </div>
+            </PageGrid>
         </PageFrame>
     );
 }
