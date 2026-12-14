@@ -11,6 +11,7 @@ import {
     type Stock,
     type StockEvent,
 } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site";
 
 const HOME_TITLE = "Hetzner Cloud availability · live stock by datacentre";
 const HOME_DESCRIPTION =
@@ -287,5 +288,45 @@ export function renderServerMd(detail: ServerDetail, observedAt: string) {
             `No stock changes for ${detail.code} in the last 60 days.`,
         ),
         "",
+    ].join("\n");
+}
+
+function stockSummary(stock: Family["types"][number]["stock"]) {
+    const parts = (["available", "limited", "sold-out"] as const)
+        .map((state) => {
+            const dcs = DCS.filter((dc) => stock[dc] === state);
+            return dcs.length ? `${stockLabel(state)}: ${dcs.join(", ")}` : "";
+        })
+        .filter(Boolean);
+    return parts.length ? parts.join(". ") : "Not offered anywhere";
+}
+
+// llms.txt index (https://llmstxt.org): links point at the markdown variants.
+export function renderLlmsTxt(data: AvailabilityReadModel) {
+    return [
+        `# Hetzner Cloud Radar`,
+        "",
+        `> ${HOME_DESCRIPTION}`,
+        "",
+        `Observed: ${data.observedAt} · poll every ${data.pollCadence}. Right now: ${data.topLine.line}`,
+        "",
+        "Every HTML page below also returns markdown when requested with `Accept: text/markdown`. Not affiliated with Hetzner Online GmbH.",
+        "",
+        `## Pages`,
+        "",
+        `- [Live availability](${SITE_URL}/md): stock matrix for every server type and datacentre, plus recent dispatches`,
+        `- [Methodology](${SITE_URL}/md/methodology): what is polled, what each cell state means, what counts as a dispatch`,
+        `- [Dispatches](${SITE_URL}/md/dispatches): archive of sold-out, restock and rollout events`,
+        `- [Atom feed](${SITE_URL}/feed.atom): the same dispatches as a feed`,
+        "",
+        ...data.families.flatMap((family) => [
+            `## ${family.label} servers (${family.kicker})`,
+            "",
+            ...family.types.map(
+                (t) =>
+                    `- [${t.code}](${SITE_URL}/md/servers/${t.code.toLowerCase()}): ${t.cores} vCPU, ${t.ram} GB RAM, ${t.disk} GB disk. ${stockSummary(t.stock)}`,
+            ),
+            "",
+        ]),
     ].join("\n");
 }
