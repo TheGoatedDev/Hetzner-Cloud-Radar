@@ -11,6 +11,7 @@ import {
     type Stock,
     type StockEvent,
 } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site";
 
 const HOME_TITLE = "Hetzner Cloud availability · live stock by datacentre";
 const HOME_DESCRIPTION =
@@ -288,4 +289,59 @@ export function renderServerMd(detail: ServerDetail, observedAt: string) {
         ),
         "",
     ].join("\n");
+}
+
+function stockSummary(stock: Family["types"][number]["stock"]) {
+    const parts = (["available", "limited", "sold-out"] as const)
+        .map((state) => {
+            const dcs = DCS.filter((dc) => stock[dc] === state);
+            return dcs.length ? `${stockLabel(state)}: ${dcs.join(", ")}` : "";
+        })
+        .filter(Boolean);
+    return parts.length ? parts.join(". ") : "Not offered anywhere";
+}
+
+// llms.txt index (https://llmstxt.org): links point at the markdown variants.
+export function renderLlmsTxt(data: AvailabilityReadModel) {
+    return [
+        `# Hetzner Cloud Radar`,
+        "",
+        `> ${HOME_DESCRIPTION}`,
+        "",
+        `Observed: ${data.observedAt} · poll every ${data.pollCadence}. Right now: ${data.topLine.line}`,
+        "",
+        `Every HTML page below also returns markdown when requested with \`Accept: text/markdown\`. [llms-full.txt](${SITE_URL}/llms-full.txt) has every page in one file. Not affiliated with Hetzner Online GmbH.`,
+        "",
+        `## Pages`,
+        "",
+        `- [Live availability](${SITE_URL}/md): stock matrix for every server type and datacentre, plus recent dispatches`,
+        `- [Methodology](${SITE_URL}/md/methodology): what is polled, what each cell state means, what counts as a dispatch`,
+        `- [Dispatches](${SITE_URL}/md/dispatches): archive of sold-out, restock and rollout events`,
+        `- [Atom feed](${SITE_URL}/feed.atom): the same dispatches as a feed`,
+        "",
+        `## Get a sold-out server`,
+        "",
+        "Radar can create a Hetzner Cloud server for you the moment a sold-out type comes back in stock.",
+        "",
+        `- [Hosted snipes](${SITE_URL}/snipes): sign in, connect a Hetzner Cloud API token, and Radar creates the server in your project when stock returns. Start one from any sold-out cell with “Snipe this”.`,
+        "- [Self-hosted hcloud-snipe](https://github.com/TheGoatedDev/hcloud-snipe): open-source (MIT) Docker image that polls the Hetzner Cloud API and creates servers from a manifest of ranked type/location fallbacks, with alerts to Discord, Slack, Telegram, ntfy, email or webhooks.",
+        "",
+        ...data.families.flatMap((family) => [
+            `## ${family.label} servers (${family.kicker})`,
+            "",
+            ...family.types.map(
+                (t) =>
+                    `- [${t.code}](${SITE_URL}/md/servers/${t.code.toLowerCase()}): ${t.cores} vCPU, ${t.ram} GB RAM, ${t.disk} GB disk. ${stockSummary(t.stock)}`,
+            ),
+            "",
+        ]),
+    ].join("\n");
+}
+
+/** Joins rendered markdown pages into one llms-full.txt, dropping each page's frontmatter. */
+export function renderLlmsFullTxt(pages: string[]) {
+    return pages
+        .map((md) => md.replace(/^---\n[\s\S]*?\n---\n/u, "").trim())
+        .join("\n\n---\n\n")
+        .concat("\n");
 }
