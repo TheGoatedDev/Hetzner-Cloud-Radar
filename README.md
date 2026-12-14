@@ -91,7 +91,7 @@ signed-in users 5-minute presigned download links; the bucket itself stays priva
 | Styling | Tailwind CSS v4 |
 | Email | Resend Contacts, Segments, Topics |
 | Abuse / analytics | Cloudflare Turnstile, PostHog |
-| Tooling | pnpm, Biome, Husky, commitlint |
+| Tooling | pnpm (catalog, exact pins, syncpack), Biome, typos, Husky, commitlint, Vitest, Playwright |
 | Hosting | Vercel (Git deploys + Cron) |
 
 ## Quickstart

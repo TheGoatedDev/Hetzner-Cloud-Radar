@@ -1,0 +1,6 @@
+[default.extend-words]
+# Hetzner datacenter codes (HEL1, hel1-dc2)
+hel = "hel"
+
+[files]
+extend-exclude = ["pnpm-lock.yaml"]
