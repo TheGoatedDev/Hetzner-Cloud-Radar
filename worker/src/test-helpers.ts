@@ -1,5 +1,7 @@
 // Test only: a database with one user, connection and snipe, plus sealing keys.
 
+import "./bun-serve-shim";
+
 import { createHcloud } from "hcloud-snipe";
 import { startFakeHcloud } from "hcloud-snipe/testing";
 import { hetznerConnections } from "../../src/lib/db/schema";

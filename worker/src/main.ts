@@ -1,4 +1,6 @@
 // Hosted snipe worker. Run exactly one replica: two would race on Claim counts.
+
+import { setTimeout as sleep } from "node:timers/promises";
 import { drizzle } from "drizzle-orm/postgres-js";
 import {
     createHcloud,
@@ -130,7 +132,7 @@ while (!stopping) {
             console.error(`tick failed: ${describe(error)}`);
         }
     }
-    await Bun.sleep(Math.max(0, delay - (Date.now() - started)));
+    await sleep(Math.max(0, delay - (Date.now() - started)));
 }
 await Promise.allSettled(pendingCaptures);
 process.exit(0);

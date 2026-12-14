@@ -1,0 +1,10 @@
+{
+    "semverGroups": [
+        {
+            "label": "Exact versions",
+            "range": "",
+            "dependencies": ["**"],
+            "packages": ["**"]
+        }
+    ]
+}

@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
+import { afterEach, describe, expect, test } from "vitest";
 import { reconnect } from "../../src/lib/connections/connections";
 import { hetznerConnections, hostedSnipes } from "../../src/lib/db/schema";
 import { updateSnipe } from "../../src/lib/snipes/snipes";
