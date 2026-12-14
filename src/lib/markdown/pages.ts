@@ -310,7 +310,7 @@ export function renderLlmsTxt(data: AvailabilityReadModel) {
         "",
         `Observed: ${data.observedAt} · poll every ${data.pollCadence}. Right now: ${data.topLine.line}`,
         "",
-        "Every HTML page below also returns markdown when requested with `Accept: text/markdown`. Not affiliated with Hetzner Online GmbH.",
+        `Every HTML page below also returns markdown when requested with \`Accept: text/markdown\`. [llms-full.txt](${SITE_URL}/llms-full.txt) has every page in one file. Not affiliated with Hetzner Online GmbH.`,
         "",
         `## Pages`,
         "",
@@ -336,4 +336,12 @@ export function renderLlmsTxt(data: AvailabilityReadModel) {
             "",
         ]),
     ].join("\n");
+}
+
+/** Joins rendered markdown pages into one llms-full.txt, dropping each page's frontmatter. */
+export function renderLlmsFullTxt(pages: string[]) {
+    return pages
+        .map((md) => md.replace(/^---\n[\s\S]*?\n---\n/u, "").trim())
+        .join("\n\n---\n\n")
+        .concat("\n");
 }

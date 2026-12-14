@@ -6,7 +6,7 @@ import {
     type ServerDetail,
 } from "@/lib/availability/server-detail";
 import { DCS, type Stock } from "@/lib/schema";
-import { renderLlmsTxt, renderServerMd } from "./pages";
+import { renderLlmsFullTxt, renderLlmsTxt, renderServerMd } from "./pages";
 
 const start = new Date("2026-01-01T00:00:00Z");
 const end = new Date("2026-03-01T00:00:00Z");
@@ -137,6 +137,14 @@ describe("renderLlmsTxt", () => {
         );
         expect(txt).toContain(
             "/md/servers/cx99): 1 vCPU, 1 GB RAM, 1 GB disk. Not offered anywhere",
+        );
+    });
+});
+
+describe("renderLlmsFullTxt", () => {
+    it("drops frontmatter and separates pages", () => {
+        expect(renderLlmsFullTxt(["---\ntitle: A\n---\n# A\n", "# B\n"])).toBe(
+            "# A\n\n---\n\n# B\n",
         );
     });
 });
