@@ -1,5 +1,4 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import {
     type Candidate,
     candidateKey,
@@ -11,13 +10,13 @@ import {
     type Resolved,
     validate,
 } from "hcloud-snipe";
+import type { Db } from "../../src/lib/db/client";
 import * as schema from "../../src/lib/db/schema";
 import { tokenContext, userDataContext } from "../../src/lib/sealing/contexts";
 import { toManifest } from "../../src/lib/snipes/config";
 import { open, type SealingKeys } from "./open";
 
 const { hetznerConnections, hostedSnipeEvents, hostedSnipes } = schema;
-type Db = LibSQLDatabase<typeof schema>;
 type Row = typeof hostedSnipes.$inferSelect;
 type EventKind = (typeof schema.HOSTED_SNIPE_EVENT_KINDS)[number];
 

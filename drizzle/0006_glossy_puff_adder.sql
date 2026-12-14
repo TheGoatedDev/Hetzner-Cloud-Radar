@@ -1,1 +1,0 @@
-CREATE INDEX `hosted_snipes_connection_status_idx` ON `hosted_snipes` (`connection_id`,`status`);

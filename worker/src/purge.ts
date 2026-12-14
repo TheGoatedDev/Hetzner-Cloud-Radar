@@ -7,7 +7,7 @@ import {
     lt,
     notExists,
 } from "drizzle-orm";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
+import type { Db } from "../../src/lib/db/client";
 import * as schema from "../../src/lib/db/schema";
 
 const { hetznerConnections, hostedSnipes, user } = schema;
@@ -18,7 +18,7 @@ export const IDLE_PURGE_DAYS = 7;
  * IDLE_PURGE_DAYS. Returns the owners to tell.
  */
 export async function purgeIdleConnections(
-    db: LibSQLDatabase<typeof schema>,
+    db: Db,
     now = new Date(),
 ): Promise<{ id: string; name: string; email: string }[]> {
     const cutoff = new Date(

@@ -4,6 +4,7 @@ import {
     hetznerConnections,
     hostedSnipeEvents,
     hostedSnipes,
+    user,
 } from "@/lib/db/schema";
 import { userDataContext } from "@/lib/sealing/contexts";
 import { seal } from "@/lib/sealing/seal";
@@ -19,7 +20,8 @@ type Db = Awaited<ReturnType<typeof getDb>>;
 const CAP_ERROR = `You already have ${MAX_ACTIVE_SNIPES} active snipes. Cancel one first.`;
 
 /** True while the user holds fewer than MAX_ACTIVE_SNIPES slots. Used inside a single
- * INSERT/UPDATE so the check and the write are one atomic statement. */
+ * INSERT/UPDATE, run under `lockUser`: in Postgres (read committed) the statement
+ * alone is not enough, two concurrent ones would both see the last free slot. */
 const hasFreeSlot = (userId: string) => sql`(
     select count(*) from ${hostedSnipes}
     where ${hostedSnipes.userId} = ${userId}
@@ -28,6 +30,17 @@ const hasFreeSlot = (userId: string) => sql`(
         sql`, `,
     )})
 ) < ${MAX_ACTIVE_SNIPES}`;
+
+/** Serializes slot claims per user until the transaction ends. */
+const lockUser = (tx: Db, userId: string) =>
+    tx.execute(
+        sql`select 1 from ${user} where ${user.id} = ${userId} for update`,
+    );
+
+/** Rows a `returning` statement gave back: postgres-js returns the rows, PGlite (tests) wraps them in { rows }. */
+const returnedRows = (result: unknown) =>
+    (Array.isArray(result) ? result : (result as { rows: unknown[] }).rows)
+        .length;
 
 export async function createSnipe(
     userId: string,
@@ -82,14 +95,18 @@ export async function createSnipe(
         : null;
 
     const now = new Date().toISOString();
-    const inserted = await conn.run(sql`
+    const inserted = await conn.transaction(async (tx) => {
+        await lockUser(tx, userId);
+        return tx.execute(sql`
         insert into ${hostedSnipes} (id, user_id, connection_id, name, count, config,
             sealed_user_data, dry_run, status, created_at, updated_at)
-        select ${id}, ${userId}, ${input.connectionId}, ${input.name}, ${input.count},
-            ${JSON.stringify({ target: input.target, server })}, ${sealedUserData},
-            ${input.dryRun ? 1 : 0}, 'checking', ${now}, ${now}
-        where ${hasFreeSlot(userId)}`);
-    const created = inserted.rowsAffected === 1;
+        select ${id}, ${userId}, ${input.connectionId}, ${input.name}, ${input.count}::integer,
+            ${JSON.stringify({ target: input.target, server })}::jsonb, ${sealedUserData},
+            ${input.dryRun}::boolean, 'checking', ${now}, ${now}
+        where ${hasFreeSlot(userId)}
+        returning id`);
+    });
+    const created = returnedRows(inserted) === 1;
     if (!created) return { ok: false, error: CAP_ERROR };
     return { ok: true, id };
 }
@@ -172,12 +189,16 @@ export async function updateSnipe(
             };
         }
         // Paused already holds a slot; invalid does not, so retrying it needs a free one.
-        const updated = await conn.run(sql`
+        const updated = await conn.transaction(async (tx) => {
+            await lockUser(tx, userId);
+            return tx.execute(sql`
             update ${hostedSnipes}
             set status = 'checking', status_reason = null, updated_at = ${now}
             where id = ${id} and user_id = ${userId}
-            and (status = 'paused' or (status = 'invalid' and ${hasFreeSlot(userId)}))`);
-        const resumed = updated.rowsAffected === 1;
+            and (status = 'paused' or (status = 'invalid' and ${hasFreeSlot(userId)}))
+            returning id`);
+        });
+        const resumed = returnedRows(updated) === 1;
         if (!resumed) return { ok: false, status: 409, error: CAP_ERROR };
         return { ok: true };
     }

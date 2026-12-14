@@ -1,54 +1,12 @@
 {
     "version": "7",
-    "dialect": "sqlite",
+    "dialect": "postgresql",
     "entries": [
         {
             "idx": 0,
-            "version": "6",
-            "when": 1788011111257,
-            "tag": "0000_fixed_loki",
-            "breakpoints": true
-        },
-        {
-            "idx": 1,
-            "version": "6",
-            "when": 1788013966824,
-            "tag": "0001_third_spot",
-            "breakpoints": true
-        },
-        {
-            "idx": 2,
-            "version": "6",
-            "when": 1791748114925,
-            "tag": "0002_lonely_proteus",
-            "breakpoints": true
-        },
-        {
-            "idx": 3,
-            "version": "6",
-            "when": 1797181446312,
-            "tag": "0003_dazzling_kulan_gath",
-            "breakpoints": true
-        },
-        {
-            "idx": 4,
-            "version": "6",
-            "when": 1797181546188,
-            "tag": "0004_mixed_winter_soldier",
-            "breakpoints": true
-        },
-        {
-            "idx": 5,
-            "version": "6",
-            "when": 1797181662725,
-            "tag": "0005_lean_korg",
-            "breakpoints": true
-        },
-        {
-            "idx": 6,
-            "version": "6",
-            "when": 1797187927588,
-            "tag": "0006_glossy_puff_adder",
+            "version": "7",
+            "when": 1797252706859,
+            "tag": "0000_baseline",
             "breakpoints": true
         }
     ]

@@ -1,12 +1,16 @@
 import {
+    bigint,
+    boolean,
     index,
     integer,
+    jsonb,
+    pgTable,
     primaryKey,
-    sqliteTable,
     text,
-} from "drizzle-orm/sqlite-core";
+    timestamp,
+} from "drizzle-orm/pg-core";
 
-export const pollRuns = sqliteTable("poll_runs", {
+export const pollRuns = pgTable("poll_runs", {
     id: text("id").primaryKey(),
     startedAt: text("started_at").notNull(),
     finishedAt: text("finished_at"),
@@ -15,21 +19,19 @@ export const pollRuns = sqliteTable("poll_runs", {
     errorMessage: text("error_message"),
 });
 
-export const serverTypes = sqliteTable("server_types", {
+export const serverTypes = pgTable("server_types", {
     code: text("code").primaryKey(),
-    hetznerId: integer("hetzner_id").notNull(),
+    hetznerId: bigint("hetzner_id", { mode: "number" }).notNull(),
     family: text("family").notNull(),
     cores: integer("cores").notNull(),
     memoryGb: integer("memory_gb").notNull(),
     diskGb: integer("disk_gb").notNull(),
     architecture: text("architecture").notNull(),
-    raw: text("raw", { mode: "json" })
-        .notNull()
-        .$type<Record<string, unknown>>(),
+    raw: jsonb("raw").notNull().$type<Record<string, unknown>>(),
 });
 
 // Families found by the daily discovery cron that are not in SERVER_FAMILY_META. Copy is editable in the DB.
-export const serverFamilies = sqliteTable("server_families", {
+export const serverFamilies = pgTable("server_families", {
     id: text("id").primaryKey(),
     label: text("label").notNull(),
     kicker: text("kicker").notNull(),
@@ -37,20 +39,18 @@ export const serverFamilies = sqliteTable("server_families", {
     discoveredAt: text("discovered_at").notNull(),
 });
 
-export const locations = sqliteTable("locations", {
+export const locations = pgTable("locations", {
     code: text("code").primaryKey(),
     apiName: text("api_name").notNull().unique(),
     city: text("city").notNull(),
     country: text("country").notNull(),
     networkZone: text("network_zone").notNull(),
-    raw: text("raw", { mode: "json" })
-        .notNull()
-        .$type<Record<string, unknown>>(),
+    raw: jsonb("raw").notNull().$type<Record<string, unknown>>(),
 });
 
 // ponytail: observations dropped — history uses stock_events + current only
 
-export const availabilityCurrent = sqliteTable(
+export const availabilityCurrent = pgTable(
     "availability_current",
     {
         serverTypeCode: text("server_type_code")
@@ -72,8 +72,8 @@ export const availabilityCurrent = sqliteTable(
                 "unknown",
             ],
         }).notNull(),
-        apiAvailable: integer("api_available", { mode: "boolean" }),
-        apiRecommended: integer("api_recommended", { mode: "boolean" }),
+        apiAvailable: boolean("api_available"),
+        apiRecommended: boolean("api_recommended"),
     },
     (table) => ({
         pk: primaryKey({
@@ -82,7 +82,7 @@ export const availabilityCurrent = sqliteTable(
     }),
 );
 
-export const dailyAvailabilityState = sqliteTable(
+export const dailyAvailabilityState = pgTable(
     "daily_availability_state",
     {
         dateUtc: text("date_utc").notNull(),
@@ -92,12 +92,8 @@ export const dailyAvailabilityState = sqliteTable(
         locationCode: text("location_code")
             .notNull()
             .references(() => locations.code),
-        sawAvailable: integer("saw_available", { mode: "boolean" })
-            .notNull()
-            .default(false),
-        sawSoldOut: integer("saw_sold_out", { mode: "boolean" })
-            .notNull()
-            .default(false),
+        sawAvailable: boolean("saw_available").notNull().default(false),
+        sawSoldOut: boolean("saw_sold_out").notNull().default(false),
         pollCount: integer("poll_count").notNull().default(0),
     },
     (table) => ({
@@ -107,7 +103,7 @@ export const dailyAvailabilityState = sqliteTable(
     }),
 );
 
-export const dailySupplyByFamily = sqliteTable(
+export const dailySupplyByFamily = pgTable(
     "daily_supply_by_family",
     {
         dateUtc: text("date_utc").notNull(),
@@ -121,7 +117,7 @@ export const dailySupplyByFamily = sqliteTable(
     }),
 );
 
-export const stockEvents = sqliteTable(
+export const stockEvents = pgTable(
     "stock_events",
     {
         id: text("id").primaryKey(),
@@ -148,7 +144,7 @@ export const stockEvents = sqliteTable(
     }),
 );
 
-export const marketingDispatchSends = sqliteTable("marketing_dispatch_sends", {
+export const marketingDispatchSends = pgTable("marketing_dispatch_sends", {
     dispatchId: text("dispatch_id").primaryKey(),
     eventState: text("event_state", {
         enum: ["ongoing-out", "resolved-restock", "ongoing-rollout"],
@@ -156,7 +152,7 @@ export const marketingDispatchSends = sqliteTable("marketing_dispatch_sends", {
     scope: text("scope").notNull(),
     status: text("status", { enum: ["sent", "failed", "skipped"] }).notNull(),
     recipientCount: integer("recipient_count").notNull().default(0),
-    resendEmailIds: text("resend_email_ids", { mode: "json" })
+    resendEmailIds: jsonb("resend_email_ids")
         .notNull()
         .default([])
         .$type<string[]>(),
@@ -167,21 +163,20 @@ export const marketingDispatchSends = sqliteTable("marketing_dispatch_sends", {
 });
 
 // Better Auth core tables. Field names are Better Auth's; columns follow ours.
-const ts = (name: string) => integer(name, { mode: "timestamp_ms" });
+const ts = (name: string) =>
+    timestamp(name, { withTimezone: true, mode: "date" });
 
-export const user = sqliteTable("user", {
+export const user = pgTable("user", {
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     email: text("email").notNull().unique(),
-    emailVerified: integer("email_verified", { mode: "boolean" })
-        .notNull()
-        .default(false),
+    emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
     createdAt: ts("created_at").notNull(),
     updatedAt: ts("updated_at").notNull(),
 });
 
-export const session = sqliteTable(
+export const session = pgTable(
     "session",
     {
         id: text("id").primaryKey(),
@@ -198,7 +193,7 @@ export const session = sqliteTable(
     (t) => [index("session_user_id_idx").on(t.userId)],
 );
 
-export const account = sqliteTable(
+export const account = pgTable(
     "account",
     {
         id: text("id").primaryKey(),
@@ -220,7 +215,7 @@ export const account = sqliteTable(
     (t) => [index("account_user_id_idx").on(t.userId)],
 );
 
-export const verification = sqliteTable(
+export const verification = pgTable(
     "verification",
     {
         id: text("id").primaryKey(),
@@ -234,7 +229,7 @@ export const verification = sqliteTable(
 );
 
 /** One user's sealed API token for one Hetzner project. */
-export const hetznerConnections = sqliteTable(
+export const hetznerConnections = pgTable(
     "hetzner_connections",
     {
         id: text("id").primaryKey(),
@@ -267,7 +262,7 @@ export type HostedSnipeStatus = (typeof HOSTED_SNIPE_STATUSES)[number];
  * A Snipe Radar runs for a user. `config` is an hcloud-snipe Snipe minus user_data,
  * which is sealed separately because cloud-init often carries secrets.
  */
-export const hostedSnipes = sqliteTable(
+export const hostedSnipes = pgTable(
     "hosted_snipes",
     {
         id: text("id").primaryKey(),
@@ -279,13 +274,9 @@ export const hostedSnipes = sqliteTable(
             .references(() => hetznerConnections.id, { onDelete: "cascade" }),
         name: text("name").notNull(),
         count: integer("count").notNull(),
-        config: text("config", { mode: "json" })
-            .notNull()
-            .$type<Record<string, unknown>>(),
+        config: jsonb("config").notNull().$type<Record<string, unknown>>(),
         sealedUserData: text("sealed_user_data"),
-        dryRun: integer("dry_run", { mode: "boolean" })
-            .notNull()
-            .default(false),
+        dryRun: boolean("dry_run").notNull().default(false),
         status: text("status", { enum: HOSTED_SNIPE_STATUSES }).notNull(),
         statusReason: text("status_reason"),
         createdAt: text("created_at").notNull(),
@@ -311,17 +302,17 @@ export const HOSTED_SNIPE_EVENT_KINDS = [
     "paused",
 ] as const;
 
-export const hostedSnipeEvents = sqliteTable(
+export const hostedSnipeEvents = pgTable(
     "hosted_snipe_events",
     {
-        id: integer("id").primaryKey({ autoIncrement: true }),
+        id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
         snipeId: text("snipe_id")
             .notNull()
             .references(() => hostedSnipes.id, { onDelete: "cascade" }),
         kind: text("kind", { enum: HOSTED_SNIPE_EVENT_KINDS }).notNull(),
         candidate: text("candidate"),
         serverName: text("server_name"),
-        serverId: integer("server_id"),
+        serverId: bigint("server_id", { mode: "number" }),
         detail: text("detail"),
         at: text("at").notNull(),
     },

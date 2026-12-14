@@ -1,22 +1,17 @@
-// Test only: a throwaway libsql database with every migration applied.
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
+// Test only: a throwaway in-process Postgres (PGlite) with every migration applied.
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import type { Db } from "./client";
 import * as schema from "./schema";
 
-export async function createTestDb() {
-    // A temp file, not :memory:: libsql runs transactions on a new connection,
-    // which for :memory: is a new, empty database.
-    const file = join(mkdtempSync(join(tmpdir(), "radar-test-")), "db.sqlite");
-    const db = drizzle(createClient({ url: `file:${file}` }), { schema });
+export async function createTestDb(): Promise<Db> {
+    const db = drizzle(new PGlite(), { schema });
     await migrate(db, { migrationsFolder: "drizzle" });
     return db;
 }
 
-export type TestDb = Awaited<ReturnType<typeof createTestDb>>;
+export type TestDb = Db;
 
 export async function insertTestUser(db: TestDb, id = "u1") {
     const now = new Date();
