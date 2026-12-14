@@ -2,6 +2,7 @@ import posthog from "posthog-js";
 import {
     ANON_ID_PARAM,
     ANON_ID_STORAGE_KEY,
+    isAnonId,
     syncConsentCookie,
 } from "@/lib/analytics-consent";
 
@@ -41,7 +42,10 @@ if (!token) {
     const anonId = url.searchParams.get(ANON_ID_PARAM);
     if (anonId !== null) {
         try {
-            sessionStorage.setItem(ANON_ID_STORAGE_KEY, anonId);
+            // A fresh landing replaces any id an earlier sign-in in this tab left behind.
+            if (isAnonId(anonId))
+                sessionStorage.setItem(ANON_ID_STORAGE_KEY, anonId);
+            else sessionStorage.removeItem(ANON_ID_STORAGE_KEY);
         } catch {}
         url.searchParams.delete(ANON_ID_PARAM);
         history.replaceState(null, "", url);

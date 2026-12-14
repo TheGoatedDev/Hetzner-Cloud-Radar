@@ -29,6 +29,28 @@ export function withAnonId(path: string, anonId: string | null): string {
     return url.pathname + url.search + url.hash;
 }
 
+type AnonIdStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/**
+ * The landing anonymous id, bound to the first signed-in user who sees it, so a
+ * later account in the same tab cannot claim it. Consent may come later, so the
+ * id stays stored until `take` is set.
+ */
+export function claimAnonId(
+    store: AnonIdStore,
+    userId: string,
+    take: boolean,
+): string | null {
+    const stored = store.getItem(ANON_ID_STORAGE_KEY);
+    if (!stored) return null;
+    const [owner, anonId] = stored.includes(" ")
+        ? stored.split(" ")
+        : [userId, stored];
+    if (owner !== userId || take) store.removeItem(ANON_ID_STORAGE_KEY);
+    else store.setItem(ANON_ID_STORAGE_KEY, `${userId} ${anonId}`);
+    return owner === userId && isAnonId(anonId) ? anonId : null;
+}
+
 /** Server: the user id only when that browser accepted analytics, else the shared aggregate id. */
 export function analyticsId(
     headers: HeadersInit | null | undefined,
