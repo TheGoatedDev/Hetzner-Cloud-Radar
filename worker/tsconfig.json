@@ -2,7 +2,7 @@
     "extends": "../tsconfig.json",
     "compilerOptions": {
         "target": "ESNext",
-        "types": ["bun"],
+        "types": ["node"],
         "plugins": []
     },
     "include": ["src/**/*.ts"]

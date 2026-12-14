@@ -20,8 +20,6 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      # Worker tests run under Bun (`bun test worker`).
-      - uses: oven-sh/setup-bun@v2
       - run: pnpm install --frozen-lockfile
       - uses: crate-ci/typos@v1.53.0
       - name: actionlint

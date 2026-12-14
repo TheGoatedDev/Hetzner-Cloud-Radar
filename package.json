@@ -17,8 +17,8 @@
         "db:studio": "drizzle-kit studio",
         "families:audit": "node --env-file=.env.local src/scripts/audit-server-families.mjs",
         "prepare": "husky",
-        "test": "vitest run && bun test worker",
-        "worker": "bun worker/src/main.ts",
+        "test": "vitest run",
+        "worker": "node --env-file-if-exists=.env.local --import tsx worker/src/main.ts",
         "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
         "test:e2e": "playwright test",
         "pins": "syncpack lint"
@@ -34,6 +34,7 @@
         "posthog-node": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
+        "tsx": "catalog:",
         "zod": "catalog:",
         "zustand": "catalog:"
     },
@@ -45,7 +46,6 @@
         "@libsql/client": "catalog:",
         "@playwright/test": "catalog:",
         "@tailwindcss/postcss": "catalog:",
-        "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",

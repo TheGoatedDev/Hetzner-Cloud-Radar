@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { serverType } from "hcloud-snipe/testing";
+import { afterEach, describe, expect, test } from "vitest";
 import { hostedSnipeEvents, hostedSnipes } from "../../src/lib/db/schema";
 import { manifestName } from "../../src/lib/snipes/config";
 import { noticeEmail } from "./alerts";

@@ -2,7 +2,7 @@
 
 ## Decision
 
-Radar runs Hosted snipes for anyone who signs in. A user adds a Hetzner connection (an API token for one project) and creates snipes on it. A Bun worker, deployed as its own Coolify app with one replica, polls `GET /v1/server_types` every 5 seconds on Radar's own token and fans the result out to every active snipe. It validates and claims with the user's token, reusing hcloud-snipe's `validate()` and `claim()` from its library entry.
+Radar runs Hosted snipes for anyone who signs in. A user adds a Hetzner connection (an API token for one project) and creates snipes on it. A Node worker, deployed as its own Coolify app with one replica, polls `GET /v1/server_types` every 5 seconds on Radar's own token and fans the result out to every active snipe. It validates and claims with the user's token, reusing hcloud-snipe's `validate()` and `claim()` from its library entry.
 
 Tokens and cloud-init are sealed: the web app encrypts them with the worker's X25519 public key (ECDH with an ephemeral key, HKDF-SHA256, AES-256-GCM, bound to the row by associated data). Only the worker holds the private key. Because the web app cannot open a token after saving it, full validation runs in the worker; a new snipe shows "Checking" until the worker marks it "Watching" or "Invalid".
 
