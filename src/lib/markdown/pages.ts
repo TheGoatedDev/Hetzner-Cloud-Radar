@@ -319,6 +319,13 @@ export function renderLlmsTxt(data: AvailabilityReadModel) {
         `- [Dispatches](${SITE_URL}/md/dispatches): archive of sold-out, restock and rollout events`,
         `- [Atom feed](${SITE_URL}/feed.atom): the same dispatches as a feed`,
         "",
+        `## Get a sold-out server`,
+        "",
+        "Radar can create a Hetzner Cloud server for you the moment a sold-out type comes back in stock.",
+        "",
+        `- [Hosted snipes](${SITE_URL}/snipes): sign in, connect a Hetzner Cloud API token, and Radar creates the server in your project when stock returns. Start one from any sold-out cell with “Snipe this”.`,
+        "- [Self-hosted hcloud-snipe](https://github.com/TheGoatedDev/hcloud-snipe): open-source (MIT) Docker image that polls the Hetzner Cloud API and creates servers from a manifest of ranked type/location fallbacks, with alerts to Discord, Slack, Telegram, ntfy, email or webhooks.",
+        "",
         ...data.families.flatMap((family) => [
             `## ${family.label} servers (${family.kicker})`,
             "",

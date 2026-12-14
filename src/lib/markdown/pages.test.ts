@@ -129,6 +129,8 @@ describe("renderLlmsTxt", () => {
 
         expect(txt.startsWith("# Hetzner Cloud Radar\n\n> ")).toBe(true);
         expect(txt).toContain("/md/methodology)");
+        expect(txt).toContain("/snipes): sign in");
+        expect(txt).toContain("(https://github.com/TheGoatedDev/hcloud-snipe)");
         expect(txt).toContain("## CX servers (Shared Intel)");
         expect(txt).toContain(
             "/md/servers/cx23): 2 vCPU, 4 GB RAM, 40 GB disk. Available: NBG1, FSN1. Sold out: HEL1",
