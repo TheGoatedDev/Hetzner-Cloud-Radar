@@ -1,0 +1,20 @@
+# Local dev database only. Production Postgres runs on Coolify.
+name: hetzner-cloud-radar
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar
+      POSTGRES_DB: radar
+    ports:
+      - "5442:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar"]
+      interval: 2s
+      retries: 15
+
+volumes:
+  pgdata:

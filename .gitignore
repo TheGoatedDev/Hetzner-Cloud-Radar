@@ -17,9 +17,6 @@
 /.next/
 /out/
 
-# local sqlite (TURSO_DATABASE_URL=file:./local.db)
-/local.db
-/local.db-*
 
 # production
 /build

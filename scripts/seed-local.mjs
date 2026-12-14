@@ -1,15 +1,16 @@
-// Seeds a local libsql file with a realistic snapshot for design work (no Hetzner token needed).
-// Usage: TURSO_DATABASE_URL=file:local.db node scripts/seed-local.mjs
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
+// Seeds the local Postgres with a realistic snapshot for design work (no Hetzner token needed).
+// Usage: pnpm db:up && pnpm db:seed
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
 
-const url = process.env.TURSO_DATABASE_URL;
-if (!url?.startsWith("file:")) {
-    console.error("seed-local only runs against a file: database");
+const url = process.env.DATABASE_URL;
+const host = url && new URL(url).hostname;
+if (host !== "localhost" && host !== "127.0.0.1") {
+    console.error("seed-local only runs against a localhost database");
     process.exit(1);
 }
-const db = createClient({ url });
+const db = postgres(url, { max: 1, onnotice: () => {} });
 await migrate(drizzle(db), { migrationsFolder: "drizzle" });
 
 const DCS = ["NBG1", "FSN1", "HEL1", "ASH", "HIL", "SIN"];
@@ -127,7 +128,7 @@ for (const [family, arch, types] of TYPES) {
                     ago(0),
                     BASE[c],
                     STATE[c],
-                    c === "s" || c === "-" ? 0 : 1,
+                    !(c === "s" || c === "-"),
                     null,
                 ],
             });
@@ -182,6 +183,13 @@ for (let d = 59; d >= 0; d--) {
         });
     }
 }
-await db.batch(stmts, "write");
-console.log(`seeded ${stmts.length} rows into ${url}`);
-db.close();
+// SQLite-style ? placeholders become Postgres $1, $2, ...
+const numbered = (text) => {
+    let n = 0;
+    return text.replace(/\?/g, () => `$${++n}`);
+};
+await db.begin(async (tx) => {
+    for (const { sql, args } of stmts) await tx.unsafe(numbered(sql), args);
+});
+console.log(`seeded ${stmts.length} statements into ${host}`);
+await db.end();

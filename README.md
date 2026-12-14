@@ -16,7 +16,7 @@ Restock and sold-out alerts straight to your inbox.
 [![Live](https://img.shields.io/badge/status-live-22c55e?style=flat-square)](https://hetzner.thegoated.dev)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=nextdotjs)](https://nextjs.org)
 [![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=000)](https://react.dev)
-[![Turso](https://img.shields.io/badge/DB-Turso-4ff8d2?style=flat-square&logo=turso&logoColor=000)](https://turso.tech)
+[![Postgres](https://img.shields.io/badge/DB-Postgres-4169e1?style=flat-square&logo=postgresql&logoColor=fff)](https://www.postgresql.org)
 [![Vercel](https://img.shields.io/badge/deploy-Vercel-000?style=flat-square&logo=vercel)](https://vercel.com)
 
 [Live radar](https://hetzner.thegoated.dev) · [Dispatches](https://hetzner.thegoated.dev/dispatches) · [Methodology](https://hetzner.thegoated.dev/methodology) · [Atom feed](https://hetzner.thegoated.dev/feed.atom)
@@ -53,7 +53,7 @@ Radar is independent. It reads the public Hetzner Cloud API and has no affiliati
  /api/internal/poll ───────────────►│  GET /v1/server_types
         │
         ▼
-     Turso (libSQL)  ── current state, daily flicker, stock events
+     Postgres        ── current state, daily flicker, stock events
         │
         ├──► ISR pages (/, /dispatches, /feed.atom), revalidated after each poll
         └──► Resend dispatches on sold-out / restock
@@ -79,7 +79,7 @@ dashboard but don't send email dispatches. To change that, add the family to
 | | |
 | --- | --- |
 | Framework | Next.js 16 App Router, React 19 |
-| Data | Turso (libSQL), Drizzle ORM + Drizzle Kit |
+| Data | Postgres 17 (Coolify), Drizzle ORM + Drizzle Kit |
 | Styling | Tailwind CSS v4 |
 | Email | Resend Contacts, Segments, Topics |
 | Abuse / analytics | Cloudflare Turnstile, PostHog |
@@ -88,17 +88,15 @@ dashboard but don't send email dispatches. To change that, add the family to
 
 ## Quickstart
 
-You need Node, pnpm, and the [Turso CLI](https://docs.turso.tech/cli) logged into a
-`hetzner-cloud-radar` group with a `main` database.
+You need Node, pnpm, and Docker.
 
 ```bash
 pnpm install
 cp env.example .env.local   # fill in HETZNER_API_TOKEN, RESEND_*, CRON_SECRET, …
-pnpm dev                    # branches a throwaway Turso DB from main, runs next dev
+pnpm db:up                  # local Postgres on :5442 (docker-compose.yml)
+pnpm db:seed                # migrate + realistic fake snapshot
+pnpm dev
 ```
-
-`pnpm dev` creates a temporary `hcr-dev-*` branch and destroys it on exit. Branches
-older than 24h are pruned automatically.
 
 Trigger a poll or a discovery run locally:
 
@@ -116,7 +114,7 @@ See [`env.example`](env.example) for the full list.
 
 | Variable | Purpose |
 | --- | --- |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Database (set by `pnpm dev` locally) |
+| `DATABASE_URL` | Postgres connection string |
 | `HETZNER_API_TOKEN` | Read-only Hetzner Cloud token |
 | `CRON_SECRET` | Bearer token for `/api/internal/*` |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_MARKETING_SEGMENT_ID` | Subscriber sync and dispatches. The sender must be verified in Resend. |
@@ -133,11 +131,13 @@ See [`env.example`](env.example) for the full list.
 
 | Command | Does |
 | --- | --- |
-| `pnpm dev` | Dev server on a branched Turso DB |
+| `pnpm dev` | Dev server |
+| `pnpm db:up` | Start local Postgres |
+| `pnpm db:seed` | Migrate and seed local Postgres |
 | `pnpm build` | Production build |
 | `pnpm lint` | Biome check |
 | `pnpm db:generate` | Generate Drizzle migrations from `src/lib/db/schema.ts` |
-| `pnpm db:migrate` | Apply migrations (runs automatically on production builds) |
+| `pnpm db:migrate` | Apply migrations (runs after each production deploy) |
 | `pnpm db:studio` | Drizzle Studio |
 | `pnpm families:audit` | Report Hetzner families missing local metadata |
 

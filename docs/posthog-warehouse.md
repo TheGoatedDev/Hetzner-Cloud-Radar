@@ -1,6 +1,6 @@
 # PostHog data warehouse
 
-PostHog has no source for Turso table rows. Its Turso connector only syncs account metadata.
+PostHog does not connect to the production Postgres, which is only reachable inside Coolify.
 So the web app exposes the tables over HTTP and PostHog imports them as a Custom REST source.
 
 ## Endpoint
