@@ -72,6 +72,18 @@ export default async function AccountPage() {
                             Manage connections
                         </a>
                     </li>
+                    <li className="flex items-center justify-between gap-4 border-b border-hairline py-3">
+                        <div>
+                            <p className="font-bold text-ink">Data archive</p>
+                            <p className="text-sm text-ink-soft">
+                                Download stock history older than 60 days as
+                                CSV.
+                            </p>
+                        </div>
+                        <a href="/archive" className={ghost}>
+                            Open archive
+                        </a>
+                    </li>
                 </ul>
                 <AccountActions />
             </PageGrid>

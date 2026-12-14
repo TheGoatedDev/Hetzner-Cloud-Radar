@@ -3,7 +3,7 @@ import { getServerDetail } from "@/lib/availability/server-detail";
 import { renderServerMd } from "@/lib/markdown/pages";
 import { markdownResponse } from "@/lib/markdown/response";
 
-export const revalidate = 1200;
+export const revalidate = 300;
 
 export async function GET(
     _request: Request,

@@ -15,7 +15,7 @@ import {
 import { PUBLIC_READ_CACHE } from "@/lib/markdown/response";
 
 // Keep in sync with POLL_INTERVAL_SECONDS in cadence.ts
-export const revalidate = 1200;
+export const revalidate = 300;
 
 const WINDOW_DAYS = 60;
 const LIMIT = 200;

@@ -8,7 +8,7 @@
 
 **Know which Hetzner Cloud servers you can actually deploy, before the console says no.**
 
-Live stock for every Hetzner Cloud server type in every datacentre, polled every 20 minutes.
+Live stock for every Hetzner Cloud server type in every datacentre, polled every 5 minutes.
 Restock and sold-out alerts straight to your inbox.
 
 [**hetzner.thegoated.dev →**](https://hetzner.thegoated.dev)
@@ -43,11 +43,12 @@ Radar is independent. It reads the public Hetzner Cloud API and has no affiliati
 - **Email dispatches.** Get sold-out and restock alerts, filtered by family and datacentre.
 - **Machine-readable.** Use `GET /api/availability`, the Atom feed, or the `/md` page mirrors.
 - **Auto-discovery.** New Hetzner server families show up without a deploy.
+- **Data archive.** Signed-in users can download all history older than the warm window as CSV at `/archive`.
 
 ## How it works
 
 ```text
- Vercel Cron (*/20)          Hetzner Cloud API
+ Coolify cron (*/5)          Hetzner Cloud API
         │                           │
         ▼                           │
  /api/internal/poll ───────────────►│  GET /v1/server_types
@@ -73,6 +74,13 @@ A daily cron (`/api/internal/discovery`, 06:00 UTC) finds server families that a
 missing from `SERVER_FAMILY_META` and stores them with generic copy. They appear on the
 dashboard but don't send email dispatches. To change that, add the family to
 `src/lib/server-families.ts`. Config wins over the DB.
+
+The database keeps a warm window: 60 days of `stock_events`, `daily_availability_state`
+and `daily_supply_by_family`, and one day of `poll_runs`. After each poll, every UTC day
+past that window is uploaded to the archive bucket as `[ARCHIVE_S3_PREFIX/]<table>/<YYYY-MM-DD>.csv.gz`,
+recorded in `data_archives`, and only then deleted. If the `ARCHIVE_S3_*` variables are
+unset, or an upload fails, nothing is deleted. `/archive` lists the files and hands
+signed-in users 5-minute presigned download links; the bucket itself stays private.
 
 ## Stack
 
@@ -160,7 +168,7 @@ POST /api/subscribe
 
 Syncs the email and its preferences to Resend. Radar stores no subscriber emails locally.
 
-Public reads send `Cache-Control` with a 20 min fresh TTL, 60 min
+Public reads send `Cache-Control` with a 5 min fresh TTL, 15 min
 stale-while-revalidate, and 24 h stale-if-error. Never cache `/api/subscribe` or
 `/api/unsubscribe*`.
 

@@ -22,6 +22,7 @@
         "typecheck": "tsc --noEmit && tsc --noEmit -p worker"
     },
     "dependencies": {
+        "aws4fetch": "^1.0.20",
         "better-auth": "^1.7.30",
         "drizzle-orm": "^0.45.2",
         "hcloud-snipe": "github:TheGoatedDev/hcloud-snipe#bf487dad80d31088ec78378360f31a3900bd5ca4",
