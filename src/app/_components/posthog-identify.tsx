@@ -2,15 +2,34 @@
 
 import posthog from "posthog-js";
 import { useEffect } from "react";
-import { CONSENT_EVENT } from "@/lib/analytics-consent";
+import {
+    ANON_ID_STORAGE_KEY,
+    CONSENT_EVENT,
+    isAnonId,
+} from "@/lib/analytics-consent";
+
+function takeStoredAnonId() {
+    try {
+        const value = sessionStorage.getItem(ANON_ID_STORAGE_KEY);
+        sessionStorage.removeItem(ANON_ID_STORAGE_KEY);
+        return value;
+    } catch {
+        return null;
+    }
+}
 
 /** Ties this browser's events to the signed-in user once analytics consent is granted. */
 export function PostHogIdentify({ id, email }: { id: string; email: string }) {
     useEffect(() => {
         // Before consent posthog-js drops $identify, so wait for the banner's Accept.
         const identify = () => {
-            if (posthog.get_explicit_consent_status() === "granted")
-                posthog.identify(id, { email });
+            if (posthog.get_explicit_consent_status() !== "granted") return;
+            const before = posthog.get_distinct_id();
+            posthog.identify(id, { email });
+            // The magic link can open in another browser; link the one that asked for it.
+            // identify already merges this browser's own anonymous id.
+            const anonId = takeStoredAnonId();
+            if (isAnonId(anonId) && anonId !== before) posthog.alias(anonId);
         };
         identify();
         window.addEventListener(CONSENT_EVENT, identify);

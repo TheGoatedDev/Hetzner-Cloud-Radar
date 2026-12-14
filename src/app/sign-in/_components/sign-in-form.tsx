@@ -4,6 +4,7 @@ import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
 import { z } from "zod";
 import { TurnstileWidget } from "@/app/_components/turnstile-widget";
+import { withAnonId } from "@/lib/analytics-consent";
 import { authClient } from "@/lib/auth/client";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -38,12 +39,17 @@ export function SignInForm({
             return;
         }
         setStatus("sending");
+        // Only a consented browser has a stable anonymous id worth linking.
+        const callbackURL =
+            posthog.get_explicit_consent_status() === "granted"
+                ? withAnonId(returnTo, posthog.get_distinct_id())
+                : returnTo;
         const result = await authClient.signIn
             .magicLink(
                 {
                     email: address,
-                    callbackURL: returnTo,
-                    newUserCallbackURL: returnTo,
+                    callbackURL,
+                    newUserCallbackURL: callbackURL,
                     errorCallbackURL: `/sign-in?error=link&next=${encodeURIComponent(returnTo)}`,
                 },
                 turnstileToken
