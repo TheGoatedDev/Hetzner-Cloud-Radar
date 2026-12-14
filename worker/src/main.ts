@@ -1,16 +1,15 @@
 // Hosted snipe worker. Run exactly one replica: two would race on Claim counts.
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import { drizzle } from "drizzle-orm/postgres-js";
 import {
     createHcloud,
     HcloudError,
     nextDelay,
     rateLimitedDelay,
 } from "hcloud-snipe";
+import postgres from "postgres";
 import * as schema from "../../src/lib/db/schema";
 import { captureServer } from "../../src/lib/posthog-server";
 import { sendNotice, sendPurgeNotice } from "./alerts";
-import { freshConnectionFetch } from "./db-fetch";
 import { importSealingKeys } from "./open";
 import { purgeIdleConnections } from "./purge";
 import { newWorkerState, tick } from "./tick";
@@ -27,14 +26,7 @@ function must(name: string): string {
 const INTERVAL_MS = Number(process.env.SNIPE_POLL_INTERVAL_MS ?? 5000);
 const baseUrl = process.env.HCLOUD_API_BASE;
 
-const db = drizzle(
-    createClient({
-        url: must("TURSO_DATABASE_URL"),
-        authToken: process.env.TURSO_AUTH_TOKEN,
-        fetch: freshConnectionFetch,
-    }),
-    { schema },
-);
+const db = drizzle(postgres(must("DATABASE_URL"), { max: 2 }), { schema });
 const keys = await importSealingKeys(
     must("SNIPE_SEALING_PRIVATE_KEY"),
     must("SNIPE_SEALING_PUBLIC_KEY"),

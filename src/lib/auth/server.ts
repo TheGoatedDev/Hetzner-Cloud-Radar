@@ -16,7 +16,7 @@ async function createAuth() {
     return betterAuth({
         baseURL: process.env.BETTER_AUTH_URL ?? SITE_URL,
         secret: process.env.BETTER_AUTH_SECRET,
-        database: drizzleAdapter(db, { provider: "sqlite", schema }),
+        database: drizzleAdapter(db, { provider: "pg", schema }),
         user: {
             deleteUser: {
                 enabled: true,

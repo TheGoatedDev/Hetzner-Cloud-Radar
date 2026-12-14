@@ -38,7 +38,7 @@ Independent observation of the public Hetzner Cloud API, not Hetzner status or m
 - `/unsubscribe`: preference edit or full leave, plus optional feedback.
 - Email: Resend-backed dispatches on sold-out / restock for selected families and DCs.
 - Accounts: email sign-in (Better Auth); `/account`, `/account/connections` (Hetzner API tokens), `/snipes` (hosted snipes run by a separate worker).
-- Deploy: Coolify + Turso. Public site: `https://hetzner.thegoated.dev`.
+- Deploy: Coolify (web app, snipe worker, Postgres). Public site: `https://hetzner.thegoated.dev`.
 
 ## Capabilities and Constraints
 

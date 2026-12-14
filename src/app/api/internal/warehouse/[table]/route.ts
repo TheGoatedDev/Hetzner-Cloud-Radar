@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db/client";
 import {
     authorized,
+    decodeCursor,
     exportPage,
     isWarehouseTable,
     MAX_PAGE_SIZE,
@@ -24,13 +25,15 @@ export async function GET(
         return Response.json({ error: "unknown table" }, { status: 404 });
     }
     const url = new URL(request.url);
-    const after = intParam(url.searchParams.get("after"), 0);
+    const cursor = url.searchParams.get("after");
+    const after = cursor ? decodeCursor(table, cursor) : null;
+    if (cursor && !after) {
+        return Response.json({ error: "invalid cursor" }, { status: 400 });
+    }
     const limit = intParam(url.searchParams.get("limit"), MAX_PAGE_SIZE);
-    if (after === null || limit === null || limit > MAX_PAGE_SIZE) {
+    if (limit === null || limit > MAX_PAGE_SIZE) {
         return Response.json(
-            {
-                error: `after and limit must be integers, limit <= ${MAX_PAGE_SIZE}`,
-            },
+            { error: `limit must be an integer <= ${MAX_PAGE_SIZE}` },
             { status: 400 },
         );
     }
