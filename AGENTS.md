@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # Deploy
@@ -13,3 +17,11 @@ Production runs on Coolify (project "Hetzner Cloud Radar"). Push to `main` deplo
 - Migrations run after each web app deploy: Coolify's post-deployment command is `node scripts/migrate.mjs`. New code is live for a few seconds before the migration lands, so keep migrations additive (new tables or nullable columns), or run `pnpm db:migrate` against production before merging.
 - Archive: web app gets `ARCHIVE_S3_*` for a private Hetzner Object Storage bucket. It may share the `pg_dump` bucket: set `ARCHIVE_S3_PREFIX` (e.g. `radar-archive`) so keys stay apart. Do not change the prefix later: `data_archives` stores keys without it. Without them the poll skips archiving and pruning, so the DB grows.
 - Snipe worker: separate Coolify app from `worker/Dockerfile` (build context: repo root). Exactly one replica. Only the worker gets `SNIPE_SEALING_PRIVATE_KEY`; never give it to the web app.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
