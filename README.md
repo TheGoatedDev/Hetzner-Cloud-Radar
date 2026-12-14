@@ -43,6 +43,7 @@ Radar is independent. It reads the public Hetzner Cloud API and has no affiliati
 - **Email dispatches.** Get sold-out and restock alerts, filtered by family and datacentre.
 - **Machine-readable.** Use `GET /api/availability`, the Atom feed, or the `/md` page mirrors.
 - **Auto-discovery.** New Hetzner server families show up without a deploy.
+- **Data archive.** Signed-in users can download all history older than the warm window as CSV at `/archive`.
 
 ## How it works
 
@@ -73,6 +74,13 @@ A daily cron (`/api/internal/discovery`, 06:00 UTC) finds server families that a
 missing from `SERVER_FAMILY_META` and stores them with generic copy. They appear on the
 dashboard but don't send email dispatches. To change that, add the family to
 `src/lib/server-families.ts`. Config wins over the DB.
+
+The database keeps a warm window: 60 days of `stock_events`, `daily_availability_state`
+and `daily_supply_by_family`, and one day of `poll_runs`. After each poll, every UTC day
+past that window is uploaded to the archive bucket as `<table>/<YYYY-MM-DD>.csv.gz`,
+recorded in `data_archives`, and only then deleted. If the `ARCHIVE_S3_*` variables are
+unset, or an upload fails, nothing is deleted. `/archive` lists the files and hands
+signed-in users 5-minute presigned download links; the bucket itself stays private.
 
 ## Stack
 
