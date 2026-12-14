@@ -5,13 +5,14 @@ So the web app exposes the tables over HTTP and PostHog imports them as a Custom
 
 ## Endpoint
 
-`GET /api/internal/warehouse/<table>?offset=<n>&limit=<n>` with `Authorization: Bearer $WAREHOUSE_EXPORT_TOKEN`.
+`GET /api/internal/warehouse/<table>?after=<cursor>&limit=<n>` with `Authorization: Bearer $WAREHOUSE_EXPORT_TOKEN`.
 
-- Response: `{ "data": [...], "total": <row count> }`. Rows are ordered by `rowid`. `limit` is capped at 1000.
+- Response: `{ "data": [...], "next_cursor": <rowid> | null }`. Pages are keyset on `rowid`, so rows deleted mid-sync
+  do not shift later rows off a page. `null` means the last page. `limit` is capped at 1000.
 - Without `WAREHOUSE_EXPORT_TOKEN` set, every request gets a 401.
 - The exported tables and columns are listed in `src/lib/warehouse-export.ts`. Nothing else leaves the database.
   `session`, `account` and `verification` are not exported. User names and emails, sealed tokens, token hints,
-  snipe `config` and `sealed_user_data`, and Resend email ids are not exported either.
+  snipe `config`, `status_reason` and `sealed_user_data`, and Resend email ids are not exported either.
 
 To export a new table or column, add it to `WAREHOUSE_TABLES` and to `docs/posthog-warehouse-manifest.json`.
 Then update the source's manifest in PostHog.
@@ -28,5 +29,6 @@ Add an incremental cursor when `stock_events` or `hosted_snipe_events` get large
 
 ## Joining to events
 
-Signed-in users are identified by user id, so `radar_user.id` and the `user_id` columns join to `person.distinct_id`.
+Signed-in users are identified by user id. Join their events with `events.distinct_id = radar_user.id`.
+For joins across merged identities, go through the `person_distinct_ids` table instead.
 Newsletter subscribers are identified by email, which is not exported.

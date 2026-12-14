@@ -13,11 +13,12 @@
                 "path": "/user",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -28,11 +29,12 @@
                 "path": "/hetzner_connections",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -43,11 +45,12 @@
                 "path": "/hosted_snipes",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -58,11 +61,12 @@
                 "path": "/hosted_snipe_events",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -73,11 +77,12 @@
                 "path": "/marketing_dispatch_sends",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -88,11 +93,12 @@
                 "path": "/stock_events",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -103,11 +109,12 @@
                 "path": "/availability_current",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -118,11 +125,12 @@
                 "path": "/daily_supply_by_family",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -133,11 +141,12 @@
                 "path": "/server_types",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -148,11 +157,12 @@
                 "path": "/locations",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         },
@@ -163,11 +173,12 @@
                 "path": "/poll_runs",
                 "data_selector": "data",
                 "paginator": {
-                    "type": "offset",
-                    "limit": 1000,
-                    "offset_param": "offset",
-                    "limit_param": "limit",
-                    "total_path": "total"
+                    "type": "cursor",
+                    "cursor_path": "next_cursor",
+                    "cursor_param": "after"
+                },
+                "params": {
+                    "limit": 1000
                 }
             }
         }

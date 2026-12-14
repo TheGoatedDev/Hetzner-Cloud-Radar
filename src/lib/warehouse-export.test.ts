@@ -1,18 +1,32 @@
+import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
-import { hetznerConnections } from "./db/schema";
+import { hetznerConnections, user } from "./db/schema";
 import { createTestDb, insertTestUser } from "./db/test-db";
 import { authorized, exportPage, isWarehouseTable } from "./warehouse-export";
 
 describe("warehouse export", () => {
-    it("pages rows and reports the total", async () => {
+    it("pages by rowid cursor until the last page", async () => {
         const db = await createTestDb();
         for (const id of ["u1", "u2", "u3"]) await insertTestUser(db, id);
 
         const first = await exportPage(db, "user", 0, 2);
-        const second = await exportPage(db, "user", 2, 2);
+        const second = await exportPage(db, "user", first.next_cursor ?? -1, 2);
 
-        expect(first.total).toBe(3);
         expect(first.data.map((r) => r.id)).toEqual(["u1", "u2"]);
+        expect(first.next_cursor).not.toBeNull();
+        expect(second.data.map((r) => r.id)).toEqual(["u3"]);
+        expect(second.next_cursor).toBeNull();
+        expect(first.data[0]).not.toHaveProperty("_rowid");
+    });
+
+    it("does not skip rows deleted between pages", async () => {
+        const db = await createTestDb();
+        for (const id of ["u1", "u2", "u3"]) await insertTestUser(db, id);
+
+        const first = await exportPage(db, "user", 0, 2);
+        await db.delete(user).where(eq(user.id, "u1"));
+        const second = await exportPage(db, "user", first.next_cursor ?? -1, 2);
+
         expect(second.data.map((r) => r.id)).toEqual(["u3"]);
     });
 
@@ -30,12 +44,12 @@ describe("warehouse export", () => {
             lastActiveAt: now,
         });
 
-        const [user] = (await exportPage(db, "user", 0, 10)).data;
+        const [exportedUser] = (await exportPage(db, "user", 0, 10)).data;
         const [conn] = (await exportPage(db, "hetzner_connections", 0, 10))
             .data;
 
-        expect(user).not.toHaveProperty("email");
-        expect(user).not.toHaveProperty("name");
+        expect(exportedUser).not.toHaveProperty("email");
+        expect(exportedUser).not.toHaveProperty("name");
         expect(conn).not.toHaveProperty("sealed_token");
         expect(conn).not.toHaveProperty("token_hint");
     });

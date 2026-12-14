@@ -11,7 +11,7 @@ function intParam(value: string | null, fallback: number) {
     return Number.isInteger(n) && n >= 0 ? n : null;
 }
 
-// PostHog Custom REST source: GET /api/internal/warehouse/<table>?offset=&limit=
+// PostHog Custom REST source: GET /api/internal/warehouse/<table>?after=&limit=
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ table: string }> },
@@ -24,15 +24,15 @@ export async function GET(
         return Response.json({ error: "unknown table" }, { status: 404 });
     }
     const url = new URL(request.url);
-    const offset = intParam(url.searchParams.get("offset"), 0);
+    const after = intParam(url.searchParams.get("after"), 0);
     const limit = intParam(url.searchParams.get("limit"), MAX_PAGE_SIZE);
-    if (offset === null || limit === null || limit > MAX_PAGE_SIZE) {
+    if (after === null || limit === null || limit > MAX_PAGE_SIZE) {
         return Response.json(
             {
-                error: `offset and limit must be integers, limit <= ${MAX_PAGE_SIZE}`,
+                error: `after and limit must be integers, limit <= ${MAX_PAGE_SIZE}`,
             },
             { status: 400 },
         );
     }
-    return Response.json(await exportPage(await getDb(), table, offset, limit));
+    return Response.json(await exportPage(await getDb(), table, after, limit));
 }

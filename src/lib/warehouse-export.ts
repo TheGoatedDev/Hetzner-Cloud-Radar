@@ -36,7 +36,6 @@ export const WAREHOUSE_TABLES = {
             count: s.hostedSnipes.count,
             dry_run: s.hostedSnipes.dryRun,
             status: s.hostedSnipes.status,
-            status_reason: s.hostedSnipes.statusReason,
             created_at: s.hostedSnipes.createdAt,
             updated_at: s.hostedSnipes.updatedAt,
         },
@@ -136,24 +135,27 @@ export function isWarehouseTable(name: string): name is WarehouseTable {
     return Object.hasOwn(WAREHOUSE_TABLES, name);
 }
 
-/** One offset page, ordered by rowid so pages stay stable between requests. */
+/**
+ * One keyset page ordered by rowid. Keyset, not offset, so rows deleted
+ * mid-sync (stock_events retention) cannot shift later rows off a page.
+ */
 export async function exportPage(
     db: Db,
     name: WarehouseTable,
-    offset: number,
+    after: number,
     limit: number,
-): Promise<{ data: Record<string, unknown>[]; total: number }> {
+): Promise<{ data: Record<string, unknown>[]; next_cursor: number | null }> {
     const { table, columns } = WAREHOUSE_TABLES[name];
-    const [data, total] = await Promise.all([
-        db
-            .select(columns)
-            .from(table)
-            .orderBy(sql`rowid`)
-            .limit(limit)
-            .offset(offset),
-        db.$count(table),
-    ]);
-    return { data, total };
+    const rows = await db
+        .select({ ...columns, _rowid: sql<number>`rowid` })
+        .from(table)
+        .where(sql`rowid > ${after}`)
+        .orderBy(sql`rowid`)
+        .limit(limit);
+    const data = rows.map(({ _rowid, ...row }) => row);
+    const next_cursor =
+        rows.length === limit ? rows[rows.length - 1]._rowid : null;
+    return { data, next_cursor };
 }
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
