@@ -1,5 +1,10 @@
 import posthog from "posthog-js";
-import { syncConsentCookie } from "@/lib/analytics-consent";
+import {
+    ANON_ID_PARAM,
+    ANON_ID_STORAGE_KEY,
+    isAnonId,
+    syncConsentCookie,
+} from "@/lib/analytics-consent";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
@@ -31,6 +36,18 @@ if (!token) {
     if (url.searchParams.get("account") === "deleted") {
         posthog.reset();
         url.searchParams.delete("account");
+        history.replaceState(null, "", url);
+    }
+    // Magic link landing: keep the pre-sign-in anonymous id for PostHogIdentify, off the URL.
+    const anonId = url.searchParams.get(ANON_ID_PARAM);
+    if (anonId !== null) {
+        try {
+            // A fresh landing replaces any id an earlier sign-in in this tab left behind.
+            if (isAnonId(anonId))
+                sessionStorage.setItem(ANON_ID_STORAGE_KEY, anonId);
+            else sessionStorage.removeItem(ANON_ID_STORAGE_KEY);
+        } catch {}
+        url.searchParams.delete(ANON_ID_PARAM);
         history.replaceState(null, "", url);
     }
 }
