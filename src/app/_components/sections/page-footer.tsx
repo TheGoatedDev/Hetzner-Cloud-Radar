@@ -2,6 +2,7 @@ const LINKS = [
     { href: "/dispatches", label: "All dispatches" },
     { href: "/methodology", label: "Methodology" },
     { href: "/feed.atom", label: "Atom feed" },
+    { href: "/llms.txt", label: "llms.txt" },
 ];
 
 export function PageFooter({ pollCadence }: { pollCadence: string }) {
