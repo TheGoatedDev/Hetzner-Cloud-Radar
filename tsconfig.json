@@ -29,6 +29,7 @@
         "next.config.ts",
         "drizzle.config.ts",
         "instrumentation-client.ts",
+        "instrumentation.ts",
         "playwright.config.ts",
         "e2e/**/*.ts",
         ".next/types/**/*.ts",
