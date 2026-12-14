@@ -7,7 +7,7 @@ So the web app exposes the tables over HTTP and PostHog imports them as a Custom
 
 `GET /api/internal/warehouse/<table>?after=<cursor>&limit=<n>` with `Authorization: Bearer $WAREHOUSE_EXPORT_TOKEN`.
 
-- Response: `{ "data": [...], "next_cursor": <rowid> | null }`. Pages are keyset on `rowid`, so rows deleted mid-sync
+- Response: `{ "data": [...], "next_cursor": <opaque string> | null }`. Pages are keyset on the primary key, so rows deleted mid-sync
   do not shift later rows off a page. `null` means the last page. `limit` is capped at 1000.
 - Without `WAREHOUSE_EXPORT_TOKEN` set, every request gets a 401.
 - The exported tables and columns are listed in `src/lib/warehouse-export.ts`. Nothing else leaves the database.
