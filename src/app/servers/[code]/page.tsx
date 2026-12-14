@@ -27,7 +27,7 @@ import { StockGlyph } from "../../_components/stock-glyph";
 import { AvailabilityCalendar } from "./_components/availability-calendar";
 
 // Keep in sync with POLL_INTERVAL_SECONDS in cadence.ts
-export const revalidate = 1200;
+export const revalidate = 300;
 
 export async function generateStaticParams() {
     return (await getServerCodes()).map((code) => ({

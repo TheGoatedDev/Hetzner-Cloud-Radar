@@ -8,7 +8,7 @@
 
 **Know which Hetzner Cloud servers you can actually deploy, before the console says no.**
 
-Live stock for every Hetzner Cloud server type in every datacentre, polled every 20 minutes.
+Live stock for every Hetzner Cloud server type in every datacentre, polled every 5 minutes.
 Restock and sold-out alerts straight to your inbox.
 
 [**hetzner.thegoated.dev →**](https://hetzner.thegoated.dev)
@@ -47,7 +47,7 @@ Radar is independent. It reads the public Hetzner Cloud API and has no affiliati
 ## How it works
 
 ```text
- Vercel Cron (*/20)          Hetzner Cloud API
+ Coolify cron (*/5)          Hetzner Cloud API
         │                           │
         ▼                           │
  /api/internal/poll ───────────────►│  GET /v1/server_types
@@ -160,7 +160,7 @@ POST /api/subscribe
 
 Syncs the email and its preferences to Resend. Radar stores no subscriber emails locally.
 
-Public reads send `Cache-Control` with a 20 min fresh TTL, 60 min
+Public reads send `Cache-Control` with a 5 min fresh TTL, 15 min
 stale-while-revalidate, and 24 h stale-if-error. Never cache `/api/subscribe` or
 `/api/unsubscribe*`.
 
