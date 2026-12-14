@@ -318,3 +318,19 @@ export const hostedSnipeEvents = pgTable(
     },
     (t) => [index("hosted_snipe_events_snipe_id_idx").on(t.snipeId, t.at)],
 );
+
+// One row per uploaded archive file: a table's rows for one UTC day, gzipped CSV in object storage.
+export const dataArchives = pgTable(
+    "data_archives",
+    {
+        tableName: text("table_name").notNull(),
+        dateUtc: text("date_utc").notNull(),
+        objectKey: text("object_key").notNull(),
+        rowCount: integer("row_count").notNull(),
+        bytes: integer("bytes").notNull(),
+        createdAt: text("created_at").notNull(),
+    },
+    (table) => ({
+        pk: primaryKey({ columns: [table.tableName, table.dateUtc] }),
+    }),
+);

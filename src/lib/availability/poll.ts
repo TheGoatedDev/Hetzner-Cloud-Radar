@@ -5,6 +5,8 @@ import {
     deriveServerFamilyId,
     isConfiguredServerFamily,
 } from "@/lib/server-families";
+import { archiveExpired } from "../archive/archive";
+import { getArchiveStore } from "../archive/s3";
 import { getDb } from "../db/client";
 import {
     availabilityCurrent,
@@ -22,45 +24,18 @@ import {
     normalizeLocationCode,
     readLocation,
 } from "./hetzner";
-import { HISTORY_WINDOW_DAYS } from "./history";
 
 type BaseStatus = Exclude<Stock, "limited">;
 type TrackedServerType = HetznerServerType & { family: string };
 
-const EVENT_RETENTION_DAYS = 60;
-
-type PruneResult = {
-    deletedPollRuns: number;
-};
-
-async function pruneRetention(
-    db: Awaited<ReturnType<typeof getDb>>,
-): Promise<PruneResult> {
-    const rawCutoffIso = new Date(
-        Date.now() - HISTORY_WINDOW_DAYS * 86_400_000,
-    ).toISOString();
-    const eventCutoff = new Date(
-        Date.now() - EVENT_RETENTION_DAYS * 86_400_000,
-    );
-    const eventCutoffDay = eventCutoff.toISOString().slice(0, 10);
-    const eventCutoffIso = eventCutoff.toISOString();
-
-    // ponytail: simple deletes; no obs table
-    const deleted = await db
-        .delete(pollRuns)
-        .where(lt(pollRuns.startedAt, rawCutoffIso))
-        .returning({ id: pollRuns.id });
-    await db
-        .delete(dailyAvailabilityState)
-        .where(lt(dailyAvailabilityState.dateUtc, eventCutoffDay));
-    await db
-        .delete(dailySupplyByFamily)
-        .where(lt(dailySupplyByFamily.dateUtc, eventCutoffDay));
-    await db
-        .delete(stockEvents)
-        .where(lt(stockEvents.observedAt, eventCutoffIso));
-
-    return { deletedPollRuns: deleted.length };
+// Rows past the warm window go to the archive bucket, then leave the DB. No bucket, no prune.
+async function archiveAndPrune(db: Awaited<ReturnType<typeof getDb>>) {
+    const store = getArchiveStore();
+    if (!store) return { skippedReason: "archive bucket not configured" };
+    return archiveExpired(db, store).catch((error) => {
+        console.error("Archive failed", error);
+        return { skippedReason: errorMessage(error) };
+    });
 }
 
 const TRACKED_LOCATION_API: Record<
@@ -506,10 +481,7 @@ export async function pollAvailability() {
                     : "Email dispatch failed",
         }));
 
-        const prune = await pruneRetention(db).catch((error) => {
-            console.error("Retention prune failed", error);
-            return { deletedPollRuns: 0 } satisfies PruneResult;
-        });
+        const archive = await archiveAndPrune(db);
 
         return {
             pollRunId,
@@ -519,7 +491,7 @@ export async function pollAvailability() {
             unknownFamilies,
             skippedMalformedServerTypes,
             emailDispatches,
-            prune,
+            archive,
             status: "success" as const,
         };
     } catch (error) {

@@ -34,3 +34,17 @@ export function getTurnstileEnv() {
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: must("NEXT_PUBLIC_TURNSTILE_SITE_KEY"),
     };
 }
+
+/** Archive bucket (S3-compatible). Null when any value is unset: archiving and pruning then pause. */
+export function getArchiveEnv() {
+    const env = {
+        endpoint: process.env.ARCHIVE_S3_ENDPOINT,
+        region: process.env.ARCHIVE_S3_REGION,
+        bucket: process.env.ARCHIVE_S3_BUCKET,
+        accessKeyId: process.env.ARCHIVE_S3_ACCESS_KEY_ID,
+        secretAccessKey: process.env.ARCHIVE_S3_SECRET_ACCESS_KEY,
+    };
+    return Object.values(env).every(Boolean)
+        ? (env as { [K in keyof typeof env]: string })
+        : null;
+}
