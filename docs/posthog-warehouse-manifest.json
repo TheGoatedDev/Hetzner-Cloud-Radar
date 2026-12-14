@@ -1,0 +1,175 @@
+{
+    "client": {
+        "base_url": "https://hetzner.thegoated.dev/api/internal/warehouse",
+        "auth": {
+            "type": "bearer"
+        }
+    },
+    "resources": [
+        {
+            "name": "user",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/user",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "hetzner_connections",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/hetzner_connections",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "hosted_snipes",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/hosted_snipes",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "hosted_snipe_events",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/hosted_snipe_events",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "marketing_dispatch_sends",
+            "primary_key": "dispatch_id",
+            "endpoint": {
+                "path": "/marketing_dispatch_sends",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "stock_events",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/stock_events",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "availability_current",
+            "primary_key": ["server_type_code", "location_code"],
+            "endpoint": {
+                "path": "/availability_current",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "daily_supply_by_family",
+            "primary_key": ["date_utc", "family"],
+            "endpoint": {
+                "path": "/daily_supply_by_family",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "server_types",
+            "primary_key": "code",
+            "endpoint": {
+                "path": "/server_types",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "locations",
+            "primary_key": "code",
+            "endpoint": {
+                "path": "/locations",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        },
+        {
+            "name": "poll_runs",
+            "primary_key": "id",
+            "endpoint": {
+                "path": "/poll_runs",
+                "data_selector": "data",
+                "paginator": {
+                    "type": "offset",
+                    "limit": 1000,
+                    "offset_param": "offset",
+                    "limit_param": "limit",
+                    "total_path": "total"
+                }
+            }
+        }
+    ]
+}
