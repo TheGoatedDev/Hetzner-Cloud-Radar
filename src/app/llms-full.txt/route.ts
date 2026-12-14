@@ -33,8 +33,12 @@ export async function GET() {
         : "awaiting first poll";
 
     // Sequential so one ISR refresh doesn't open a query per server type at once.
+    // Fallback means the DB is unreachable, and getServerDetail throws rather than falling back.
     const servers: string[] = [];
-    for (const type of data.families.flatMap((f) => f.types)) {
+    const types = data.usingFallback
+        ? []
+        : data.families.flatMap((f) => f.types);
+    for (const type of types) {
         const detail = await getServerDetail(type.code);
         if (detail) servers.push(renderServerMd(detail, observedAt));
     }
