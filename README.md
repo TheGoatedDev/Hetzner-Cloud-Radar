@@ -77,7 +77,7 @@ dashboard but don't send email dispatches. To change that, add the family to
 
 The database keeps a warm window: 60 days of `stock_events`, `daily_availability_state`
 and `daily_supply_by_family`, and one day of `poll_runs`. After each poll, every UTC day
-past that window is uploaded to the archive bucket as `<table>/<YYYY-MM-DD>.csv.gz`,
+past that window is uploaded to the archive bucket as `[ARCHIVE_S3_PREFIX/]<table>/<YYYY-MM-DD>.csv.gz`,
 recorded in `data_archives`, and only then deleted. If the `ARCHIVE_S3_*` variables are
 unset, or an upload fails, nothing is deleted. `/archive` lists the files and hands
 signed-in users 5-minute presigned download links; the bucket itself stays private.

@@ -15,7 +15,7 @@ export function getArchiveStore() {
         service: "s3",
     });
     const objectUrl = (key: string) =>
-        `${env.endpoint.replace(/\/$/, "")}/${env.bucket}/${key}`;
+        `${env.endpoint.replace(/\/$/, "")}/${env.bucket}/${env.prefix}${key}`;
 
     return {
         async put(key, body) {

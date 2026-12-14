@@ -44,7 +44,14 @@ export function getArchiveEnv() {
         accessKeyId: process.env.ARCHIVE_S3_ACCESS_KEY_ID,
         secretAccessKey: process.env.ARCHIVE_S3_SECRET_ACCESS_KEY,
     };
-    return Object.values(env).every(Boolean)
-        ? (env as { [K in keyof typeof env]: string })
-        : null;
+    if (!Object.values(env).every(Boolean)) return null;
+    // Optional key prefix, so the archive can share a bucket (e.g. Coolify backups).
+    const prefix = (process.env.ARCHIVE_S3_PREFIX ?? "").replace(
+        /^\/+|\/+$/g,
+        "",
+    );
+    return {
+        ...(env as { [K in keyof typeof env]: string }),
+        prefix: prefix ? `${prefix}/` : "",
+    };
 }
