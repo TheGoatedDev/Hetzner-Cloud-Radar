@@ -243,8 +243,8 @@ export default async function SnipesPage() {
                     { label: "Fulfilled", value: fulfilled },
                 ]}
             >
-                Radar watches Hetzner every 5 seconds for these. Up to{" "}
-                {MAX_ACTIVE_SNIPES} active at a time.
+                Radar watches Hetzner every 5 seconds for these. One active at a
+                time.
             </PageHead>
             <PageGrid
                 rail={

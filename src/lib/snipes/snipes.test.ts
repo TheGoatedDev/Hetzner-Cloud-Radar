@@ -39,12 +39,11 @@ const input = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe("createSnipe", () => {
-    it("refuses a 4th active snipe", async () => {
-        for (let i = 0; i < 3; i++)
-            expect((await createSnipe("u1", input(), db)).ok).toBe(true);
+    it("refuses a 2nd active snipe", async () => {
+        expect((await createSnipe("u1", input(), db)).ok).toBe(true);
         expect(await createSnipe("u1", input(), db)).toEqual({
             ok: false,
-            error: "You already have 3 active snipes. Cancel one first.",
+            error: "You already have an active snipe. Cancel it first.",
         });
     });
 
@@ -199,7 +198,7 @@ describe("active snipe cap", () => {
         const results = await Promise.all(
             Array.from({ length: 5 }, () => createSnipe("u1", input(), db)),
         );
-        expect(results.filter((r) => r.ok)).toHaveLength(3);
+        expect(results.filter((r) => r.ok)).toHaveLength(1);
     });
 
     it("refuses to retry an invalid snipe when every slot is taken", async () => {
@@ -211,14 +210,13 @@ describe("active snipe cap", () => {
             .update(hostedSnipes)
             .set({ status: "invalid" })
             .where(eq(hostedSnipes.id, bad.id));
-        for (let i = 0; i < 3; i++)
-            expect((await createSnipe("u1", input(), db)).ok).toBe(true);
+        expect((await createSnipe("u1", input(), db)).ok).toBe(true);
         expect(
             await updateSnipe("u1", bad.id, { action: "resume" }, db),
         ).toEqual({
             ok: false,
             status: 409,
-            error: "You already have 3 active snipes. Cancel one first.",
+            error: "You already have an active snipe. Cancel it first.",
         });
     });
 });
@@ -227,7 +225,14 @@ describe("listEvents per snipe", () => {
     it("keeps recent events for every snipe, however busy another is", async () => {
         const { hostedSnipeEvents } = await import("../db/schema");
         const { listEvents } = await import("./snipes");
+        const { eq } = await import("drizzle-orm");
         const quiet = await createSnipe("u1", input(), db);
+        if (!quiet.ok) throw new Error("create failed");
+        // Free the only slot so the second snipe can be created.
+        await db
+            .update(hostedSnipes)
+            .set({ status: "cancelled" })
+            .where(eq(hostedSnipes.id, quiet.id));
         const busy = await createSnipe("u1", input(), db);
         if (!quiet.ok || !busy.ok) throw new Error("create failed");
         await db.insert(hostedSnipeEvents).values({

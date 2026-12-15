@@ -1,7 +1,7 @@
 import { type Manifest, manifest, type Snipe } from "hcloud-snipe";
 import { z } from "zod";
 
-export const MAX_ACTIVE_SNIPES = 3;
+export const MAX_ACTIVE_SNIPES = 1;
 export const MAX_COUNT = 5;
 
 /** Statuses that hold one of a user's MAX_ACTIVE_SNIPES slots. */
