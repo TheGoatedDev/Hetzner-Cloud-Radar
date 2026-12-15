@@ -10,10 +10,16 @@ export async function POST(request: Request) {
     const result = await createSnipe(userId, body);
     if (!result.ok)
         return Response.json({ error: result.error }, { status: 400 });
+    // createSnipe accepted it, so target is a non-empty string array.
+    const targets = (body.target as string[]).map((t) =>
+        t.trim().toLowerCase(),
+    );
     await captureServer(
         "snipe_created",
         {
-            candidates: Array.isArray(body?.target) ? body.target.length : 0,
+            candidates: targets.length,
+            targets,
+            server_types: [...new Set(targets.map((t) => t.split("@")[0]))],
             count: body?.count,
             dry_run: Boolean(body?.dryRun),
         },
