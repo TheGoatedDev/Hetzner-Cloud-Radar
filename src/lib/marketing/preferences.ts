@@ -40,6 +40,18 @@ export function normalizeDispatchPreferences(
     };
 }
 
+/** Union of two selections, so adding alerts never drops existing ones. */
+export function mergeDispatchPreferences(
+    a: DispatchPreferences,
+    b: DispatchPreferences,
+): DispatchPreferences {
+    return normalizeDispatchPreferences({
+        events: [...a.events, ...b.events],
+        families: [...a.families, ...b.families],
+        datacentres: [...a.datacentres, ...b.datacentres],
+    });
+}
+
 export function topicKey(parts: TopicParts) {
     return [
         TOPIC_PREFIX,

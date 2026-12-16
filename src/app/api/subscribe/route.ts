@@ -2,8 +2,12 @@ import { z } from "zod";
 import {
     DISPATCH_EVENTS,
     DISPATCH_SERVER_FAMILIES,
+    mergeDispatchPreferences,
 } from "@/lib/marketing/preferences";
-import { syncMarketingContact } from "@/lib/marketing/resend";
+import {
+    getMarketingContactPreferences,
+    syncMarketingContact,
+} from "@/lib/marketing/resend";
 import { sendSubscriptionConfirmationEmail } from "@/lib/marketing/subscription-email";
 import { DCS } from "@/lib/schema";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -64,7 +68,12 @@ export async function POST(request: Request) {
 
     try {
         const { email, events, families, datacentres } = parsed.data;
-        const preferences = { events, families, datacentres };
+        // Anyone can submit any address, so only add alerts: removing them needs
+        // the signed unsubscribe link or the owner's session (/api/unsubscribe).
+        const preferences = mergeDispatchPreferences(
+            await getMarketingContactPreferences({ email }),
+            { events, families, datacentres },
+        );
 
         await syncMarketingContact({ email, preferences });
 
