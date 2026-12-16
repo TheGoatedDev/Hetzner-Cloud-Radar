@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { getDb } from "@/lib/db/client";
+import { deleteFeedback } from "@/lib/feedback/store";
 import {
     DISPATCH_EVENTS,
     DISPATCH_SERVER_FAMILIES,
@@ -7,6 +9,7 @@ import {
     syncMarketingContact,
     unsubscribeMarketingContact,
 } from "@/lib/marketing/resend";
+import { verifyEmailToken } from "@/lib/marketing/unsubscribe-token";
 import { DCS } from "@/lib/schema";
 
 const unsubscribeSchema = z.object({
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
         );
     }
 
-    const { email, events, families, datacentres } = parsed.data;
+    const { email, token, events, families, datacentres } = parsed.data;
 
     try {
         const fullUnsubscribe =
@@ -48,6 +51,10 @@ export async function POST(request: Request) {
 
         if (fullUnsubscribe) {
             await unsubscribeMarketingContact({ email });
+            // Only a signed link may delete a review: this route accepts any typed email.
+            if (token && (await verifyEmailToken(email, token))) {
+                await deleteFeedback(await getDb(), email);
+            }
         } else {
             await syncMarketingContact({
                 email,

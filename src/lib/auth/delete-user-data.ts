@@ -1,9 +1,11 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import {
+    feedback,
     hetznerConnections,
     hostedSnipeEvents,
     hostedSnipes,
+    user,
 } from "@/lib/db/schema";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
@@ -25,4 +27,14 @@ export async function deleteUserData(userId: string, db?: Db): Promise<void> {
     await conn
         .delete(hetznerConnections)
         .where(eq(hetznerConnections.userId, userId));
+    // Feedback is keyed by email, not user id.
+    await conn.delete(feedback).where(
+        inArray(
+            feedback.email,
+            conn
+                .select({ email: sql<string>`lower(${user.email})` })
+                .from(user)
+                .where(eq(user.id, userId)),
+        ),
+    );
 }

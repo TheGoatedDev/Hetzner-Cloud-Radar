@@ -4,6 +4,7 @@ import { importSealingKeys, open } from "../../../worker/src/open";
 import { deleteUserData } from "../auth/delete-user-data";
 import { hetznerConnections } from "../db/schema";
 import { createTestDb, insertTestUser, type TestDb } from "../db/test-db";
+import { getFeedback, saveFeedback } from "../feedback/store";
 import { tokenContext } from "../sealing/contexts";
 import { b64 } from "../sealing/format";
 import {
@@ -106,5 +107,13 @@ describe("Hetzner connections", () => {
                 .from(hetznerConnections)
                 .where(eq(hetznerConnections.userId, "u1")),
         ).toEqual([]);
+    });
+
+    it("account deletion removes the user's feedback only", async () => {
+        await saveFeedback(db, "u1@example.com", { rating: 5, public: false });
+        await saveFeedback(db, "u2@example.com", { rating: 3, public: false });
+        await deleteUserData("u1", db);
+        expect(await getFeedback(db, "u1@example.com")).toBeNull();
+        expect(await getFeedback(db, "u2@example.com")).not.toBeNull();
     });
 });
