@@ -1,11 +1,24 @@
-import { feedbackSchema, sendFeedback } from "@/lib/marketing/feedback";
-import { verifyTurnstileToken } from "@/lib/turnstile";
+import { getDb } from "@/lib/db/client";
+import { sendFeedbackToDiscord } from "@/lib/feedback/discord";
+import { feedbackEmail } from "@/lib/feedback/identity";
+import { feedbackSchema } from "@/lib/feedback/input";
+import {
+    deleteFeedback,
+    feedbackStatus,
+    saveFeedback,
+} from "@/lib/feedback/store";
+import { captureServer } from "@/lib/posthog-server";
+
+const noIdentity = () =>
+    Response.json(
+        { error: "Open the link in a Radar email, or sign in." },
+        { status: 401 },
+    );
 
 export async function POST(request: Request) {
     const parsed = feedbackSchema.safeParse(
         await request.json().catch(() => null),
     );
-
     if (!parsed.success) {
         return Response.json(
             {
@@ -17,27 +30,42 @@ export async function POST(request: Request) {
         );
     }
 
-    const ip =
-        request.headers.get("cf-connecting-ip") ??
-        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const { key, ...input } = parsed.data;
+    const email = await feedbackEmail(key, request.headers);
+    if (!email) return noIdentity();
 
-    const { turnstileToken, ...feedback } = parsed.data;
-    if (!(await verifyTurnstileToken(turnstileToken, ip))) {
-        return Response.json(
-            { error: "Bot check failed. Refresh and try again." },
-            { status: 403 },
-        );
-    }
+    const { row, previous } = await saveFeedback(await getDb(), email, input);
 
-    try {
-        await sendFeedback(feedback);
-    } catch (error) {
+    // The row is saved; a Discord or PostHog failure must not fail the request.
+    await sendFeedbackToDiscord(row, previous).catch((error) => {
         console.error("Feedback webhook failed", error);
-        return Response.json(
-            { error: "Feedback could not be sent. Try again." },
-            { status: 502 },
-        );
-    }
+    });
+    await captureServer(
+        previous ? "feedback_updated" : "feedback_submitted",
+        {
+            rating: row.rating,
+            previous_rating: previous?.rating,
+            note: row.note,
+            public: row.public,
+            source: row.lastFrom ?? "direct",
+            server_type: row.serverType,
+            region: row.region,
+        },
+        email,
+    );
 
+    return Response.json({ ok: true, status: feedbackStatus(row) });
+}
+
+export async function DELETE(request: Request) {
+    const body = (await request.json().catch(() => null)) as {
+        key?: unknown;
+    } | null;
+    const key = typeof body?.key === "string" ? body.key : undefined;
+    const email = await feedbackEmail(key, request.headers);
+    if (!email) return noIdentity();
+
+    await deleteFeedback(await getDb(), email);
+    await captureServer("feedback_deleted", {}, email);
     return Response.json({ ok: true });
 }
