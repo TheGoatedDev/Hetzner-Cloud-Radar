@@ -12,12 +12,15 @@ import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { RootSpanProcessor, ScrubbingExporter } from "./event";
 
 /**
- * Starts tracing when OTEL_EXPORTER_OTLP_TRACES_ENDPOINT is set; otherwise returns null and spans stay no-ops.
- * The exporter reads the endpoint and OTEL_EXPORTER_OTLP_TRACES_HEADERS itself; the resource reads
+ * Starts tracing when OTEL_EXPORTER_OTLP_ENDPOINT (or the _TRACES_ variant) is set; otherwise returns null
+ * and spans stay no-ops. The exporter reads the endpoint and OTEL_EXPORTER_OTLP_HEADERS itself; the resource reads
  * OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES.
  */
 export function startTelemetry(serviceName: string) {
-    if (!process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT) return null;
+    const { OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT } =
+        process.env;
+    if (!OTEL_EXPORTER_OTLP_ENDPOINT && !OTEL_EXPORTER_OTLP_TRACES_ENDPOINT)
+        return null;
 
     const version = process.env.SOURCE_COMMIT; // Coolify build commit, when exposed
     const resource = defaultResource()
