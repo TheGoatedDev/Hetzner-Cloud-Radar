@@ -71,9 +71,8 @@ export default async function FeedbackPage({
                 <div className="flex max-w-[62ch] flex-col gap-4 pt-6 pb-12 text-base leading-[1.6] text-ink-soft">
                     <p>
                         {search.key
-                            ? "This feedback link is not valid. Use the link in your latest Radar email."
-                            : "Feedback is one per email address, so Radar needs to know who you are."}{" "}
-                        Open the link in a Radar email, or sign in.
+                            ? "This feedback link is not valid. Open the link in your latest Radar email, or sign in."
+                            : "Feedback is one per email address, so Radar needs to know who you are. Open the link in a Radar email, or sign in."}
                     </p>
                     <Link
                         href={`/sign-in?next=${encodeURIComponent("/feedback")}`}
