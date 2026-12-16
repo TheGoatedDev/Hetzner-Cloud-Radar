@@ -16,6 +16,7 @@ Production runs on Coolify (project "Hetzner Cloud Radar"). Push to `main` deplo
 - Database: Coolify standalone Postgres 17 in the same project, daily `pg_dump` to S3. Web app and worker get `DATABASE_URL` (internal hostname). Reach it from a laptop with an SSH tunnel to the Coolify host; it is never public.
 - Migrations run after each web app deploy: Coolify's post-deployment command is `node scripts/migrate.mjs`. New code is live for a few seconds before the migration lands, so keep migrations additive (new tables or nullable columns), or run `pnpm db:migrate` against production before merging.
 - Archive: web app gets `ARCHIVE_S3_*` for a private Hetzner Object Storage bucket. It may share the `pg_dump` bucket: set `ARCHIVE_S3_PREFIX` (e.g. `radar-archive`) so keys stay apart. Do not change the prefix later: `data_archives` stores keys without it. Without them the poll skips archiving and pruning, so the DB grows.
+- IndexNow: set `INDEXNOW_KEY` (32 hex chars, e.g. `openssl rand -hex 16`) on the web app. It is public: served at `/indexnow-key.txt`. When a poll sees a stock flip, it pings Bing/Yandex with the home page, `/dispatches` and each changed server page. Unset = off.
 - Snipe worker: separate Coolify app from `worker/Dockerfile` (build context: repo root). Exactly one replica. Only the worker gets `SNIPE_SEALING_PRIVATE_KEY`; never give it to the web app. Both get `FEEDBACK_JWT_SECRET`.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
