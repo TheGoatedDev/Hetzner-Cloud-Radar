@@ -15,6 +15,13 @@
             "when": 1797255659053,
             "tag": "0001_data_archives",
             "breakpoints": true
+        },
+        {
+            "idx": 2,
+            "version": "7",
+            "when": 1797417938862,
+            "tag": "0002_feedback",
+            "breakpoints": true
         }
     ]
 }

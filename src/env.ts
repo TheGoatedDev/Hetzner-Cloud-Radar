@@ -30,6 +30,11 @@ export function getDiscordEnv() {
     };
 }
 
+/** Signs feedback links (email JWTs) and moderation links. Web app and worker. */
+export function getFeedbackEnv() {
+    return { FEEDBACK_JWT_SECRET: must("FEEDBACK_JWT_SECRET") };
+}
+
 export function getTurnstileEnv() {
     return {
         TURNSTILE_SECRET_KEY: must("TURNSTILE_SECRET_KEY"),
