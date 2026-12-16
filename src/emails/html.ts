@@ -87,6 +87,11 @@ function metaBlock(
 </div>`;
 }
 
+/** One-line ask under restock and snipe-fulfilled mail. */
+export function feedbackLink(from: "restock" | "snipe_fulfilled") {
+    return `<p style="margin:24px 0 0;font-family:${fontStack.sans};font-size:13px;line-height:1.6;color:${theme.inkSoft}">Was this useful? <a href="${baseUrl}/feedback?from=${from}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Leave feedback</a>. It takes 10 seconds.</p>`;
+}
+
 function prose(text: string, soft = false) {
     const color = soft ? theme.inkSoft : theme.ink;
     return `<p style="margin:20px 0 0;font-family:${fontStack.sans};font-size:15px;line-height:1.6;color:${color}">${text}</p>`;
@@ -135,7 +140,8 @@ export async function restockHtml(input: {
         { label: "Observed", value: input.observedAt },
     ])}
   ${prose(`${esc(input.serverType)} is available again for new server creation in ${esc(input.regionCity)}. Inventory may be thin for the first day; the next dispatch will land only if it leaves stock again.`)}
-  ${prose(`This restock follows a continuous sold-out window of ${esc(input.durationLabel)}.`, true)}`;
+  ${prose(`This restock follows a continuous sold-out window of ${esc(input.durationLabel)}.`, true)}
+  ${feedbackLink("restock")}`;
 
     return shell({
         preview: `${input.serverType} is back in ${input.regionCity} (${input.region}).`,
@@ -170,6 +176,8 @@ export async function noticeHtml(input: {
     action: string;
     url: string;
     details?: { label: string; value: string }[];
+    /** Adds the feedback ask under the button. */
+    feedbackFrom?: "snipe_fulfilled";
 }) {
     const details = (input.details ?? [])
         .map(
@@ -182,6 +190,7 @@ export async function noticeHtml(input: {
   ${details}
   ${prose(esc(input.intro))}
   <p style="margin:24px 0 0"><a href="${esc(input.url)}" style="display:inline-block;background:${theme.accent};color:${theme.paper};font-family:${fontStack.mono};font-size:14px;font-weight:500;padding:10px 18px;text-decoration:none">${esc(input.action)}</a></p>
+  ${input.feedbackFrom ? feedbackLink(input.feedbackFrom) : ""}
 </div>`;
     return shell({ preview: input.intro, body, transactional: true });
 }

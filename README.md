@@ -130,6 +130,7 @@ See [`env.example`](env.example) for the full list.
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot protection on subscribe |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics (consent-gated) |
 | `DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL` | Optional unsubscribe feedback relay |
+| `DISCORD_FEEDBACK_WEBHOOK_URL` | Optional `/feedback` relay; falls back to the unsubscribe webhook |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL, default `https://hetzner.thegoated.dev` |
 
 </details>

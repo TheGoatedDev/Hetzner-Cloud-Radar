@@ -25,6 +25,8 @@ export function getDiscordEnv() {
     return {
         DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL:
             process.env.DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL,
+        /** Optional; falls back to the unsubscribe webhook. */
+        DISCORD_FEEDBACK_WEBHOOK_URL: process.env.DISCORD_FEEDBACK_WEBHOOK_URL,
     };
 }
 
