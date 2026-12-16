@@ -4,7 +4,7 @@ import type { DispatchPreferences } from "@/lib/marketing/preferences";
 import { getMarketingContactPreferences } from "@/lib/marketing/resend";
 import { verifyEmailToken } from "@/lib/marketing/unsubscribe-token";
 import { PageFrame } from "../_components/page-frame";
-import { PageHead } from "../_components/page-layout";
+import { PageGrid, PageHead } from "../_components/page-layout";
 import { UnsubscribeForm } from "./_components/unsubscribe-form";
 
 export const metadata: Metadata = {
@@ -46,13 +46,30 @@ export default async function UnsubscribePage({
                 Remove your address from Hetzner Cloud Radar dispatches, or keep
                 just one type of alert. The change applies immediately.
             </PageHead>
-            <UnsubscribeForm
-                prefilledEmail={tokenValid ? lower : ""}
-                prefilledToken={tokenValid && token ? token : ""}
-                emailLocked={tokenValid}
-                initialPreferences={initialPreferences}
-                preferenceLoadError={preferenceLoadError}
-            />
+            {tokenValid && token ? (
+                <UnsubscribeForm
+                    email={lower}
+                    prefilledToken={token}
+                    initialPreferences={initialPreferences}
+                    preferenceLoadError={preferenceLoadError}
+                />
+            ) : (
+                <PageGrid narrow>
+                    <div className="flex max-w-[60ch] flex-col gap-4 font-sans text-base leading-[1.55] text-ink-soft">
+                        <p>
+                            This page needs the unsubscribe link from a recent
+                            dispatch. Or sign in with the address you subscribed
+                            with to change or stop your alerts.
+                        </p>
+                        <a
+                            href="/sign-in?next=%2Faccount%2Fdispatches"
+                            className="inline-flex min-h-11 w-fit items-center bg-accent px-5 text-sm font-bold text-on-accent transition-colors hover:bg-accent-deep"
+                        >
+                            Sign in to manage alerts
+                        </a>
+                    </div>
+                </PageGrid>
+            )}
         </PageFrame>
     );
 }

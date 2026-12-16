@@ -74,6 +74,20 @@ export default async function AccountPage() {
                     </li>
                     <li className="flex items-center justify-between gap-4 border-b border-hairline py-3">
                         <div>
+                            <p className="font-bold text-ink">
+                                Email dispatches
+                            </p>
+                            <p className="text-sm text-ink-soft">
+                                See and change the stock alerts sent to your
+                                address.
+                            </p>
+                        </div>
+                        <a href="/account/dispatches" className={ghost}>
+                            Manage alerts
+                        </a>
+                    </li>
+                    <li className="flex items-center justify-between gap-4 border-b border-hairline py-3">
+                        <div>
                             <p className="font-bold text-ink">Data archive</p>
                             <p className="text-sm text-ink-soft">
                                 Download stock history older than 60 days as

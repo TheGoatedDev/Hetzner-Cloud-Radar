@@ -43,21 +43,23 @@ export function alertsSummary(e: number, f: number, d: number) {
 }
 
 type Props = {
-    prefilledEmail: string;
+    /** Address the token or session proves; never typed in. */
+    email: string;
     prefilledToken: string;
-    emailLocked: boolean;
     initialPreferences: DispatchPreferences | null;
     preferenceLoadError: string | null;
+    /** Opened from the account page: the email is the signed-in address. */
+    fromAccount?: boolean;
 };
 
 export function UnsubscribeForm({
-    prefilledEmail,
+    email,
     prefilledToken,
-    emailLocked,
     initialPreferences,
     preferenceLoadError,
+    fromAccount = false,
 }: Props) {
-    const [email, setEmail] = useState(prefilledEmail);
+    const source = fromAccount ? "account" : "email_link";
     const [events, setEvents] = useState<DispatchEvent[]>(
         initialPreferences?.events ?? [],
     );
@@ -110,7 +112,7 @@ export function UnsubscribeForm({
             : { events, families, datacentres };
         const isFull = everything || fullUnsubscribe;
         // a full leave does not need the current preferences
-        if (!everything && preferenceLoadError && emailLocked) {
+        if (!isFull && preferenceLoadError) {
             setStatus("error");
             setErrorMsg(
                 "Current preferences could not load. Try again in a minute.",
@@ -161,7 +163,7 @@ export function UnsubscribeForm({
                         sent.events.length *
                         sent.families.length *
                         sent.datacentres.length,
-                    source: emailLocked ? "email_link" : "manual_email",
+                    source,
                 },
             );
         } catch (error) {
@@ -215,7 +217,7 @@ export function UnsubscribeForm({
             posthog.identify(email, { email });
             posthog.capture("unsubscribe_feedback_submitted", {
                 reason: feedbackReason,
-                source: emailLocked ? "email_link" : "manual_email",
+                source,
             });
         } catch (error) {
             const message =
@@ -411,9 +413,8 @@ export function UnsubscribeForm({
                         name="email"
                         type="email"
                         required
-                        disabled={disabled || emailLocked}
+                        disabled
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com…"
                         autoComplete="email"
                         spellCheck={false}
@@ -423,11 +424,11 @@ export function UnsubscribeForm({
                         }
                         className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
                     />
-                    {emailLocked ? (
-                        <span className="text-xs text-ink-faint">
-                            From your unsubscribe link.
-                        </span>
-                    ) : null}
+                    <span className="text-xs text-ink-faint">
+                        {fromAccount
+                            ? "Your signed-in address."
+                            : "From your unsubscribe link."}
+                    </span>
                 </label>
 
                 {preferenceLoadError ? (
@@ -484,14 +485,6 @@ export function UnsubscribeForm({
                         {errorMsg}
                     </p>
                 ) : null}
-
-                {emailLocked ? null : (
-                    <p className="max-w-[60ch] font-sans text-base leading-[1.55] text-ink-soft">
-                        Enter the email address you subscribed with. You only
-                        need this manual step if you arrived here without
-                        clicking the unsubscribe link in a recent dispatch.
-                    </p>
-                )}
             </form>
         </PageGrid>
     );

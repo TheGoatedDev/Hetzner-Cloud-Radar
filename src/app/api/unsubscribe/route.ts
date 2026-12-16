@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sessionEmail } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
 import { deleteFeedback } from "@/lib/feedback/store";
 import {
@@ -43,6 +44,19 @@ export async function POST(request: Request) {
 
     const { email, token, events, families, datacentres } = parsed.data;
 
+    // Only the address owner: a signed link from a dispatch, or a session for that address.
+    const allowed =
+        (token !== undefined && (await verifyEmailToken(email, token))) ||
+        (await sessionEmail(request)) === email;
+    if (!allowed) {
+        return Response.json(
+            {
+                error: "This link has expired. Use the link in a recent dispatch, or sign in to manage alerts.",
+            },
+            { status: 403 },
+        );
+    }
+
     try {
         const fullUnsubscribe =
             events.length === 0 ||
@@ -51,10 +65,8 @@ export async function POST(request: Request) {
 
         if (fullUnsubscribe) {
             await unsubscribeMarketingContact({ email });
-            // Only a signed link may delete a review: this route accepts any typed email.
-            if (token && (await verifyEmailToken(email, token))) {
-                await deleteFeedback(await getDb(), email);
-            }
+            // Leaving the list removes their review too.
+            await deleteFeedback(await getDb(), email);
         } else {
             await syncMarketingContact({
                 email,

@@ -1,23 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createTestDb, type TestDb } from "@/lib/db/test-db";
-import { getFeedback, saveFeedback } from "@/lib/feedback/store";
-import { signEmail } from "@/lib/marketing/unsubscribe-token";
 
-let db: TestDb;
-vi.mock("@/lib/db/client", () => ({ getDb: async () => db }));
-vi.mock("@/lib/marketing/resend", () => ({
-    unsubscribeMarketingContact: vi.fn(async () => {}),
-    syncMarketingContact: vi.fn(async () => {}),
+const session = vi.hoisted(() => ({ email: null as string | null }));
+const resend = vi.hoisted(() => ({
+    syncMarketingContact: vi.fn(),
+    unsubscribeMarketingContact: vi.fn(),
+}));
+vi.mock("@/lib/auth/session", () => ({
+    sessionEmail: async () => session.email,
+}));
+vi.mock("@/lib/marketing/resend", () => resend);
+const feedback = vi.hoisted(() => ({ deleteFeedback: vi.fn() }));
+vi.mock("@/lib/feedback/store", () => feedback);
+vi.mock("@/lib/db/client", () => ({ getDb: async () => ({}) }));
+vi.mock("@/lib/marketing/unsubscribe-token", () => ({
+    verifyEmailToken: async (email: string, token: string) =>
+        token === `ok:${email}`,
 }));
 
-const { POST } = await import("./route");
-
-const leave = (body: object) =>
-    POST(
-        new Request("http://x/api/unsubscribe", {
+const unsubscribe = async (body: object) => {
+    const { POST } = await import("./route");
+    return POST(
+        new Request("http://radar.test/api/unsubscribe", {
             method: "POST",
             body: JSON.stringify({
-                email: "a@x.co",
+                email: "Owner@Example.com",
                 events: [],
                 families: [],
                 datacentres: [],
@@ -25,21 +31,37 @@ const leave = (body: object) =>
             }),
         }),
     );
+};
 
-beforeEach(async () => {
-    process.env.UNSUBSCRIBE_SECRET = "test-unsub";
-    db = await createTestDb();
-    await saveFeedback(db, "a@x.co", { rating: 4, public: true });
-});
-
-describe("full unsubscribe and feedback", () => {
-    it("keeps the review when the email was typed, not from a signed link", async () => {
-        expect((await leave({})).status).toBe(200);
-        expect(await getFeedback(db, "a@x.co")).not.toBeNull();
+describe("POST /api/unsubscribe", () => {
+    beforeEach(() => {
+        session.email = null;
+        vi.clearAllMocks();
     });
 
-    it("deletes the review for a signed link", async () => {
-        await leave({ token: await signEmail("a@x.co") });
-        expect(await getFeedback(db, "a@x.co")).toBeNull();
+    it("refuses an address without a token or a matching session", async () => {
+        expect((await unsubscribe({})).status).toBe(403);
+        expect((await unsubscribe({ token: "forged" })).status).toBe(403);
+        session.email = "someone-else@example.com";
+        expect((await unsubscribe({})).status).toBe(403);
+        expect(resend.unsubscribeMarketingContact).not.toHaveBeenCalled();
+        expect(feedback.deleteFeedback).not.toHaveBeenCalled();
+    });
+
+    it("accepts a valid token for the address", async () => {
+        const response = await unsubscribe({ token: "ok:owner@example.com" });
+        expect(response.status).toBe(200);
+        expect(resend.unsubscribeMarketingContact).toHaveBeenCalledWith({
+            email: "owner@example.com",
+        });
+        expect(feedback.deleteFeedback).toHaveBeenCalledWith(
+            {},
+            "owner@example.com",
+        );
+    });
+
+    it("accepts the signed-in owner of the address", async () => {
+        session.email = "owner@example.com";
+        expect((await unsubscribe({})).status).toBe(200);
     });
 });
