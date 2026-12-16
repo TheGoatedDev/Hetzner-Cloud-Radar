@@ -3,6 +3,7 @@ import { DCS, type Stock } from "@/lib/schema";
 import { AvailabilityMatrix, tallyByDc } from "./availability-matrix";
 import { MatrixControls } from "./matrix-controls";
 import { RecentDispatches } from "./recent-dispatches";
+import { type ReviewSummary, ReviewsPanel } from "./reviews-panel";
 import { Legend } from "./sections/legend";
 import { Masthead } from "./sections/masthead";
 import { PageFooter } from "./sections/page-footer";
@@ -22,7 +23,13 @@ function tally(allCells: Stock[]) {
     };
 }
 
-export function RadarView({ data }: { data: AvailabilityReadModel }) {
+export function RadarView({
+    data,
+    reviews = null,
+}: {
+    data: AvailabilityReadModel;
+    reviews?: ReviewSummary | null;
+}) {
     const allCells = data.families.flatMap((f) =>
         f.types.flatMap((t) => DCS.map((dc) => t.stock[dc])),
     );
@@ -57,6 +64,7 @@ export function RadarView({ data }: { data: AvailabilityReadModel }) {
                             <RecentDispatches
                                 events={data.events.slice(0, 6)}
                             />
+                            <ReviewsPanel summary={reviews} />
                         </aside>
                     </div>
                     <section
