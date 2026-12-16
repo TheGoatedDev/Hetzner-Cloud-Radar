@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { moderateFeedback } from "@/lib/feedback/store";
 import { verifyModeration } from "@/lib/feedback/token";
@@ -12,6 +13,10 @@ export async function POST(request: Request) {
     const result = claim
         ? await moderateFeedback(await getDb(), claim)
         : "invalid";
+    if (result === "approved") {
+        revalidatePath("/reviews");
+        revalidatePath("/");
+    }
     if (claim && result !== "stale") {
         await captureServer("feedback_moderated", { result });
     }

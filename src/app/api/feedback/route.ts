@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { sendFeedbackToDiscord } from "@/lib/feedback/discord";
 import { feedbackEmail } from "@/lib/feedback/identity";
@@ -8,6 +9,12 @@ import {
     saveFeedback,
 } from "@/lib/feedback/store";
 import { captureServer } from "@/lib/posthog-server";
+
+/** Unticking public or deleting must hide a review now, not after the 5 min ISR window. */
+function refreshPublicPages() {
+    revalidatePath("/reviews");
+    revalidatePath("/");
+}
 
 const noIdentity = () =>
     Response.json(
@@ -35,6 +42,7 @@ export async function POST(request: Request) {
     if (!email) return noIdentity();
 
     const { row, previous } = await saveFeedback(await getDb(), email, input);
+    refreshPublicPages();
 
     // The row is saved; a Discord or PostHog failure must not fail the request.
     await sendFeedbackToDiscord(row, previous).catch((error) => {
@@ -66,6 +74,7 @@ export async function DELETE(request: Request) {
     if (!email) return noIdentity();
 
     await deleteFeedback(await getDb(), email);
+    refreshPublicPages();
     await captureServer("feedback_deleted", {}, email);
     return Response.json({ ok: true });
 }
