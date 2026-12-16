@@ -106,6 +106,9 @@ export async function moderateFeedback(
     return claim.action === "approve" ? "approved" : "rejected";
 }
 
+/** Below this many approved reviews, nothing samples them: one lonely quote reads as fake. */
+export const MIN_PUBLIC_REVIEWS = 3;
+
 export type PublicReview = {
     id: string;
     rating: number;
@@ -129,6 +132,16 @@ export async function publicReviews(db: Db, limit = 100) {
         .orderBy(desc(feedback.approvedAt))
         .limit(limit);
     return rows as PublicReview[];
+}
+
+/** Samples for email. [] on failure: reviews must never block a dispatch. */
+export async function emailReviews(db: Db): Promise<PublicReview[]> {
+    try {
+        return await publicReviews(db, MIN_PUBLIC_REVIEWS);
+    } catch (error) {
+        console.error("Email review sample failed", error);
+        return [];
+    }
 }
 
 /** Average over every rating, private included: only happy users opt in. */

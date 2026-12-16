@@ -1,11 +1,8 @@
 import Link from "next/link";
-import type { PublicReview } from "@/lib/feedback/store";
+import { MIN_PUBLIC_REVIEWS, type PublicReview } from "@/lib/feedback/store";
 import type { ReviewSummary } from "@/lib/feedback/summary";
 
 export type { ReviewSummary };
-
-/** Hidden until a few reviews are approved, so the home rail never shows a lonely quote. */
-export const MIN_PUBLIC_REVIEWS = 3;
 
 export function Stars({ rating }: { rating: number }) {
     return (

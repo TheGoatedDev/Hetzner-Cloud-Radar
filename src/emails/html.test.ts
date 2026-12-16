@@ -1,6 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { verifyFeedbackKey } from "@/lib/feedback/token";
-import { noticeHtml, restockHtml, subscriptionConfirmationHtml } from "./html";
+import {
+    noticeHtml,
+    restockHtml,
+    reviewsBlock,
+    subscriptionConfirmationHtml,
+} from "./html";
 
 beforeAll(() => {
     process.env.FEEDBACK_JWT_SECRET = "test-secret-test-secret-test-secret";
@@ -52,5 +57,34 @@ describe("feedback links in email", () => {
         ).toBe("a@x.co");
         const other = await noticeHtml(base);
         expect(other).not.toContain("/feedback");
+    });
+});
+
+describe("reviewsBlock", () => {
+    const review = (note: string, name: string | null = null) => ({
+        id: note,
+        rating: 4,
+        note,
+        name,
+        approvedAt: new Date(),
+    });
+
+    it("stays empty below three approved reviews", () => {
+        expect(reviewsBlock([review("a"), review("b")])).toBe("");
+    });
+
+    it("shows three, escaped, with long notes cut", () => {
+        const html = reviewsBlock([
+            review("<b>bold</b>", "Sam"),
+            review("x".repeat(500)),
+            review("c"),
+            review("fourth"),
+        ]);
+        expect(html).toContain("&lt;b&gt;bold&lt;/b&gt;");
+        expect(html).not.toContain("<b>bold");
+        expect(html).toContain(`${"x".repeat(199)}…`);
+        expect(html).not.toContain("fourth");
+        expect(html).toContain("Anonymous");
+        expect(html).toContain("/reviews");
     });
 });

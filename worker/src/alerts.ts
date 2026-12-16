@@ -1,5 +1,7 @@
 import { noticeHtml } from "../../src/emails/html";
+import type { Db } from "../../src/lib/db/client";
 import { hasResendEmailConfig, sendDispatch } from "../../src/lib/email/send";
+import { emailReviews } from "../../src/lib/feedback/store";
 import { SITE_URL } from "../../src/lib/site";
 import { formatCandidate } from "../../src/lib/snipes/form";
 import type { SnipeNotice } from "./tick";
@@ -45,7 +47,7 @@ export function noticeEmail(n: SnipeNotice) {
     }
 }
 
-export async function sendNotice(n: SnipeNotice): Promise<void> {
+export async function sendNotice(n: SnipeNotice, db?: Db): Promise<void> {
     const email = noticeEmail(n);
     if (!hasResendEmailConfig()) {
         console.info(`[notice] ${n.to}: ${email.subject}`);
@@ -59,6 +61,10 @@ export async function sendNotice(n: SnipeNotice): Promise<void> {
             action: "Open your snipes",
             url: `${SITE_URL}/snipes`,
             feedbackFor: n.kind === "fulfilled" ? n.to : undefined,
+            reviews:
+                n.kind === "fulfilled" && db
+                    ? await emailReviews(db)
+                    : undefined,
         }),
         tags: [{ name: "kind", value: `snipe-${n.kind}` }],
     });
