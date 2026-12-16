@@ -57,6 +57,9 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
 
 const PURGE_EVERY_MS = 60 * 60 * 1000;
 let lastPurge = 0;
+// Idle ticks send nothing, so this is what tells PostHog the worker is alive.
+const HEARTBEAT_EVERY_MS = 5 * 60 * 1000;
+let lastHeartbeat = 0;
 
 console.error(`snipe worker: polling every ${INTERVAL_MS / 1000}s`);
 while (!stopping) {
@@ -97,6 +100,15 @@ while (!stopping) {
         });
         const rateLimit = radar.rateLimit();
         delay = nextDelay(INTERVAL_MS, rateLimit);
+        if (started - lastHeartbeat >= HEARTBEAT_EVERY_MS) {
+            lastHeartbeat = started;
+            track(
+                captureServer("snipe_worker_heartbeat", {
+                    active_snipes: result.activeSnipes,
+                    rate_limit_remaining: rateLimit?.remaining,
+                }),
+            );
+        }
         if (
             result.checked +
                 result.sightings +

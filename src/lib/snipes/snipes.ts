@@ -17,7 +17,7 @@ import {
 } from "./config";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
-const CAP_ERROR = `You already have ${MAX_ACTIVE_SNIPES} active snipes. Cancel one first.`;
+const CAP_ERROR = "You already have an active snipe. Cancel it first.";
 
 /** True while the user holds fewer than MAX_ACTIVE_SNIPES slots. Used inside a single
  * INSERT/UPDATE, run under `lockUser`: in Postgres (read committed) the statement

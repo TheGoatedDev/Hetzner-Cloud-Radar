@@ -6,7 +6,7 @@ Radar runs Hosted snipes for anyone who signs in. A user adds a Hetzner connecti
 
 Tokens and cloud-init are sealed: the web app encrypts them with the worker's X25519 public key (ECDH with an ephemeral key, HKDF-SHA256, AES-256-GCM, bound to the row by associated data). Only the worker holds the private key. Because the web app cannot open a token after saving it, full validation runs in the worker; a new snipe shows "Checking" until the worker marks it "Watching" or "Invalid".
 
-Limits: 3 active snipes per user, 5 servers per snipe, a billing confirmation before a snipe goes live. A connection's sealed token is deleted after 7 days with no checking or watching snipe.
+Limits: 1 active snipe per user (3 until 2026-12-15), 5 servers per snipe, a billing confirmation before a snipe goes live. A connection's sealed token is deleted after 7 days with no checking or watching snipe.
 
 ## Consequences
 

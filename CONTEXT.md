@@ -52,7 +52,7 @@ _Avoid_: Account, integration, key
 - A **Dispatch filter** narrows future **Dispatches** by one or more **Server families** and **Datacentres**.
 - **Unsubscribe feedback** belongs to a **Full unsubscribe**.
 - The public availability read model includes visible **Server families** only.
-- A **Hosted snipe** belongs to one **Hetzner connection**; a user has at most 3 active.
+- A **Hosted snipe** belongs to one **Hetzner connection**; a user has at most 1 active.
 - A **Datacentre** in Radar is a Location in hcloud-snipe; Radar shows `cx23 @ FSN1` and stores `cx23@fsn1`.
 
 ## Example dialogue
