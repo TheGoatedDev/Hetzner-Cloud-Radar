@@ -28,6 +28,7 @@
         "better-auth": "catalog:",
         "drizzle-orm": "catalog:",
         "hcloud-snipe": "catalog:",
+        "jose": "catalog:",
         "next": "catalog:",
         "postgres": "catalog:",
         "posthog-js": "catalog:",

@@ -231,6 +231,9 @@ catalogs:
     husky:
       specifier: 9.1.7
       version: 9.1.7
+    jose:
+      specifier: 6.3.1
+      version: 6.3.1
     lint-staged:
       specifier: 17.3.0
       version: 17.3.0
@@ -294,6 +297,9 @@ importers:
       hcloud-snipe:
         specifier: 'catalog:'
         version: https://codeload.github.com/TheGoatedDev/hcloud-snipe/tar.gz/bf487dad80d31088ec78378360f31a3900bd5ca4
+      jose:
+        specifier: 'catalog:'
+        version: 6.3.1
       next:
         specifier: 'catalog:'
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@24.19.5)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)

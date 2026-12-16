@@ -334,3 +334,26 @@ export const dataArchives = pgTable(
         pk: primaryKey({ columns: [table.tableName, table.dateUtc] }),
     }),
 );
+
+// One review per email. Current fields are what the reviewer last sent; published_* is the
+// copy you approved, which stays live while a newer revision waits.
+export const feedback = pgTable("feedback", {
+    id: text("id").primaryKey(),
+    email: text("email").notNull().unique(),
+    rating: integer("rating").notNull(),
+    note: text("note"),
+    displayName: text("display_name"),
+    public: boolean("public").notNull().default(false),
+    rev: integer("rev").notNull().default(1),
+    lastFrom: text("last_from"),
+    serverType: text("server_type"),
+    region: text("region"),
+    approvedRev: integer("approved_rev"),
+    rejectedRev: integer("rejected_rev"),
+    publishedRating: integer("published_rating"),
+    publishedNote: text("published_note"),
+    publishedName: text("published_name"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+});

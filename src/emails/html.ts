@@ -1,3 +1,5 @@
+import { MIN_PUBLIC_REVIEWS, type PublicReview } from "@/lib/feedback/store";
+import { signFeedbackKey } from "@/lib/feedback/token";
 import { signEmail } from "@/lib/marketing/unsubscribe-token";
 import { STOCK, type Stock } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
@@ -23,6 +25,28 @@ async function unsubscribeUrl(recipientEmail?: string) {
     }
 }
 
+/** Broadcasts fill this in per contact; the backfill script writes it. */
+export const BROADCAST_FEEDBACK_KEY = "{{{contact.feedback_key}}}";
+
+/** /feedback link carrying the reader's key. Without a usable key the page asks them to sign in. */
+export async function feedbackUrl(
+    from: string,
+    recipientEmail?: string,
+    context: Record<string, string> = {},
+) {
+    const params = new URLSearchParams({ from, ...context }).toString();
+    let key = BROADCAST_FEEDBACK_KEY;
+    if (recipientEmail) {
+        try {
+            key = await signFeedbackKey(recipientEmail);
+        } catch {
+            return `${baseUrl}/feedback?${params}`;
+        }
+    }
+    // key appended raw: URLSearchParams would encode the merge tag's braces.
+    return `${baseUrl}/feedback?${params}&key=${key}`;
+}
+
 async function shell(opts: {
     preview: string;
     observedAt?: string;
@@ -34,6 +58,9 @@ async function shell(opts: {
     const unsub = opts.transactional
         ? null
         : await unsubscribeUrl(opts.recipientEmail);
+    const feedback = opts.transactional
+        ? null
+        : await feedbackUrl("dispatch_footer", opts.recipientEmail);
     const observed = opts.observedAt
         ? `<p style="margin:8px 0 0;font-size:11px;color:${theme.inkSoft}">Observed at <span style="color:${theme.ink}">${esc(opts.observedAt)}</span></p>`
         : "";
@@ -57,6 +84,12 @@ async function shell(opts: {
                 ? `
         &nbsp;·&nbsp;
         <a href="${unsub}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Unsubscribe</a>`
+                : ""
+        }${
+            feedback
+                ? `
+        &nbsp;·&nbsp;
+        <a href="${feedback}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Feedback</a>`
                 : ""
         }
       </p>
@@ -85,6 +118,36 @@ function metaBlock(
   <p style="margin:16px 0 8px;font-size:20px;font-family:${fontStack.mono};font-weight:600;letter-spacing:-0.01em;color:${theme.ink};line-height:1.25">${esc(title)}</p>
   ${details}
 </div>`;
+}
+
+const QUOTE_MAX = 200;
+
+/** A few approved reviews at the foot of restock and snipe-fulfilled mail. Empty below the threshold. */
+export function reviewsBlock(reviews: PublicReview[] = []) {
+    if (reviews.length < MIN_PUBLIC_REVIEWS) return "";
+    const items = reviews
+        .slice(0, MIN_PUBLIC_REVIEWS)
+        .map((r) => {
+            const note =
+                r.note && r.note.length > QUOTE_MAX
+                    ? `${r.note.slice(0, QUOTE_MAX - 1).trimEnd()}…`
+                    : r.note;
+            return `<div style="margin:16px 0 0">
+    <p style="margin:0;font-family:${fontStack.mono};font-size:12px;color:${theme.accent}">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</p>
+    ${note ? `<p style="margin:4px 0 0;font-family:${fontStack.sans};font-size:14px;line-height:1.55;color:${theme.ink}">“${esc(note)}”</p>` : ""}
+    <p style="margin:4px 0 0;font-family:${fontStack.sans};font-size:12px;color:${theme.inkSoft}">${esc(r.name ?? "Anonymous")}</p>
+  </div>`;
+        })
+        .join("");
+    return `<div style="border-top:1px solid ${theme.hairlineStrong};margin-top:28px;padding-top:16px">
+  <p style="margin:0;font-size:10px;font-family:${fontStack.mono};font-weight:500;letter-spacing:0.04em;color:${theme.inkFaint}">What Radar users say · <a href="${baseUrl}/reviews" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">All reviews</a></p>
+  ${items}
+</div>`;
+}
+
+/** One-line ask under restock and snipe-fulfilled mail. */
+function feedbackAsk(url: string) {
+    return `<p style="margin:24px 0 0;font-family:${fontStack.sans};font-size:13px;line-height:1.6;color:${theme.inkSoft}">Was this useful? <a href="${url}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Leave feedback</a>. It takes 10 seconds.</p>`;
 }
 
 function prose(text: string, soft = false) {
@@ -126,6 +189,7 @@ export async function restockHtml(input: {
     observedAt: string;
     durationLabel: string;
     recipientEmail?: string;
+    reviews?: PublicReview[];
 }) {
     const title = `${input.serverType} returned to ${input.region}`;
     const body = `${metaBlock("available", "Stock event", title, [
@@ -135,7 +199,14 @@ export async function restockHtml(input: {
         { label: "Observed", value: input.observedAt },
     ])}
   ${prose(`${esc(input.serverType)} is available again for new server creation in ${esc(input.regionCity)}. Inventory may be thin for the first day; the next dispatch will land only if it leaves stock again.`)}
-  ${prose(`This restock follows a continuous sold-out window of ${esc(input.durationLabel)}.`, true)}`;
+  ${prose(`This restock follows a continuous sold-out window of ${esc(input.durationLabel)}.`, true)}
+  ${feedbackAsk(
+      await feedbackUrl("restock", input.recipientEmail, {
+          type: input.serverType.toLowerCase(),
+          region: input.region.toLowerCase(),
+      }),
+  )}
+  ${reviewsBlock(input.reviews)}`;
 
     return shell({
         preview: `${input.serverType} is back in ${input.regionCity} (${input.region}).`,
@@ -170,6 +241,9 @@ export async function noticeHtml(input: {
     action: string;
     url: string;
     details?: { label: string; value: string }[];
+    /** Recipient email: adds a signed snipe-fulfilled feedback ask under the button. */
+    feedbackFor?: string;
+    reviews?: PublicReview[];
 }) {
     const details = (input.details ?? [])
         .map(
@@ -182,6 +256,8 @@ export async function noticeHtml(input: {
   ${details}
   ${prose(esc(input.intro))}
   <p style="margin:24px 0 0"><a href="${esc(input.url)}" style="display:inline-block;background:${theme.accent};color:${theme.paper};font-family:${fontStack.mono};font-size:14px;font-weight:500;padding:10px 18px;text-decoration:none">${esc(input.action)}</a></p>
+  ${input.feedbackFor ? feedbackAsk(await feedbackUrl("snipe_fulfilled", input.feedbackFor)) : ""}
+  ${reviewsBlock(input.reviews)}
 </div>`;
     return shell({ preview: input.intro, body, transactional: true });
 }

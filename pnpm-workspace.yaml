@@ -40,6 +40,7 @@ catalog:
   vitest: 3.2.7
   zod: 4.6.7
   zustand: 5.0.15
+  jose: 6.3.1
 
 # Patched transitive deps (high advisories): next pins postcss>source-map-js, posthog-js ranges dompurify
 overrides:

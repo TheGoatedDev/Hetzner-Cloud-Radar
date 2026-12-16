@@ -9,6 +9,9 @@ vi.mock("@/lib/auth/session", () => ({
     sessionEmail: async () => session.email,
 }));
 vi.mock("@/lib/marketing/resend", () => resend);
+const feedback = vi.hoisted(() => ({ deleteFeedback: vi.fn() }));
+vi.mock("@/lib/feedback/store", () => feedback);
+vi.mock("@/lib/db/client", () => ({ getDb: async () => ({}) }));
 vi.mock("@/lib/marketing/unsubscribe-token", () => ({
     verifyEmailToken: async (email: string, token: string) =>
         token === `ok:${email}`,
@@ -42,6 +45,7 @@ describe("POST /api/unsubscribe", () => {
         session.email = "someone-else@example.com";
         expect((await unsubscribe({})).status).toBe(403);
         expect(resend.unsubscribeMarketingContact).not.toHaveBeenCalled();
+        expect(feedback.deleteFeedback).not.toHaveBeenCalled();
     });
 
     it("accepts a valid token for the address", async () => {
@@ -50,6 +54,10 @@ describe("POST /api/unsubscribe", () => {
         expect(resend.unsubscribeMarketingContact).toHaveBeenCalledWith({
             email: "owner@example.com",
         });
+        expect(feedback.deleteFeedback).toHaveBeenCalledWith(
+            {},
+            "owner@example.com",
+        );
     });
 
     it("accepts the signed-in owner of the address", async () => {

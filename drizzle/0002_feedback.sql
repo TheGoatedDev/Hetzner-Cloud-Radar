@@ -1,0 +1,21 @@
+CREATE TABLE "feedback" (
+	"id" text PRIMARY KEY NOT NULL,
+	"email" text NOT NULL,
+	"rating" integer NOT NULL,
+	"note" text,
+	"display_name" text,
+	"public" boolean DEFAULT false NOT NULL,
+	"rev" integer DEFAULT 1 NOT NULL,
+	"last_from" text,
+	"server_type" text,
+	"region" text,
+	"approved_rev" integer,
+	"rejected_rev" integer,
+	"published_rating" integer,
+	"published_note" text,
+	"published_name" text,
+	"approved_at" timestamp with time zone,
+	"created_at" timestamp with time zone NOT NULL,
+	"updated_at" timestamp with time zone NOT NULL,
+	CONSTRAINT "feedback_email_unique" UNIQUE("email")
+);

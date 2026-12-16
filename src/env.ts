@@ -25,7 +25,14 @@ export function getDiscordEnv() {
     return {
         DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL:
             process.env.DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL,
+        /** Optional; falls back to the unsubscribe webhook. */
+        DISCORD_FEEDBACK_WEBHOOK_URL: process.env.DISCORD_FEEDBACK_WEBHOOK_URL,
     };
+}
+
+/** Signs feedback links (email JWTs) and moderation links. Web app and worker. */
+export function getFeedbackEnv() {
+    return { FEEDBACK_JWT_SECRET: must("FEEDBACK_JWT_SECRET") };
 }
 
 export function getTurnstileEnv() {

@@ -7,6 +7,7 @@ import { getDispatchEvents } from "../availability/read-model";
 import { getDb } from "../db/client";
 import { locations, marketingDispatchSends, serverTypes } from "../db/schema";
 import { hasResendEmailConfig, sendBroadcast } from "../email/send";
+import { emailReviews } from "../feedback/store";
 import { dispatchEventFromState } from "./preferences";
 import { ensureTopicId } from "./resend";
 
@@ -141,6 +142,7 @@ export async function sendPendingMarketingDispatches(
         };
     }
 
+    const reviews = await emailReviews(db);
     const scopes = pendingEvents.map((event) => splitScope(event.scope));
     const typeCodes = [...new Set(scopes.map((scope) => scope.serverType))];
     const locationCodes = [...new Set(scopes.map((scope) => scope.region))];
@@ -219,6 +221,7 @@ export async function sendPendingMarketingDispatches(
                           regionCity,
                           observedAt: event.startedAt,
                           durationLabel: durationLabel(event),
+                          reviews,
                       });
             const result = await sendBroadcast({
                 segmentId: env.RESEND_MARKETING_SEGMENT_ID,

@@ -95,7 +95,7 @@ while (!stopping) {
                         candidate: notice.candidate,
                     }),
                 );
-                await sendNotice(notice);
+                await sendNotice(notice, db);
             },
         });
         const rateLimit = radar.rateLimit();

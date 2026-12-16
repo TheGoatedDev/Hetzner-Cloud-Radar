@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { sessionEmail } from "@/lib/auth/session";
+import { getDb } from "@/lib/db/client";
+import { deleteFeedback } from "@/lib/feedback/store";
 import {
     DISPATCH_EVENTS,
     DISPATCH_SERVER_FAMILIES,
@@ -63,6 +65,8 @@ export async function POST(request: Request) {
 
         if (fullUnsubscribe) {
             await unsubscribeMarketingContact({ email });
+            // Leaving the list removes their review too.
+            await deleteFeedback(await getDb(), email);
         } else {
             await syncMarketingContact({
                 email,

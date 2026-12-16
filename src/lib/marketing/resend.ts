@@ -1,5 +1,6 @@
 import { getResendEnv } from "@/env";
 import { resendJson } from "../email/send";
+import { signFeedbackKey } from "../feedback/token";
 import {
     allTopicParts,
     type DispatchPreferences,
@@ -141,6 +142,10 @@ export async function syncMarketingContact(input: {
     const selected = new Set(selectedTopicKeys(preferences));
 
     await ensureContact(input.email);
+    await setFeedbackKey(input.email).catch((error) => {
+        // Not fatal: the broadcast link then falls back to sign-in.
+        console.error("Resend feedback_key update failed", error);
+    });
 
     const segment = await resendJson<{ id: string }>(
         `/contacts/${encodeURIComponent(input.email)}/segments/${env.RESEND_MARKETING_SEGMENT_ID}`,
@@ -169,6 +174,28 @@ export async function syncMarketingContact(input: {
     if (!topicUpdate.data && topicUpdate.error) {
         throw new Error(
             topicUpdate.error.message ?? "Resend topic sync failed",
+        );
+    }
+}
+
+/** Custom contact property that broadcasts read as {{{contact.feedback_key}}}. */
+export const FEEDBACK_KEY_PROPERTY = "feedback_key";
+
+export async function setFeedbackKey(email: string) {
+    const updated = await resendJson<{ id: string }>(
+        `/contacts/${encodeURIComponent(email)}`,
+        {
+            method: "PATCH",
+            body: JSON.stringify({
+                properties: {
+                    [FEEDBACK_KEY_PROPERTY]: await signFeedbackKey(email),
+                },
+            }),
+        },
+    );
+    if (!updated.data) {
+        throw new Error(
+            updated.error?.message ?? "Resend property update failed",
         );
     }
 }
