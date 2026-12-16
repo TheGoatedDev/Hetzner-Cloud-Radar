@@ -48,6 +48,8 @@ type Props = {
     emailLocked: boolean;
     initialPreferences: DispatchPreferences | null;
     preferenceLoadError: string | null;
+    /** Opened from the account page: the email is the signed-in address. */
+    fromAccount?: boolean;
 };
 
 export function UnsubscribeForm({
@@ -56,7 +58,13 @@ export function UnsubscribeForm({
     emailLocked,
     initialPreferences,
     preferenceLoadError,
+    fromAccount = false,
 }: Props) {
+    const source = fromAccount
+        ? "account"
+        : emailLocked
+          ? "email_link"
+          : "manual_email";
     const [email, setEmail] = useState(prefilledEmail);
     const [events, setEvents] = useState<DispatchEvent[]>(
         initialPreferences?.events ?? [],
@@ -161,7 +169,7 @@ export function UnsubscribeForm({
                         sent.events.length *
                         sent.families.length *
                         sent.datacentres.length,
-                    source: emailLocked ? "email_link" : "manual_email",
+                    source,
                 },
             );
         } catch (error) {
@@ -215,7 +223,7 @@ export function UnsubscribeForm({
             posthog.identify(email, { email });
             posthog.capture("unsubscribe_feedback_submitted", {
                 reason: feedbackReason,
-                source: emailLocked ? "email_link" : "manual_email",
+                source,
             });
         } catch (error) {
             const message =
@@ -425,7 +433,9 @@ export function UnsubscribeForm({
                     />
                     {emailLocked ? (
                         <span className="text-xs text-ink-faint">
-                            From your unsubscribe link.
+                            {fromAccount
+                                ? "Your signed-in address."
+                                : "From your unsubscribe link."}
                         </span>
                     ) : null}
                 </label>

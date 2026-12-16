@@ -3,6 +3,7 @@
 import posthog from "posthog-js";
 import { type FormEvent, useId, useState } from "react";
 import { z } from "zod";
+import { authClient } from "@/lib/auth/client";
 import { useDispatchPrefStore } from "@/lib/marketing/dispatch-pref-store";
 import { PreferenceMatrix } from "./preference-matrix";
 import { TurnstileWidget } from "./turnstile-widget";
@@ -28,7 +29,10 @@ export function subscribeProblem(input: {
 }
 
 export function SubscribeForm() {
-    const [email, setEmail] = useState("");
+    const [typedEmail, setEmail] = useState("");
+    // Signed in: subscribe the account address; the input shows it, locked.
+    const sessionEmail = authClient.useSession().data?.user.email;
+    const email = sessionEmail ?? typedEmail;
     const events = useDispatchPrefStore((s) => s.events);
     const families = useDispatchPrefStore((s) => s.families);
     const datacentres = useDispatchPrefStore((s) => s.datacentres);
@@ -204,7 +208,7 @@ export function SubscribeForm() {
                         name="email"
                         type="email"
                         required
-                        disabled={submitting}
+                        disabled={submitting || Boolean(sessionEmail)}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com…"
@@ -216,6 +220,17 @@ export function SubscribeForm() {
                         }
                         className="border-0 border-b-2 border-control-border bg-transparent pb-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent disabled:opacity-50"
                     />
+                    {sessionEmail ? (
+                        <span className="text-xs text-ink-faint">
+                            Your signed-in address.{" "}
+                            <a
+                                href="/account/dispatches"
+                                className="underline underline-offset-4 hover:text-accent"
+                            >
+                                Manage your alerts
+                            </a>
+                        </span>
+                    ) : null}
                 </label>
                 <button
                     type="submit"
