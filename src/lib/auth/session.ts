@@ -23,5 +23,12 @@ export async function sessionUserId(request: Request): Promise<string | null> {
     return session?.user.id ?? null;
 }
 
+/** Lower-cased email of the signed-in user for an API request, or null. */
+export async function sessionEmail(request: Request): Promise<string | null> {
+    const auth = await getAuth();
+    const session = await auth.api.getSession({ headers: request.headers });
+    return session?.user.email.toLowerCase() ?? null;
+}
+
 export const unauthorized = () =>
     Response.json({ error: "Sign in first." }, { status: 401 });

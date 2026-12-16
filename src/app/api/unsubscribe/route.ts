@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sessionEmail } from "@/lib/auth/session";
 import {
     DISPATCH_EVENTS,
     DISPATCH_SERVER_FAMILIES,
@@ -7,6 +8,7 @@ import {
     syncMarketingContact,
     unsubscribeMarketingContact,
 } from "@/lib/marketing/resend";
+import { verifyEmailToken } from "@/lib/marketing/unsubscribe-token";
 import { DCS } from "@/lib/schema";
 
 const unsubscribeSchema = z.object({
@@ -38,7 +40,20 @@ export async function POST(request: Request) {
         );
     }
 
-    const { email, events, families, datacentres } = parsed.data;
+    const { email, token, events, families, datacentres } = parsed.data;
+
+    // Only the address owner: a signed link from a dispatch, or a session for that address.
+    const allowed =
+        (token !== undefined && (await verifyEmailToken(email, token))) ||
+        (await sessionEmail(request)) === email;
+    if (!allowed) {
+        return Response.json(
+            {
+                error: "This link has expired. Use the link in a recent dispatch, or sign in to manage alerts.",
+            },
+            { status: 403 },
+        );
+    }
 
     try {
         const fullUnsubscribe =

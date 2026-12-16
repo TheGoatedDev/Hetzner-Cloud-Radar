@@ -62,9 +62,8 @@ export default async function DispatchesPage() {
             </PageHead>
             {subscribed || loadError ? (
                 <UnsubscribeForm
-                    prefilledEmail={email}
+                    email={email}
                     prefilledToken=""
-                    emailLocked
                     fromAccount
                     initialPreferences={preferences}
                     preferenceLoadError={loadError}
