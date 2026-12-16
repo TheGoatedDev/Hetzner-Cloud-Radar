@@ -98,9 +98,22 @@ export class RootSpanProcessor implements SpanProcessor {
     shutdown = () => Promise.resolve();
 }
 
-const URL_KEYS = ["http.target", "http.url", "url.full", "next.rsc"];
+const URL_KEYS = [
+    "http.target",
+    "http.url",
+    "url.full",
+    "url.path",
+    "next.rsc",
+    "next.span_name",
+];
 const DROP_KEYS = new Set(["url.query", "client.address", "http.client_ip"]);
 const ALLOWED_HEADERS = ["user-agent", "content-type", "content-length"];
+
+/** Drops the query (unsubscribe and magic-link tokens) and the token segment of webhook URLs (Discord). */
+export const cleanUrl = (value: string) =>
+    value
+        .split("?")[0]
+        .replace(/(\/webhooks\/[^/\s]+\/)[^/\s]+/g, "$1[redacted]");
 
 /** Privacy allowlist applied to every exported span: no query strings, no client IP, only allowed headers. */
 export function scrub(attributes: Attributes): Attributes {
@@ -109,10 +122,9 @@ export function scrub(attributes: Attributes): Attributes {
         if (DROP_KEYS.has(key)) continue;
         const header = /^http\.(request|response)\.header\.(.+)$/.exec(key);
         if (header && !ALLOWED_HEADERS.includes(header[2])) continue;
-        // Query strings carry unsubscribe and magic-link tokens.
         out[key] =
             URL_KEYS.includes(key) && typeof value === "string"
-                ? value.split("?")[0]
+                ? cleanUrl(value)
                 : value;
     }
     return out;
@@ -126,7 +138,7 @@ export class ScrubbingExporter implements SpanExporter {
         this.inner.export(
             spans.map((span) =>
                 Object.create(span, {
-                    name: { value: span.name.split("?")[0] },
+                    name: { value: cleanUrl(span.name) },
                     attributes: { value: scrub(span.attributes) },
                 }),
             ),

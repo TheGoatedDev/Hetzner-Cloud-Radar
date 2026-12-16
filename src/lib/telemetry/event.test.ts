@@ -108,4 +108,27 @@ describe("wide event", () => {
         });
         expect(child?.spanContext().traceId).toBe(root().spanContext().traceId);
     });
+
+    it("redacts webhook tokens and the query in Next's duplicate span name", async () => {
+        const hook = "https://discord.com/api/webhooks/123/s3cr3t-token";
+        await withEvent("cron test", {}, async () => {
+            tracer()
+                .startSpan(`fetch POST ${hook}`, {
+                    attributes: {
+                        "http.url": hook,
+                        "next.span_name": "fetch GET https://api.test/x?page=2",
+                    },
+                })
+                .end();
+        });
+        const child = exporter
+            .getFinishedSpans()
+            .find((s) => s.parentSpanContext);
+        const redacted = "https://discord.com/api/webhooks/123/[redacted]";
+        expect(child?.name).toBe(`fetch POST ${redacted}`);
+        expect(child?.attributes).toEqual({
+            "http.url": redacted,
+            "next.span_name": "fetch GET https://api.test/x",
+        });
+    });
 });

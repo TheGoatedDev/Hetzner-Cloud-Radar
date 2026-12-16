@@ -117,11 +117,14 @@ while (!stopping) {
                     state,
                     notify: async (notice) => {
                         // Fire and forget: analytics must not slow the claim path. Drained on shutdown.
+                        // Own event: the capture can outlive the tick, whose rollup would miss it.
                         track(
-                            captureServer(`snipe_${notice.kind}`, {
-                                snipe_id: notice.snipeId,
-                                candidate: notice.candidate,
-                            }),
+                            withEvent("posthog capture", {}, () =>
+                                captureServer(`snipe_${notice.kind}`, {
+                                    snipe_id: notice.snipeId,
+                                    candidate: notice.candidate,
+                                }),
+                            ),
                         );
                         await sendNotice(notice, db);
                     },
