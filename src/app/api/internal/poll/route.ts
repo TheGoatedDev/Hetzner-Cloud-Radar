@@ -1,6 +1,7 @@
 import { getHetznerEnv } from "@/env";
 import { pollAvailability } from "@/lib/availability/poll";
 import { revalidateAvailabilityPaths } from "@/lib/availability/revalidate";
+import { indexNowUrls, submitIndexNow } from "@/lib/indexnow";
 import { captureServer } from "@/lib/posthog-server";
 
 export const maxDuration = 60;
@@ -26,6 +27,9 @@ export async function POST(req: Request) {
         revalidateAvailabilityPaths();
 
         if (result.status === "success") {
+            const indexNow = await submitIndexNow(
+                indexNowUrls(result.changedServerCodes),
+            );
             await captureServer("availability_poll_completed", {
                 duration_ms: Date.now() - started,
                 inserted_observations: result.insertedObservations,
@@ -34,6 +38,8 @@ export async function POST(req: Request) {
                 attempted_dispatches:
                     result.emailDispatches.attemptedDispatches,
                 sent_dispatches: result.emailDispatches.sentDispatches,
+                indexnow_submitted: indexNow.submitted,
+                indexnow_status: indexNow.status,
             });
         } else {
             await captureServer("availability_poll_failed", {

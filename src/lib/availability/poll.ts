@@ -488,6 +488,9 @@ export async function pollAvailability() {
             observedAt: observedAt.toISOString(),
             insertedObservations: pollStates.length,
             currentUpdated: currentRows.length,
+            changedServerCodes: transitionCandidates.map(
+                (event) => event.serverTypeCode,
+            ),
             unknownFamilies,
             skippedMalformedServerTypes,
             emailDispatches,
