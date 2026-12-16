@@ -112,7 +112,7 @@ export function UnsubscribeForm({
             : { events, families, datacentres };
         const isFull = everything || fullUnsubscribe;
         // a full leave does not need the current preferences
-        if (!everything && preferenceLoadError) {
+        if (!isFull && preferenceLoadError) {
             setStatus("error");
             setErrorMsg(
                 "Current preferences could not load. Try again in a minute.",

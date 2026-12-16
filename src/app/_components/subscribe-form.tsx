@@ -33,6 +33,8 @@ export function SubscribeForm() {
     // Signed in: subscribe the account address; the input shows it, locked.
     const sessionEmail = authClient.useSession().data?.user.email;
     const email = sessionEmail ?? typedEmail;
+    // The address actually sent; the session can resolve mid-request and change `email`.
+    const [sentEmail, setSentEmail] = useState("");
     const events = useDispatchPrefStore((s) => s.events);
     const families = useDispatchPrefStore((s) => s.families);
     const datacentres = useDispatchPrefStore((s) => s.datacentres);
@@ -76,6 +78,8 @@ export function SubscribeForm() {
         }
         setStatus("submitting");
         setErrorMsg("");
+        const sent = email.trim();
+        setSentEmail(sent);
 
         try {
             const response = await fetch("/api/subscribe", {
@@ -85,7 +89,7 @@ export function SubscribeForm() {
                     Accept: "application/json",
                 },
                 body: JSON.stringify({
-                    email: email.trim(),
+                    email: sent,
                     events,
                     families,
                     datacentres,
@@ -104,7 +108,7 @@ export function SubscribeForm() {
 
             setStatus("ok");
             lock();
-            posthog.identify(email, { email });
+            posthog.identify(sent, { email: sent });
             posthog.capture("dispatch_subscription_created", {
                 event_types_selected: events.length,
                 server_families_selected: families.length,
@@ -144,7 +148,7 @@ export function SubscribeForm() {
                 <p className="text-ink">
                     Thanks.{" "}
                     <span className="font-mono text-ink" translate="no">
-                        {email}
+                        {sentEmail}
                     </span>{" "}
                     is on the list. A short note will land when {eventCopy}.
                 </p>
