@@ -58,8 +58,7 @@ export async function sendNotice(n: SnipeNotice): Promise<void> {
             ...email,
             action: "Open your snipes",
             url: `${SITE_URL}/snipes`,
-            feedbackFrom:
-                n.kind === "fulfilled" ? "snipe_fulfilled" : undefined,
+            feedbackFor: n.kind === "fulfilled" ? n.to : undefined,
         }),
         tags: [{ name: "kind", value: `snipe-${n.kind}` }],
     });

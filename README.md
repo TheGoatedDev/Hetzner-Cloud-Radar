@@ -127,6 +127,7 @@ See [`env.example`](env.example) for the full list.
 | `CRON_SECRET` | Bearer token for `/api/internal/*` |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_MARKETING_SEGMENT_ID` | Subscriber sync and dispatches. The sender must be verified in Resend. |
 | `UNSUBSCRIBE_SECRET` | Signs unsubscribe links |
+| `FEEDBACK_JWT_SECRET` | Signs feedback and moderation links. Web app **and** worker. Rotating it revokes every link: run `scripts/backfill-feedback-keys.mts` after. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot protection on subscribe |
 | `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics (consent-gated) |
 | `DISCORD_UNSUBSCRIBE_FEEDBACK_WEBHOOK_URL` | Optional unsubscribe feedback relay |

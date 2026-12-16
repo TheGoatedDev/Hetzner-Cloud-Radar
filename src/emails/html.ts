@@ -1,3 +1,4 @@
+import { signFeedbackKey } from "@/lib/feedback/token";
 import { signEmail } from "@/lib/marketing/unsubscribe-token";
 import { STOCK, type Stock } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
@@ -23,6 +24,28 @@ async function unsubscribeUrl(recipientEmail?: string) {
     }
 }
 
+/** Broadcasts fill this in per contact; the backfill script writes it. */
+export const BROADCAST_FEEDBACK_KEY = "{{{contact.feedback_key}}}";
+
+/** /feedback link carrying the reader's key. Without a usable key the page asks them to sign in. */
+export async function feedbackUrl(
+    from: string,
+    recipientEmail?: string,
+    context: Record<string, string> = {},
+) {
+    const params = new URLSearchParams({ from, ...context }).toString();
+    let key = BROADCAST_FEEDBACK_KEY;
+    if (recipientEmail) {
+        try {
+            key = await signFeedbackKey(recipientEmail);
+        } catch {
+            return `${baseUrl}/feedback?${params}`;
+        }
+    }
+    // key appended raw: URLSearchParams would encode the merge tag's braces.
+    return `${baseUrl}/feedback?${params}&key=${key}`;
+}
+
 async function shell(opts: {
     preview: string;
     observedAt?: string;
@@ -34,6 +57,9 @@ async function shell(opts: {
     const unsub = opts.transactional
         ? null
         : await unsubscribeUrl(opts.recipientEmail);
+    const feedback = opts.transactional
+        ? null
+        : await feedbackUrl("dispatch_footer", opts.recipientEmail);
     const observed = opts.observedAt
         ? `<p style="margin:8px 0 0;font-size:11px;color:${theme.inkSoft}">Observed at <span style="color:${theme.ink}">${esc(opts.observedAt)}</span></p>`
         : "";
@@ -57,6 +83,12 @@ async function shell(opts: {
                 ? `
         &nbsp;·&nbsp;
         <a href="${unsub}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Unsubscribe</a>`
+                : ""
+        }${
+            feedback
+                ? `
+        &nbsp;·&nbsp;
+        <a href="${feedback}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Feedback</a>`
                 : ""
         }
       </p>
@@ -88,8 +120,8 @@ function metaBlock(
 }
 
 /** One-line ask under restock and snipe-fulfilled mail. */
-export function feedbackLink(from: "restock" | "snipe_fulfilled") {
-    return `<p style="margin:24px 0 0;font-family:${fontStack.sans};font-size:13px;line-height:1.6;color:${theme.inkSoft}">Was this useful? <a href="${baseUrl}/feedback?from=${from}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Leave feedback</a>. It takes 10 seconds.</p>`;
+function feedbackAsk(url: string) {
+    return `<p style="margin:24px 0 0;font-family:${fontStack.sans};font-size:13px;line-height:1.6;color:${theme.inkSoft}">Was this useful? <a href="${url}" style="color:${theme.accent};text-decoration:underline;text-underline-offset:3px">Leave feedback</a>. It takes 10 seconds.</p>`;
 }
 
 function prose(text: string, soft = false) {
@@ -141,7 +173,12 @@ export async function restockHtml(input: {
     ])}
   ${prose(`${esc(input.serverType)} is available again for new server creation in ${esc(input.regionCity)}. Inventory may be thin for the first day; the next dispatch will land only if it leaves stock again.`)}
   ${prose(`This restock follows a continuous sold-out window of ${esc(input.durationLabel)}.`, true)}
-  ${feedbackLink("restock")}`;
+  ${feedbackAsk(
+      await feedbackUrl("restock", input.recipientEmail, {
+          type: input.serverType.toLowerCase(),
+          region: input.region.toLowerCase(),
+      }),
+  )}`;
 
     return shell({
         preview: `${input.serverType} is back in ${input.regionCity} (${input.region}).`,
@@ -176,8 +213,8 @@ export async function noticeHtml(input: {
     action: string;
     url: string;
     details?: { label: string; value: string }[];
-    /** Adds the feedback ask under the button. */
-    feedbackFrom?: "snipe_fulfilled";
+    /** Recipient email: adds a signed snipe-fulfilled feedback ask under the button. */
+    feedbackFor?: string;
 }) {
     const details = (input.details ?? [])
         .map(
@@ -190,7 +227,7 @@ export async function noticeHtml(input: {
   ${details}
   ${prose(esc(input.intro))}
   <p style="margin:24px 0 0"><a href="${esc(input.url)}" style="display:inline-block;background:${theme.accent};color:${theme.paper};font-family:${fontStack.mono};font-size:14px;font-weight:500;padding:10px 18px;text-decoration:none">${esc(input.action)}</a></p>
-  ${input.feedbackFrom ? feedbackLink(input.feedbackFrom) : ""}
+  ${input.feedbackFor ? feedbackAsk(await feedbackUrl("snipe_fulfilled", input.feedbackFor)) : ""}
 </div>`;
     return shell({ preview: input.intro, body, transactional: true });
 }
