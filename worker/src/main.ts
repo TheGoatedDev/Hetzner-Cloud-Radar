@@ -1,6 +1,8 @@
 // Hosted snipe worker. Run exactly one replica: two would race on Claim counts.
 
 import { setTimeout as sleep } from "node:timers/promises";
+import { registerInstrumentations } from "@opentelemetry/instrumentation";
+import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
 import { drizzle } from "drizzle-orm/postgres-js";
 import {
     createHcloud,
@@ -11,6 +13,8 @@ import {
 import postgres from "postgres";
 import * as schema from "../../src/lib/db/schema";
 import { captureServer } from "../../src/lib/posthog-server";
+import { event, withEvent } from "../../src/lib/telemetry/event";
+import { startTelemetry } from "../../src/lib/telemetry/sdk";
 import { sendNotice, sendPurgeNotice } from "./alerts";
 import { importSealingKeys } from "./open";
 import { purgeIdleConnections } from "./purge";
@@ -23,6 +27,16 @@ function must(name: string): string {
         process.exit(2);
     }
     return value;
+}
+
+const telemetry = startTelemetry("hetzner-cloud-radar-worker");
+// Outbound fetch spans only inside a tick or purge event; undici records no headers by default.
+if (telemetry) {
+    registerInstrumentations({
+        instrumentations: [
+            new UndiciInstrumentation({ requireParentforSpans: true }),
+        ],
+    });
 }
 
 const INTERVAL_MS = Number(process.env.SNIPE_POLL_INTERVAL_MS ?? 5000);
@@ -68,36 +82,78 @@ while (!stopping) {
     if (started - lastPurge >= PURGE_EVERY_MS) {
         lastPurge = started;
         try {
-            for (const purged of await purgeIdleConnections(db)) {
-                await captureServer("hetzner_connection_purged");
-                await sendPurgeNotice(purged).catch((error) =>
-                    console.error(
-                        `purge email failed: ${(error as Error).message}`,
-                    ),
-                );
-            }
+            await withEvent(
+                "cron purge_idle_connections",
+                { "app.cron.name": "purge_idle_connections" },
+                async () => {
+                    const purgedList = await purgeIdleConnections(db);
+                    event.set({
+                        "app.connection.purged_count": purgedList.length,
+                    });
+                    for (const purged of purgedList) {
+                        await captureServer("hetzner_connection_purged");
+                        await sendPurgeNotice(purged).catch((error) =>
+                            console.error(
+                                `purge email failed: ${(error as Error).message}`,
+                            ),
+                        );
+                    }
+                },
+            );
         } catch (error) {
             console.error(`purge failed: ${describe(error)}`);
         }
     }
     try {
-        const result = await tick({
-            db,
-            keys,
-            radar,
-            hcloudFor,
-            state,
-            notify: async (notice) => {
-                // Fire and forget: analytics must not slow the claim path. Drained on shutdown.
-                track(
-                    captureServer(`snipe_${notice.kind}`, {
-                        snipe_id: notice.snipeId,
-                        candidate: notice.candidate,
+        const result = await withEvent(
+            "cron snipe_tick",
+            { "app.cron.name": "snipe_tick" },
+            async () => {
+                const tickResult = await tick({
+                    db,
+                    keys,
+                    radar,
+                    hcloudFor,
+                    state,
+                    notify: async (notice) => {
+                        // Fire and forget: analytics must not slow the claim path. Drained on shutdown.
+                        // Own event: the capture can outlive the tick, whose rollup would miss it.
+                        track(
+                            withEvent("posthog capture", {}, () =>
+                                captureServer(`snipe_${notice.kind}`, {
+                                    snipe_id: notice.snipeId,
+                                    candidate: notice.candidate,
+                                }),
+                            ),
+                        );
+                        await sendNotice(notice, db);
+                    },
+                }).catch((error) => {
+                    if (error instanceof HcloudError && error.status === 429)
+                        event.set({ "app.hcloud.rate_limited": true });
+                    throw error;
+                });
+                const remaining = radar.rateLimit()?.remaining;
+                event.set({
+                    "app.snipe.active_count": tickResult.activeSnipes,
+                    "app.snipe.checked_count": tickResult.checked,
+                    "app.snipe.invalid_count": tickResult.invalid,
+                    "app.snipe.sighting_count": tickResult.sightings,
+                    "app.snipe.claim_count": tickResult.claims,
+                    "app.snipe.lost_race_count": tickResult.lostRaces,
+                    "app.snipe.fatal_count": tickResult.fatal,
+                    ...(tickResult.claimLatencyMs.length && {
+                        "app.snipe.claim_latency_ms_max": Math.max(
+                            ...tickResult.claimLatencyMs,
+                        ),
                     }),
-                );
-                await sendNotice(notice, db);
+                    ...(remaining !== undefined && {
+                        "app.hcloud.rate_limit_remaining": remaining,
+                    }),
+                });
+                return tickResult;
             },
-        });
+        );
         const rateLimit = radar.rateLimit();
         delay = nextDelay(INTERVAL_MS, rateLimit);
         if (started - lastHeartbeat >= HEARTBEAT_EVERY_MS) {
@@ -147,6 +203,7 @@ while (!stopping) {
     await sleep(Math.max(0, delay - (Date.now() - started)));
 }
 await Promise.allSettled(pendingCaptures);
+await telemetry?.shutdown();
 process.exit(0);
 
 function describe(error: unknown): string {

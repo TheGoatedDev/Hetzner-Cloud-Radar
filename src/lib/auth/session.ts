@@ -1,12 +1,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { event } from "@/lib/telemetry/event";
 import { getAuth } from "./server";
 
 export async function getSession() {
     // headers() first: it marks the page dynamic before the DB is touched at build time.
     const requestHeaders = await headers();
     const auth = await getAuth();
-    return auth.api.getSession({ headers: requestHeaders });
+    const session = await auth.api.getSession({ headers: requestHeaders });
+    if (session) event.set({ "user.id": session.user.id });
+    return session;
 }
 
 /** Session for a page that needs a signed-in user; sends others to sign in and back. */
@@ -20,6 +23,7 @@ export async function requireSession(returnTo: string) {
 export async function sessionUserId(request: Request): Promise<string | null> {
     const auth = await getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
+    if (session) event.set({ "user.id": session.user.id });
     return session?.user.id ?? null;
 }
 
