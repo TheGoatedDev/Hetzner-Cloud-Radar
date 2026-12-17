@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-    formatObservedAt,
-    getDispatchEvents,
-    getLatestPollAt,
-} from "@/lib/availability/read-model";
+import { formatObservedAt } from "@/lib/availability/read-model";
 import { dispatchDate } from "@/lib/schema";
 import {
     DispatchList,
@@ -13,6 +9,12 @@ import {
 } from "../_components/dispatch-list";
 import { PageFrame } from "../_components/page-frame";
 import { PageGrid, PageHead, RailPanel } from "../_components/page-layout";
+import { OlderDispatches } from "./_components/older-dispatches";
+import {
+    DISPATCH_INITIAL,
+    DISPATCH_WINDOW_DAYS,
+    getDispatchArchive,
+} from "./archive";
 
 // Keep in sync with POLL_INTERVAL_SECONDS in cadence.ts
 export const revalidate = 300;
@@ -24,14 +26,8 @@ export const metadata: Metadata = {
     alternates: { canonical: "/dispatches" },
 };
 
-const WINDOW_DAYS = 60;
-const LIMIT = 200;
-
 export default async function DispatchesPage() {
-    const latestAt = await getLatestPollAt();
-    const events = latestAt
-        ? await getDispatchEvents(latestAt, LIMIT, WINDOW_DAYS)
-        : [];
+    const { latestAt, events } = await getDispatchArchive();
     const observedAt = latestAt
         ? formatObservedAt(latestAt)
         : "awaiting first poll";
@@ -41,6 +37,9 @@ export default async function DispatchesPage() {
         if (date)
             months.set(monthKey(date), (months.get(monthKey(date)) ?? 0) + 1);
     }
+    const shown = events.slice(0, DISPATCH_INITIAL);
+    const lastShown = shown.at(-1);
+    const monthCounts = Object.fromEntries(months);
     const ongoing = events.filter((e) => e.state === "ongoing-out").length;
     const restocks = events.filter(
         (e) => e.state === "resolved-restock",
@@ -58,7 +57,7 @@ export default async function DispatchesPage() {
                     },
                     { label: "Restocks", value: restocks },
                     {
-                        label: `Dispatches, ${WINDOW_DAYS} days`,
+                        label: `Dispatches, ${DISPATCH_WINDOW_DAYS} days`,
                         value: events.length,
                     },
                 ]}
@@ -118,7 +117,18 @@ export default async function DispatchesPage() {
                     </>
                 }
             >
-                <DispatchList events={events} groupByMonth asAnchors />
+                <DispatchList
+                    events={shown}
+                    groupByMonth
+                    asAnchors
+                    monthCounts={monthCounts}
+                />
+                {lastShown && events.length > shown.length ? (
+                    <OlderDispatches
+                        lastShown={lastShown}
+                        monthCounts={monthCounts}
+                    />
+                ) : null}
             </PageGrid>
         </PageFrame>
     );

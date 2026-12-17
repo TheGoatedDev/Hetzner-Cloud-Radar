@@ -42,6 +42,7 @@ const nextConfig: NextConfig = {
             { source: "/methodology", headers: [cdn, varyAccept] },
             { source: "/dispatches", headers: [cdn, varyAccept] },
             { source: "/api/availability", headers: [cdn] },
+            { source: "/api/dispatches", headers: [cdn] },
             { source: "/feed.atom", headers: [cdn] },
             { source: "/md", headers: [cdn] },
             { source: "/md/:path*", headers: [cdn] },

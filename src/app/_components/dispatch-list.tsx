@@ -116,16 +116,38 @@ export function monthLabel(key: string): string {
     });
 }
 
+/**
+ * The events that come after `last` in `all` (newest first). When `last` has
+ * dropped out of `all` (the two lists were cached at different polls), falls
+ * back to everything older than it, so the joined list has no gap.
+ */
+export function eventsAfter(all: StockEvent[], last: StockEvent): StockEvent[] {
+    const i = all.findIndex((e) => e.id === last.id);
+    if (i >= 0) return all.slice(i + 1);
+    const cutoff = dispatchDate(last);
+    if (!cutoff) return [];
+    return all.filter((e) => {
+        const date = dispatchDate(e);
+        return date !== null && date < cutoff;
+    });
+}
+
 export function DispatchList({
     events,
     groupByMonth = false,
     emptyMessage = "The wire has been quiet. No dispatches filed.",
     asAnchors = false,
+    monthCounts,
+    continuesMonth,
 }: {
     events: StockEvent[];
     groupByMonth?: boolean;
     emptyMessage?: string;
     asAnchors?: boolean;
+    /** Per-month totals for the headers, when `events` is only part of the list. */
+    monthCounts?: Record<string, number>;
+    /** Month whose header a list above already shows: its rows continue without one. */
+    continuesMonth?: string;
 }) {
     if (events.length === 0) {
         return (
@@ -166,12 +188,27 @@ export function DispatchList({
         <div className="flex flex-col">
             {sortedKeys.map((key, groupIndex) => {
                 const monthEvents = groups.get(key) ?? [];
+                const count = monthCounts?.[key] ?? monthEvents.length;
+                if (key === continuesMonth)
+                    return (
+                        <ol key={key} className="flex flex-col">
+                            {monthEvents.map((event) => (
+                                <DispatchRow
+                                    key={event.id}
+                                    event={event}
+                                    topBorder
+                                    asAnchor={asAnchors}
+                                    titleAs="h4"
+                                />
+                            ))}
+                        </ol>
+                    );
                 return (
                     <section
                         key={key}
                         id={`month-${key}`}
                         aria-labelledby={`month-${key}-title`}
-                        className={`flex flex-col ${groupIndex > 0 ? "pt-6" : ""}`}
+                        className={`flex flex-col ${groupIndex > 0 || continuesMonth ? "pt-6" : ""}`}
                     >
                         <div className="flex items-baseline gap-3 border-b border-hairline-strong pb-2">
                             <h3
@@ -181,8 +218,8 @@ export function DispatchList({
                                 {monthLabel(key)}
                             </h3>
                             <span className="font-mono text-xs text-ink-faint">
-                                {monthEvents.length} dispatch
-                                {monthEvents.length === 1 ? "" : "es"}
+                                {count} dispatch
+                                {count === 1 ? "" : "es"}
                             </span>
                         </div>
                         <ol className="flex flex-col">
