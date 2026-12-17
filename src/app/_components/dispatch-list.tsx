@@ -117,18 +117,23 @@ export function monthLabel(key: string): string {
 }
 
 /**
- * The events that come after `last` in `all` (newest first). When `last` has
- * dropped out of `all` (the two lists were cached at different polls), falls
- * back to everything older than it, so the joined list has no gap.
+ * The unshown events that come after `last` in `all` (newest first). When
+ * `last` has dropped out of `all` (the two lists were cached at different
+ * polls), falls back to everything not newer than it, so the joined list has
+ * no gap. `shown` keeps rows from repeating either way.
  */
-export function eventsAfter(all: StockEvent[], last: StockEvent): StockEvent[] {
+export function eventsAfter(
+    all: StockEvent[],
+    last: StockEvent,
+    shown: ReadonlySet<string>,
+): StockEvent[] {
     const i = all.findIndex((e) => e.id === last.id);
-    if (i >= 0) return all.slice(i + 1);
+    if (i >= 0) return all.slice(i + 1).filter((e) => !shown.has(e.id));
     const cutoff = dispatchDate(last);
     if (!cutoff) return [];
     return all.filter((e) => {
         const date = dispatchDate(e);
-        return date !== null && date < cutoff;
+        return date !== null && date <= cutoff && !shown.has(e.id);
     });
 }
 

@@ -22,15 +22,27 @@ const c = event("2026-11-30T10:00:00.000Z");
 const d = event("2026-11-20T10:00:00.000Z");
 
 describe("eventsAfter", () => {
+    const shown = (...events: StockEvent[]) => new Set(events.map((e) => e.id));
+
     it("returns the rows after the last shown one", () => {
-        expect(eventsAfter([a, b, c, d], b)).toEqual([c, d]);
+        expect(eventsAfter([a, b, c, d], b, shown(a, b))).toEqual([c, d]);
     });
     it("falls back to older rows when the last shown one is gone", () => {
         // The API was cached at a later poll and `b` aged out of its window.
-        expect(eventsAfter([a, c, d], b)).toEqual([c, d]);
+        expect(eventsAfter([a, c, d], b, shown(a, b))).toEqual([c, d]);
     });
     it("returns nothing after the final row", () => {
-        expect(eventsAfter([a, b], b)).toEqual([]);
+        expect(eventsAfter([a, b], b, shown(a, b))).toEqual([]);
+    });
+    it("keeps unshown rows that share the cutoff timestamp", () => {
+        // One poll filed b and b2 together; b dropped out of the API list.
+        const b2 = { ...b, id: `${b.startedAt}:CAX11:FSN1:available:sold-out` };
+        expect(eventsAfter([a, b2, c], b, shown(a, b))).toEqual([b2, c]);
+    });
+    it("never repeats a shown row when tied rows come back reordered", () => {
+        const b2 = { ...b, id: `${b.startedAt}:CAX11:FSN1:available:sold-out` };
+        // The page showed a, b2, b; the API returned b before b2.
+        expect(eventsAfter([a, b, b2, c], b, shown(a, b2, b))).toEqual([c]);
     });
 });
 

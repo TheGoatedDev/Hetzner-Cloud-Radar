@@ -16,16 +16,24 @@ type State =
 /** Appends the rows after `lastShown` from /api/dispatches, so the page HTML only carries the first few. */
 export function OlderDispatches({
     lastShown,
+    shownIds,
     monthCounts,
 }: {
     lastShown: StockEvent;
+    shownIds: string[];
     monthCounts: Record<string, number>;
 }) {
     const [state, setState] = useState<State>({ status: "loading" });
 
     useEffect(() => {
         // A #dispatch-id link to an older row has no target until the rows arrive.
-        const hash = decodeURIComponent(window.location.hash.slice(1));
+        const rawHash = window.location.hash;
+        let hash = "";
+        try {
+            hash = decodeURIComponent(rawHash.slice(1));
+        } catch {
+            // Malformed fragment such as #%: ignore it, still load the rows.
+        }
         const pendingHash = hash && !document.getElementById(hash) ? hash : "";
         let cancelled = false;
 
@@ -38,12 +46,16 @@ export function OlderDispatches({
                 if (cancelled) return;
                 setState({
                     status: "done",
-                    events: eventsAfter(events, lastShown),
+                    events: eventsAfter(events, lastShown, new Set(shownIds)),
                 });
                 if (pendingHash)
-                    requestAnimationFrame(() =>
-                        document.getElementById(pendingHash)?.scrollIntoView(),
-                    );
+                    requestAnimationFrame(() => {
+                        // The user may have followed another link meanwhile.
+                        if (window.location.hash === rawHash)
+                            document
+                                .getElementById(pendingHash)
+                                ?.scrollIntoView();
+                    });
             })
             .catch(() => {
                 if (!cancelled) setState({ status: "error" });
@@ -52,7 +64,7 @@ export function OlderDispatches({
         return () => {
             cancelled = true;
         };
-    }, [lastShown]);
+    }, [lastShown, shownIds]);
 
     if (state.status === "done") {
         if (state.events.length === 0) return null;

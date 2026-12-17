@@ -126,6 +126,7 @@ export default async function DispatchesPage() {
                 {lastShown && events.length > shown.length ? (
                     <OlderDispatches
                         lastShown={lastShown}
+                        shownIds={shown.map((e) => e.id)}
                         monthCounts={monthCounts}
                     />
                 ) : null}
