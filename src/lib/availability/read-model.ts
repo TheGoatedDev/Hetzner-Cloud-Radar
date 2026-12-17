@@ -316,7 +316,8 @@ export async function getDispatchEvents(
                     : undefined,
             ),
         )
-        .orderBy(desc(stockEvents.observedAt))
+        // id breaks ties within a poll, so /dispatches and /api/dispatches agree on order.
+        .orderBy(desc(stockEvents.observedAt), desc(stockEvents.id))
         .limit(Math.max(limit * 2, 16));
 
     return toDispatchEvents(rows, latestAt, limit);
